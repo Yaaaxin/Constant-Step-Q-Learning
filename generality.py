@@ -213,8 +213,78 @@ def sim(which):
         save("sim_" + name, predict_and_sim(name, mdp, d["alphas"], d["runs"], d["T"], d["sim_seed"]))
 
 
+def plot():
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    res = json.load(open(os.path.join(RES, "generality_results.json")))
+    ens = [json.loads(l) for l in open(os.path.join(RES, "generality_ensemble.jsonl"))]
+    ens = [r for r in ens if r["J1"] is not None]
+    fig, ax = plt.subplots(1, 3, figsize=(17, 4.8))
+
+    # (a) ensemble
+    groups = (("no self-loop on the greedy action", "tab:gray", lambda r: r["p_loop_greedy"] == 0),
+              ("self-loop, staying is the bad outcome", "tab:red", lambda r: r["p_loop_greedy"] > 0 and r["rho_loop_greedy"] < 0),
+              ("self-loop, staying is the good outcome", "tab:blue", lambda r: r["p_loop_greedy"] > 0 and r["rho_loop_greedy"] > 0))
+    for lab, col, cond in groups:
+        g = [r for r in ens if cond(r)]
+        ax[0].scatter([1 + (r["skew_add"] + r["skew_mult"]) / 3 for r in g], [2 * r["J1"] for r in g], s=16, color=col,
+                      alpha=0.75, label=f"{lab} ({len(g)})")
+    ax[0].plot([0.4, 2.2], [0.4, 2.2], "k-", lw=0.7)
+    ax[0].axhline(1, color="k", lw=0.5, ls=":")
+    ax[0].set_xlim(0.4, 2.2)
+    ax[0].set_ylim(0.5, 2.9)
+    ax[0].set_xlabel("first order formula  1 + skewness / 3")
+    ax[0].set_ylabel("exact rate / Gaussian rate   (at depth z = 1)")
+    ax[0].set_title(f"(a) {len(ens)} random Garnet MDPs: the Gaussian is wrong in both directions", fontsize=10)
+    ax[0].legend(fontsize=8, loc="upper left")
+
+    # (b) self-loop experiment
+    lp = [d for d in res["loop"] if d["which"] == "greedy"]
+    for seed in sorted({d["seed"] for d in lp}):
+        d = sorted((x for x in lp if x["seed"] == seed), key=lambda x: x["q"])
+        if len(d) < 3:
+            continue
+        bad = d[-1]["stay_minus_mean"] < 0
+        ax[1].plot([x["q"] for x in d], [x["ratio"] - x["ratio_add"] for x in d], "-o", ms=3, lw=1, alpha=0.6,
+                   color="tab:red" if bad else "tab:blue")
+    ax[1].plot([], [], "-o", color="tab:red", label="staying is the bad outcome")
+    ax[1].plot([], [], "-o", color="tab:blue", label="staying is the good outcome")
+    ax[1].axhline(0, color="k", lw=0.5, ls=":")
+    ax[1].set_xlabel("probability q of the self-loop put on the greedy action")
+    ax[1].set_ylabel("ratio (full model)  -  ratio (bootstrap term averaged)")
+    ax[1].set_title("(b) same MDP, more and more self-loop", fontsize=10)
+    ax[1].legend(fontsize=8)
+
+    # (c) simulations
+    cols = ["tab:red", "tab:orange", "tab:green", "tab:blue", "tab:purple"]
+    names = sorted((k for k in res if k.startswith("sim_")), key=lambda k: res[k]["I"] / res[k]["I_gauss"])
+    for k, col in zip(names, cols):
+        d = res[k]
+        al = sorted((float(a) for a in d["sim"]), reverse=True)
+        inv = 1 / np.array(al)
+        m = np.array([d["sim"][str(a)]["p_wrong"] for a in al])
+        ax[2].plot(inv, [d["pred"][str(a)]["gauss"] for a in al] / m, "--s", color=col, ms=4, mfc="none")
+        ax[2].plot(inv, [d["pred"][str(a)]["hybrid2"] for a in al] / m, "-o", color=col, ms=4,
+                   label=f"{k[4:]}: rate / Gaussian rate = {d['I'] / d['I_gauss']:.2f}")
+    ax[2].plot([], [], "k--s", mfc="none", label="dashed: Gaussian with the exact variance")
+    ax[2].plot([], [], "k-o", label="full: exact variance + exact rate")
+    ax[2].axhline(1, color="k", lw=0.6)
+    ax[2].set_yscale("log")
+    ax[2].set_xlabel("1 / alpha")
+    ax[2].set_ylabel("predicted / measured  P(wrong decision)")
+    ax[2].set_title("(c) real Q-learning on 4 of them", fontsize=10)
+    ax[2].legend(fontsize=7.5)
+    for a_ in ax:
+        a_.grid(alpha=0.3, which="both")
+    fig.tight_layout()
+    fig.savefig(os.path.join(FIG, "generality.png"), dpi=200)
+
+
 if __name__ == "__main__":
     part = sys.argv[1]
+    if part == "plot":
+        plot()
     if part == "ensemble":
         ensemble(sys.argv[2:] or list(CONFIGS))
     elif part == "loop":
