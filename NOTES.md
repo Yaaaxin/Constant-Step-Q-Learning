@@ -9,6 +9,8 @@ I update this file at each step, so that I can stop anytime and start again with
 - New check of the mechanism on the student dilemma: if I average out the randomness of the bootstrap term (the "additive-only" model), the rate becomes 0.4908, so even a bit *lighter* than the Gaussian (0.4851). The full model gives 0.3763. So all the heavy tail comes from the random bootstrap term.
 - Leading third cumulant c3 for any MDP, split in two parts (skewness of the target noise / correlation between the noise and the bootstrap direction). Student dilemma: +0.96 and −104.74, total −103.78, same as the exact moments. First order formula: rate / Gaussian rate ≈ 1 + skew·z/3.
 
+- Smallest model that shows the mechanism: one pair that loops on itself with probability q (target r1 + γQ) or exits (target r2). Then c2 = σ²/(2(1 − γq)) and the multiplicative part of the third cumulant is exactly γ q ρ_loop σ² / (1 − γq)², checked against the code. So the sign is the sign of ρ_loop: if staying is the bad outcome, the lower tail is heavy (rate 0.349 instead of 0.5 at z = 1 for q = 0.5, γ = 0.8) and the upper tail is light (1.36). If staying is the good outcome it is the opposite.
+
 ## Literature I missed in the proposal (to add to the write-up)
 
 - Glynn & Juneja 2004, "A large deviations perspective on ordinal optimization": probability of false selection with iid sample means decays with a large deviation rate. Same spirit, but no bootstrapping, no constant step.
