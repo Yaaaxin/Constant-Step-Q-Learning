@@ -1,0 +1,30 @@
+# Notes (where I am, what is running, what is next)
+
+I update this file at each step, so that I can stop anytime and start again without losing the thread.
+
+## Done (see README for the results)
+
+- pilot, exact cumulants, exact rate (iid), one trajectory, bias, Richardson-Romberg: all on the student dilemma.
+- `tabular.py`: the same tools for any tabular MDP (iid sampling). Checked on the student dilemma: it gives back I = 0.37628, Gaussian 0.48515, and the exact variance of pilot3.
+- New check of the mechanism on the student dilemma: if I average out the randomness of the bootstrap term (the "additive-only" model), the rate becomes 0.4908, so even a bit *lighter* than the Gaussian (0.4851). The full model gives 0.3763. So all the heavy tail comes from the random bootstrap term.
+- Leading third cumulant c3 for any MDP, split in two parts (skewness of the target noise / correlation between the noise and the bootstrap direction). Student dilemma: +0.96 and −104.74, total −103.78, same as the exact moments. First order formula: rate / Gaussian rate ≈ 1 + skew·z/3.
+
+## Literature I missed in the proposal (to add to the write-up)
+
+- Glynn & Juneja 2004, "A large deviations perspective on ordinal optimization": probability of false selection with iid sample means decays with a large deviation rate. Same spirit, but no bootstrapping, no constant step.
+- Hodgkinson & Mahoney 2021 (ICML), "Multiplicative noise and heavy tails in stochastic optimization"; Gürbüzbalaban, Şimşekli, Zhu 2021 (ICML), "The heavy-tail phenomenon in SGD": multiplicative noise gives power-law tails in SGD.
+- Durmus, Moulines, Naumov, Samsonov 2021 (NeurIPS), "Tight high probability bounds for linear stochastic approximation with fixed stepsize": the tails of fixed-step linear SA are not sub-Gaussian in general.
+- So "multiplicative noise makes tails heavy" is known. What I did not find anywhere: the decision error of Q-learning, its exact rate, and the bootstrap/self-loop reading of it. Searched again on 11 Nov 2026, nothing.
+
+## Running / next
+
+1. `python generality.py ensemble`: 300 random Garnet MDPs, rate at the standard depth z = 1, full model vs additive-only, plus the two parts of the skewness. First tries: the ratio is NOT always below 1. One MDP had 1.16 (lighter than Gaussian) with the additive-only model at 0.86. So the careful statement is probably "the Gaussian can be wrong in both directions, and the sign is given by the correlation between the noise and the bootstrap direction", not "always heavier".
+2. `python generality.py loop`: put a self-loop of probability q on the greedy action of the critical state. Expected: heavier when staying is the bad outcome (v(s) below the average next value), lighter when it is the good one.
+3. `python generality.py lake`: FrozenLake 4x4.
+4. `python generality.py sim ...`: real Q-learning on 3-4 of these MDPs against the predictions (needs `results/generality_sim_plan.json`, not written yet).
+5. Figure + README section "Part 3: other MDPs".
+
+## Things that did not work
+
+- Deep events (Gaussian rate above ~1.4) on Garnets: solve_bvp runs out of mesh nodes. Not important in practice (probability below e^{-14} at α = 0.1) but it would be nicer to have a robust solver.
+- eps-greedy prediction curve: too slow (see README).

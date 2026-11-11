@@ -1,0 +1,202 @@
+# Is the heavy tail of the student dilemma something general, or just this one MDP?
+#
+# ensemble : many random Garnet MDPs. For each one, the most likely wrong decision (smallest
+#            Gaussian rate), its exact rate I, and the rate I_add of the "additive-only" model where
+#            the randomness of the bootstrap term gamma*Q(s', pi*(s')) is replaced by its mean.
+#            If my explanation is right, I_add stays close to the Gaussian and I does not.
+# loop     : take one Garnet and put a self-loop of probability q on the greedy action of the
+#            critical state (or on the wrong action, to compare). The rate should react to the first.
+# lake     : FrozenLake 4x4 (slippery).
+# sim      : real Q-learning on a few of them, against the predictions.
+#
+# python generality.py ensemble | loop | lake | sim | plot
+
+import json
+import os
+import sys
+import time
+from multiprocessing import Pool
+
+import numpy as np
+from scipy.stats import norm
+
+import tabular as TB
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+RES = os.path.join(HERE, "results")
+FIG = os.path.join(HERE, "figures")
+CONFIGS = {"S6_A2_b3_g0.9": (6, 2, 3, 0.9), "S8_A3_b2_g0.8": (8, 3, 2, 0.8), "S10_A2_b4_g0.95": (10, 2, 4, 0.95)}
+
+
+def save(name, obj):
+    f = os.path.join(RES, "generality_results.json")
+    allres = json.load(open(f)) if os.path.exists(f) else {}
+    allres[name] = obj
+    with open(f, "w") as fh:
+        json.dump(allres, fh, indent=1)
+
+
+def describe(mdp, lm, s, a):
+    """a few numbers about the critical event, to see what the ratio depends on"""
+    ast = mdp.pi[s]
+    P = mdp.P
+    # noise of the greedy pair: rho for each next state
+    rho = mdp.R[s, ast] + mdp.gamma * mdp.v - mdp.q[s, ast]
+    return {"p_loop_greedy": float(P[s, ast, s]), "p_loop_wrong": float(P[s, a, s]),
+            "rho_loop_greedy": float(rho[s]) if P[s, ast, s] > 0 else None,
+            "sd_rho_greedy": float(np.sqrt(P[s, ast] @ rho ** 2))}
+
+
+def one_garnet(args):
+    """the most likely wrong decision of one random MDP. The actual gap can be anything (sometimes
+    so small that errors are not rare at all), so the tail is looked at a standard depth: the level
+    where the Gaussian rate is 1/2 (z = 1, the student dilemma is at z = 0.985). Then the Gaussian
+    says P ~ exp(-0.5 / alpha) and the truth is exp(-J1 / alpha)."""
+    cfg, seed = args
+    S, A, b, g = CONFIGS[cfg]
+    mdp = TB.garnet(S, A, b, g, np.random.default_rng(seed))
+    lm = TB.LinModel(mdp)
+    ev = lm.events()
+    if not ev:
+        return None
+    IG, s, a, gap = ev[0]
+    Dv = lm.D(s, a)
+    c2 = float(Dv @ lm.SIG @ Dv)
+    ca, cm = lm.c3(Dv)
+    out = {"cfg": cfg, "seed": seed, "s": s, "a": a, "gap": gap, "I_gauss": float(IG), "z0": float(np.sqrt(2 * IG)),
+           "c2": c2, "skew_add": ca / c2 ** 1.5, "skew_mult": cm / c2 ** 1.5}
+    out.update(describe(mdp, lm, s, a))
+    for key, add in (("J1", False), ("J1_add", True)):
+        try:
+            out[key] = lm.rate(Dv, np.sqrt(c2), additive=add)
+        except Exception:   # noqa
+            out[key] = None
+    return out
+
+
+def ensemble(n_per=100):
+    jobs = [(cfg, seed) for cfg in CONFIGS for seed in range(n_per)]
+    t0 = time.time()
+    with Pool(2) as pool:
+        res = [r for r in pool.imap_unordered(one_garnet, jobs, chunksize=4) if r is not None]
+    ok = [r for r in res if r["J1"] is not None and r["J1_add"] is not None]
+    print(f"{len(res)} MDPs, {len(ok)} solved, {time.time() - t0:.0f}s")
+    for cfg in CONFIGS:
+        rr = np.array([2 * r["J1"] for r in ok if r["cfg"] == cfg])
+        ra = np.array([2 * r["J1_add"] for r in ok if r["cfg"] == cfg])
+        print(f"{cfg}: n = {len(rr)}  rate/Gaussian median {np.median(rr):.3f}  [10%, 90%] = [{np.quantile(rr, 0.1):.3f}, "
+              f"{np.quantile(rr, 0.9):.3f}]  min {rr.min():.3f} max {rr.max():.3f} | additive only: median "
+              f"{np.median(ra):.3f} [{np.quantile(ra, 0.1):.3f}, {np.quantile(ra, 0.9):.3f}]")
+    save("ensemble", res)
+
+
+def with_loop(mdp, s, a, q):
+    """same MDP but (s, a) comes back to s with probability q (the rest keeps its proportions)"""
+    P = mdp.P.copy()
+    rest = P[s, a].copy()
+    rest[s] = 0.0
+    P[s, a] = (1 - q) * rest / rest.sum()
+    P[s, a, s] = q
+    return TB.TabularMDP(P, mdp.R, mdp.gamma)
+
+
+def loop(seeds=range(12), qs=(0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7)):
+    S, A, b, g = CONFIGS["S6_A2_b3_g0.9"]
+    out = []
+    for seed in seeds:
+        base = TB.garnet(S, A, b, g, np.random.default_rng(1000 + seed))
+        ev = TB.LinModel(base).events()
+        _, s, a, _ = ev[0]
+        ast = int(base.pi[s])
+        for which, act in (("greedy", ast), ("wrong", a)):
+            for q in qs:
+                mdp = with_loop(base, s, act, q)
+                if mdp.pi[s] != ast or mdp.min_tie() < 1e-8:
+                    continue        # the optimal action changed, not the same question anymore
+                lm = TB.LinModel(mdp)
+                Dv = lm.D(s, a)
+                gap = mdp.q[s, ast] - mdp.q[s, a]
+                IG = gap ** 2 / (2 * Dv @ lm.SIG @ Dv)
+                try:
+                    I, Ia = lm.rate(Dv, gap), lm.rate(Dv, gap, additive=True)
+                except Exception:   # noqa
+                    continue
+                rho_loop = float(mdp.R[s, act, s] + g * mdp.v[s] - mdp.q[s, act])
+                out.append({"seed": seed, "which": which, "q": q, "I": I, "I_add": Ia, "I_gauss": float(IG),
+                            "rho_loop": rho_loop})
+                print(f"seed {seed} loop on {which:6s} q={q:.1f}: I/IG {I / IG:.3f}  additive only {Ia / IG:.3f}  "
+                      f"rho_loop {rho_loop:+.2f}", flush=True)
+    save("loop", out)
+
+
+def lake():
+    out = {}
+    for g in (0.9, 0.95):
+        mdp = TB.frozen_lake(g)
+        lm = TB.LinModel(mdp)
+        ev = lm.events()
+        print(f"FrozenLake gamma={g}: {mdp.n} pairs, {lm.nk} kept, smallest gap between best and 2nd best "
+              f"{mdp.min_tie():.2e}, {len(ev)} possible errors", flush=True)
+        rows = []
+        for (IG, s, a, gap) in ev[:6]:
+            Dv = lm.D(s, a)
+            t0 = time.time()
+            try:
+                I, Ia = lm.rate(Dv, gap), lm.rate(Dv, gap, additive=True)
+            except Exception as ex:   # noqa
+                print("   failed", s, a, ex)
+                continue
+            rows.append({"s": s, "a": a, "gap": gap, "I_gauss": float(IG), "I": I, "I_add": Ia})
+            print(f"   state {s} action {a} (pi* = {mdp.pi[s]}): gap {gap:.4f}  I_gauss {IG:.5f}  I {I:.5f} "
+                  f"({I / IG:.3f})  additive only {Ia:.5f} ({Ia / IG:.3f})  {time.time() - t0:.0f}s", flush=True)
+        out[str(g)] = rows
+    save("lake", out)
+
+
+def predict_and_sim(name, mdp, alphas, runs, T, seed):
+    lm = TB.LinModel(mdp)
+    IG, s, a, gap = lm.events()[0]
+    Dv = lm.D(s, a)
+    c2 = float(Dv @ lm.SIG @ Dv)
+    I = lm.rate(Dv, gap)
+    curve = lm.curve(Dv, -gap * np.array([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.35, 1.5]))
+    cgf, smin = TB.cgf_from_curve(curve)
+    pred = {}
+    for al in alphas:
+        k2 = lm.exact_var(al, Dv)
+        pred[str(al)] = {"gauss": float(norm.cdf(-gap / np.sqrt(k2))), "hybrid2": TB.hybrid2(al, cgf, smin, c2, k2, gap)}
+    t0 = time.time()
+    sim = TB.simulate(mdp, alphas, s, a, runs=runs, T=T, seed=seed)
+    print(f"{name}: state {s}, wrong action {a}, gap {gap:.4f}, I {I:.4f}, I_gauss {IG:.4f} ({I / IG:.3f})  "
+          f"sim {time.time() - t0:.0f}s", flush=True)
+    for al in alphas:
+        m, p = sim[str(al)], pred[str(al)]
+        print(f"   alpha {al}: measured {m['p_wrong']:.3e} +- {m['se']:.1e}   Gaussian {p['gauss']:.3e} "
+              f"(x{m['p_wrong'] / p['gauss']:.2f})   exact var + exact rate {p['hybrid2']:.3e} (x{m['p_wrong'] / p['hybrid2']:.2f})",
+              flush=True)
+    return {"s": s, "a": a, "gap": gap, "I": I, "I_gauss": float(IG), "pred": pred, "sim": sim}
+
+
+def sim(which):
+    """alphas are chosen so that gap/sd goes from about 2 to 4"""
+    todo = json.load(open(os.path.join(RES, "generality_sim_plan.json")))
+    for name in which:
+        d = todo[name]
+        if d["kind"] == "lake":
+            mdp = TB.frozen_lake(d["gamma"])
+        else:
+            S, A, b, g = CONFIGS[d["cfg"]]
+            mdp = TB.garnet(S, A, b, g, np.random.default_rng(d["seed"]))
+        save("sim_" + name, predict_and_sim(name, mdp, d["alphas"], d["runs"], d["T"], d["sim_seed"]))
+
+
+if __name__ == "__main__":
+    part = sys.argv[1]
+    if part == "ensemble":
+        ensemble()
+    elif part == "loop":
+        loop()
+    elif part == "lake":
+        lake()
+    elif part == "sim":
+        sim(sys.argv[2:])
