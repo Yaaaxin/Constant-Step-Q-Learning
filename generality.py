@@ -143,26 +143,36 @@ def loop(seeds=range(30), qs=(0.0, 0.15, 0.3, 0.45, 0.6)):
 
 
 def lake():
+    """FrozenLake. Two things make it a bad test for the theory, and I prefer to say it:
+    state 6 (between two holes) has two optimal actions by symmetry, so pi* is not unique there,
+    and the gaps are so small that wrong decisions are not rare events for any usual alpha.
+    Still, the shape of the tail can be computed at the standard depth for the other states."""
     out = {}
     for g in (0.9, 0.95):
         mdp = TB.frozen_lake(g)
         lm = TB.LinModel(mdp)
-        ev = lm.events()
-        print(f"FrozenLake gamma={g}: {mdp.n} pairs, {lm.nk} kept, smallest gap between best and 2nd best "
-              f"{mdp.min_tie():.2e}, {len(ev)} possible errors", flush=True)
+        qs = np.sort(mdp.q[mdp.states], axis=1)
+        tied = [int(s) for s, d in zip(mdp.states, qs[:, -1] - qs[:, -2]) if d < 1e-10]
+        ev = [e for e in lm.events() if e[1] not in tied]
+        print(f"FrozenLake gamma={g}: {mdp.n} pairs, states with two optimal actions: {tied}", flush=True)
         rows = []
-        for (IG, s, a, gap) in ev[:6]:
+        for (IG, s, a, gap) in ev[:4]:
             Dv = lm.D(s, a)
+            c2 = float(Dv @ lm.SIG @ Dv)
+            ca, cm = lm.c3(Dv)
             t0 = time.time()
-            try:
-                I, Ia = lm.rate(Dv, gap), lm.rate(Dv, gap, additive=True)
-            except Exception as ex:   # noqa
-                print("   failed", s, a, ex)
-                continue
-            rows.append({"s": s, "a": a, "gap": gap, "I_gauss": float(IG), "I": I, "I_add": Ia})
-            print(f"   state {s} action {a} (pi* = {mdp.pi[s]}): gap {gap:.4f}  I_gauss {IG:.5f}  I {I:.5f} "
-                  f"({I / IG:.3f})  additive only {Ia:.5f} ({Ia / IG:.3f})  {time.time() - t0:.0f}s", flush=True)
-        out[str(g)] = rows
+            row = {"s": s, "a": a, "gap": gap, "I_gauss": float(IG), "skew_add": ca / c2 ** 1.5, "skew_mult": cm / c2 ** 1.5,
+                   "alpha_for_3sd": float(2 * IG / 9)}
+            for key, add in (("ratio", False), ("ratio_add", True)):
+                try:
+                    row[key] = 2 * lm.instanton(Dv, -np.sqrt(c2), 0.01, add, max_nodes=8000)[0]
+                except Exception:   # noqa
+                    row[key] = None
+            rows.append(row)
+            print(f"   state {s} action {a} (pi* = {mdp.pi[s]}): gap {gap:.4f}  Gaussian rate {IG:.5f}  -> gap = 3 sd needs "
+                  f"alpha = {2 * IG / 9:.5f} | at z = 1: ratio {row['ratio']}  additive only {row['ratio_add']}  "
+                  f"skew add {row['skew_add']:+.3f} mult {row['skew_mult']:+.3f}  {time.time() - t0:.0f}s", flush=True)
+        out[str(g)] = {"tied_states": tied, "events": rows}
     save("lake", out)
 
 
