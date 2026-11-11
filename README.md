@@ -116,7 +116,7 @@ One thing I did not expect: in these MDPs the skewness of the target noise itsel
 - **What to report in practice (RQ4).** For example, with iid sampling on the student dilemma: if you choose α with the Gaussian to get P(wrong) = 10⁻⁵ in state 1, you get α ≈ 0.05 and the real error is ~7 times bigger. On a light-tailed MDP you would choose α too small for nothing.
 - Write it up properly (workshop length).
 
-**Related work I missed in the proposal.** Glynn & Juneja (2004) look at the probability of false selection with large deviations, but for iid sample means, no bootstrapping. Hodgkinson & Mahoney (2021) and Gürbüzbalaban, Şimşekli & Zhu (2021) show that multiplicative noise gives heavy (power-law) tails in SGD, and Durmus, Moulines, Naumov & Samsonov (2021) that fixed-step linear stochastic approximation is not sub-Gaussian in general. So "multiplicative noise changes the tails" is known. What I did not find is the decision error of Q-learning, its exact rate, and the reading in terms of who bootstraps on whom.
+**What is new and what is not.** I did a second, more systematic search, the details are in [RELATED_WORK.md](RELATED_WORK.md). In short: the large deviation framework for constant-step algorithms is not mine (Azizian, Iutzeler, Malick & Mertikopoulos 2024 do it for SGD; Freidlin-Wentzell, Dupuis-Kushner before), and it is known that multiplicative noise changes the tails (Chen, Maguluri & Zubeldia 2023; Hodgkinson & Mahoney 2021; Durmus et al. 2021). What I did not find anywhere: the decision error of Q-learning with its exact rate, the comparison with the Gaussian on many MDPs, the reading in terms of who bootstraps on whom, and the explanation of Richardson-Romberg for decisions. Other close works: Glynn & Juneja 2004 (false selection for iid means), Farahmand 2011 (action gap).
 
 The full plan, the research questions and the references are in [PROPOSAL.md](PROPOSAL.md) (also in [pdf](proposal.pdf)). The proposal is from before part 2, I keep it as it was.
 
@@ -135,6 +135,7 @@ rr.py            the same for Richardson-Romberg (Q_alpha and Q_2alpha together)
 tabular.py       the same tools for any tabular MDP (iid), Garnet and FrozenLake
 generality.py    part 3: random MDPs, self-loop experiment, FrozenLake, simulations
 NOTES.md         my notes: what is done, what is running, what failed
+RELATED_WORK.md  what is new and what is not, claim by claim
 summary_fig.py, fig_onetraj.py   figures, they only read the json
 results/         all the numbers (json)
 figures/         all the plots

@@ -27,6 +27,8 @@ I update this file at each step, so that I can stop anytime and start again with
 Nothing is running. Part 3 is finished and in the README (ensemble, loop, 4 validation simulations, FrozenLake).
 Simulations: Garnets 39, 72, 58, 85 of S6_A2_b3_g0.9, results under `sim_garnetXX` in `results/generality_results.json`.
 
+Novelty check done on 12 Nov, see RELATED_WORK.md. Still to read: arXiv:2610.27179 (could not open it), Farahmand 2011 and Chen-Maguluri-Zubeldia 2023 in full.
+
 Next, in this order:
 1. Try to prove the large deviation principle for iid sampling, tabular case (write the statement first, see what is missing).
 2. One trajectory on the Garnets (rate_markov.py is still written only for the student dilemma, it has to be moved into tabular.py).
