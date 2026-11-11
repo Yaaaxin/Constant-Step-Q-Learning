@@ -67,27 +67,38 @@ def one_garnet(args):
            "c2": c2, "skew_add": ca / c2 ** 1.5, "skew_mult": cm / c2 ** 1.5}
     out.update(describe(mdp, lm, s, a))
     for key, add in (("J1", False), ("J1_add", True)):
-        try:
-            out[key] = lm.rate(Dv, np.sqrt(c2), additive=add)
+        try:   # one direct try with a small mesh limit, if it fails this MDP is counted as "not solved"
+            out[key] = lm.instanton(Dv, -np.sqrt(c2), 0.01, add, max_nodes=6000)[0]
         except Exception:   # noqa
             out[key] = None
     return out
 
 
-def ensemble(n_per=100):
-    jobs = [(cfg, seed) for cfg in CONFIGS for seed in range(n_per)]
+def ensemble(cfgs, n_per=100):
+    """results are appended to a jsonl file one by one, so it can be stopped and started again"""
+    f = os.path.join(RES, "generality_ensemble.jsonl")
+    done = set()
+    if os.path.exists(f):
+        done = {(r["cfg"], r["seed"]) for r in map(json.loads, open(f))}
+    jobs = [(cfg, seed) for cfg in cfgs for seed in range(n_per) if (cfg, seed) not in done]
     t0 = time.time()
-    with Pool(2) as pool:
-        res = [r for r in pool.imap_unordered(one_garnet, jobs, chunksize=4) if r is not None]
+    with Pool(2) as pool, open(f, "a") as fh:
+        for k, r in enumerate(pool.imap_unordered(one_garnet, jobs, chunksize=1)):
+            if r is not None:
+                fh.write(json.dumps(r) + "\n")
+                fh.flush()
+            if k % 20 == 0:
+                print(f"{k}/{len(jobs)}  {time.time() - t0:.0f}s", flush=True)
+    res = [json.loads(l) for l in open(f)]
     ok = [r for r in res if r["J1"] is not None and r["J1_add"] is not None]
-    print(f"{len(res)} MDPs, {len(ok)} solved, {time.time() - t0:.0f}s")
+    print(f"{len(res)} MDPs, {len(ok)} solved")
     for cfg in CONFIGS:
         rr = np.array([2 * r["J1"] for r in ok if r["cfg"] == cfg])
         ra = np.array([2 * r["J1_add"] for r in ok if r["cfg"] == cfg])
-        print(f"{cfg}: n = {len(rr)}  rate/Gaussian median {np.median(rr):.3f}  [10%, 90%] = [{np.quantile(rr, 0.1):.3f}, "
-              f"{np.quantile(rr, 0.9):.3f}]  min {rr.min():.3f} max {rr.max():.3f} | additive only: median "
-              f"{np.median(ra):.3f} [{np.quantile(ra, 0.1):.3f}, {np.quantile(ra, 0.9):.3f}]")
-    save("ensemble", res)
+        if len(rr):
+            print(f"{cfg}: n = {len(rr)}  rate/Gaussian median {np.median(rr):.3f}  [10%, 90%] = [{np.quantile(rr, 0.1):.3f}, "
+                  f"{np.quantile(rr, 0.9):.3f}]  min {rr.min():.3f} max {rr.max():.3f} | additive only: median "
+                  f"{np.median(ra):.3f} [{np.quantile(ra, 0.1):.3f}, {np.quantile(ra, 0.9):.3f}]")
 
 
 def with_loop(mdp, s, a, q):
@@ -193,7 +204,7 @@ def sim(which):
 if __name__ == "__main__":
     part = sys.argv[1]
     if part == "ensemble":
-        ensemble()
+        ensemble(sys.argv[2:] or list(CONFIGS))
     elif part == "loop":
         loop()
     elif part == "lake":

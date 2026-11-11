@@ -11,6 +11,8 @@ I update this file at each step, so that I can stop anytime and start again with
 
 - Smallest model that shows the mechanism: one pair that loops on itself with probability q (target r1 + γQ) or exits (target r2). Then c2 = σ²/(2(1 − γq)) and the multiplicative part of the third cumulant is exactly γ q ρ_loop σ² / (1 − γq)², checked against the code. So the sign is the sign of ρ_loop: if staying is the bad outcome, the lower tail is heavy (rate 0.349 instead of 0.5 at z = 1 for q = 0.5, γ = 0.8) and the upper tail is light (1.36). If staying is the good outcome it is the opposite.
 
+- Garnet ensemble done (200 random MDPs, 196 solved, `results/generality_ensemble.jsonl`). At the standard depth z = 1 the ratio true rate / Gaussian rate has mean 1.03 and sd 0.30: 37% of the MDPs are below 0.9 and 30% above 1.1 (range 0.62 to 2.75). So the Gaussian is wrong in both directions. The self-loop prediction works: greedy action with a self-loop where staying is bad, median 0.81 (84% below 1); staying is good, median 1.12 (14% below 1); no self-loop, median 1.00. The first order formula 1 + skew/3 has correlation 0.87 with the exact ratio. In Garnets the additive part of the skewness is as big as the multiplicative one (the 3-point noise is skewed), "everything comes from the bootstrap term" is only true for the student dilemma.
+
 ## Literature I missed in the proposal (to add to the write-up)
 
 - Glynn & Juneja 2004, "A large deviations perspective on ordinal optimization": probability of false selection with iid sample means decays with a large deviation rate. Same spirit, but no bootstrapping, no constant step.
@@ -20,7 +22,7 @@ I update this file at each step, so that I can stop anytime and start again with
 
 ## Running / next
 
-1. `python generality.py ensemble`: 300 random Garnet MDPs, rate at the standard depth z = 1, full model vs additive-only, plus the two parts of the skewness. First tries: the ratio is NOT always below 1. One MDP had 1.16 (lighter than Gaussian) with the additive-only model at 0.86. So the careful statement is probably "the Gaussian can be wrong in both directions, and the sign is given by the correlation between the noise and the bootstrap direction", not "always heavier".
+1. (done) ensemble.
 2. `python generality.py loop`: put a self-loop of probability q on the greedy action of the critical state. Expected: heavier when staying is the bad outcome (v(s) below the average next value), lighter when it is the good one.
 3. `python generality.py lake`: FrozenLake 4x4.
 4. `python generality.py sim ...`: real Q-learning on 3-4 of these MDPs against the predictions (needs `results/generality_sim_plan.json`, not written yet).
