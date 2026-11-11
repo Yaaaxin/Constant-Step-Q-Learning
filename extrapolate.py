@@ -28,7 +28,8 @@ import rate_markov as RM
 import rr as RR
 
 F = os.path.join(P.RES, "extrapolate_results.json")
-WGRID = [-0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0]
+WGRID = [-0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0]   # first simulation (c = 2)
+UGRID = [0.0, 0.25, 0.5, 0.6, 0.7, 0.8, 1.0, 1.25, 1.5]                   # u = w (c - 1)
 I1W, I1R = P.idx(1, "W"), P.idx(1, "R")
 
 
@@ -47,28 +48,32 @@ def direction(w):
     return np.concatenate([(1 + w) * R.D, -w * R.D])
 
 
-def rate():
-    jm = RR.JointModel()
+def rate(ratios=(2.0, 1.5, 1.2)):
+    """exact rate on a grid of w for each step ratio c. The grid is in units of the bias-cancelling
+    weight 1 / (c - 1), so u = w (c - 1) = 1 is always Richardson-Romberg."""
     out = load().get("rate", {})
     t0 = time.time()
-    for w in WGRID:
-        if str(w) in out:
-            continue
-        Dv = direction(w)
-        c2 = float(Dv @ jm.SIG @ Dv)
-        try:
-            I = jm.instanton(Dv, -R.GAP)[0]
-        except Exception as ex:   # noqa
-            print(w, "failed", ex, flush=True)
-            I = None
-        out[str(w)] = {"c2": c2, "I_gauss": R.GAP ** 2 / (2 * c2), "I": I}
-        print(f"w = {w:5.2f}: Gaussian rate {R.GAP ** 2 / (2 * c2):.4f}   exact rate {I}   ({time.time() - t0:.0f}s)", flush=True)
-        save("rate", out)
-    # Gaussian optimum in closed form: c2(w) is a parabola
-    a, b = np.concatenate([R.D, 0 * R.D]), np.concatenate([R.D, -R.D])
-    w_g = -(a @ jm.SIG @ b) / (b @ jm.SIG @ b)
-    save("w_gauss_opt", float(w_g))
-    print("w that minimises the variance:", w_g)
+    for c in ratios:
+        jm = RR.JointModel(c)
+        key = str(c)
+        out.setdefault(key, {})
+        a, b = np.concatenate([R.D, 0 * R.D]), np.concatenate([R.D, -R.D])
+        out[key]["w_gauss_opt"] = float(-(a @ jm.SIG @ b) / (b @ jm.SIG @ b))
+        for u in UGRID:
+            if str(u) in out[key]:
+                continue
+            w = u / (c - 1)
+            Dv = direction(w)
+            c2 = float(Dv @ jm.SIG @ Dv)
+            try:
+                I = jm.instanton(Dv, -R.GAP)[0]
+            except Exception as ex:   # noqa
+                print(c, u, "failed", ex, flush=True)
+                I = None
+            out[key][str(u)] = {"w": w, "c2": c2, "I_gauss": R.GAP ** 2 / (2 * c2), "I": I}
+            print(f"c = {c}, u = {u:5.2f} (w = {w:6.3f}): Gaussian rate {R.GAP ** 2 / (2 * c2):.4f}   exact rate {I}   "
+                  f"({time.time() - t0:.0f}s)", flush=True)
+            save("rate", out)
 
 
 def sim(alphas=(0.2, 0.1, 0.07, 0.05), runs=400, T=2_500_000, burn=100_000, seed=7):

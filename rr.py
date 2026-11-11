@@ -35,11 +35,13 @@ m2 = 2 * n
 
 
 class JointModel:
-    def __init__(self):
+    def __init__(self, ratio=2.0):
+        """the pair (Q_alpha, Q_{ratio * alpha}) on the same trajectory"""
+        self.c = c = ratio
         base = RM.MarkovModel("markov")
         self.b = base
-        self.A = np.block([[base.A, np.zeros((n, n))], [np.zeros((n, n)), 2 * base.A]])
-        self.G = np.block([[base.G, 2 * base.G], [2 * base.G, 4 * base.G]])
+        self.A = np.block([[base.A, np.zeros((n, n))], [np.zeros((n, n)), c * base.A]])
+        self.G = np.block([[base.G, c * base.G], [c * base.G, c * c * base.G]])
         self.SIG = solve_continuous_lyapunov(self.A, self.G)
         self.SIG_I = np.linalg.inv(self.SIG)
         self.Dr = np.concatenate([2 * R.D, -R.D])          # the RR gap
@@ -55,7 +57,7 @@ class JointModel:
         idx = np.maximum(b.zr, 0)
         p1 = np.where(b.active, p[:, :n][:, idx], 0.0)
         p2 = np.where(b.active, p[:, n:][:, idx], 0.0)
-        ex = p1 * z1 + 2 * p2 * z2
+        ex = p1 * z1 + self.c * p2 * z2
         mx = ex.max(axis=1, keepdims=True)
         E = np.exp(ex - mx)
         Kt = np.einsum("no,ozw->nzw", E, b.W)
@@ -71,8 +73,8 @@ class JointModel:
         q = q * E / (lam[:, None] * np.einsum("nz,nz->n", l, r)[:, None])
         EXo = np.zeros((len(b.zo), n))
         EXo[b.active, b.zr[b.active]] = 1.0
-        gp = np.concatenate([(q * z1) @ EXo, 2 * (q * z2) @ EXo], axis=1)
-        gy = np.concatenate([(q * p1) @ b.DZ, 2 * (q * p2) @ b.DZ], axis=1)
+        gp = np.concatenate([(q * z1) @ EXo, self.c * (q * z2) @ EXo], axis=1)
+        gy = np.concatenate([(q * p1) @ b.DZ, self.c * (q * p2) @ b.DZ], axis=1)
         return np.log(lam) + mx[:, 0], gp, gy
 
     def instanton(self, Dv, level, eps=0.01, tol=1e-8, guess=None):
@@ -131,7 +133,7 @@ class JointModel:
         return np.array(out)
 
 
-def exact_joint(alpha):
+def exact_joint(alpha, ratio=2.0):
     """exact mean and covariance of (delta_alpha, delta_2alpha) (16 dims), same trajectory"""
     rows, T = BI.chain("markov")
     Mc = np.zeros((NX, NX))
@@ -150,9 +152,9 @@ def exact_joint(alpha):
         if y >= 0:
             u[y] -= G
         E = np.outer(np.eye(NX)[z], u)
-        B = np.block([[np.eye(NX) - alpha * E, np.zeros((NX, NX))], [np.zeros((NX, NX)), np.eye(NX) - 2 * alpha * E]])
+        B = np.block([[np.eye(NX) - alpha * E, np.zeros((NX, NX))], [np.zeros((NX, NX)), np.eye(NX) - ratio * alpha * E]])
         c = np.zeros(d)
-        c[z], c[NX + z] = alpha * rho, 2 * alpha * rho
+        c[z], c[NX + z] = alpha * rho, ratio * alpha * rho
         Bs[(z, k)] = (B, c)
         for z2 in range(NX):
             if T[z, k, z2]:
