@@ -111,13 +111,14 @@ def with_loop(mdp, s, a, q):
     return TB.TabularMDP(P, mdp.R, mdp.gamma)
 
 
-def loop(seeds=range(12), qs=(0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7)):
+def loop(seeds=range(30), qs=(0.0, 0.15, 0.3, 0.45, 0.6)):
+    """self-loop of probability q on the greedy action of the critical state, or on the wrong one.
+    Everything at the standard depth z = 1 (the MDP changes with q, so the actual gap is not comparable)."""
     S, A, b, g = CONFIGS["S6_A2_b3_g0.9"]
     out = []
     for seed in seeds:
         base = TB.garnet(S, A, b, g, np.random.default_rng(1000 + seed))
-        ev = TB.LinModel(base).events()
-        _, s, a, _ = ev[0]
+        _, s, a, _ = TB.LinModel(base).events()[0]
         ast = int(base.pi[s])
         for which, act in (("greedy", ast), ("wrong", a)):
             for q in qs:
@@ -126,18 +127,19 @@ def loop(seeds=range(12), qs=(0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7)):
                     continue        # the optimal action changed, not the same question anymore
                 lm = TB.LinModel(mdp)
                 Dv = lm.D(s, a)
-                gap = mdp.q[s, ast] - mdp.q[s, a]
-                IG = gap ** 2 / (2 * Dv @ lm.SIG @ Dv)
+                c2 = float(Dv @ lm.SIG @ Dv)
+                ca, cm = lm.c3(Dv)
                 try:
-                    I, Ia = lm.rate(Dv, gap), lm.rate(Dv, gap, additive=True)
+                    J = lm.instanton(Dv, -np.sqrt(c2), 0.01, max_nodes=6000)[0]
+                    Ja = lm.instanton(Dv, -np.sqrt(c2), 0.01, True, max_nodes=6000)[0]
                 except Exception:   # noqa
                     continue
-                rho_loop = float(mdp.R[s, act, s] + g * mdp.v[s] - mdp.q[s, act])
-                out.append({"seed": seed, "which": which, "q": q, "I": I, "I_add": Ia, "I_gauss": float(IG),
-                            "rho_loop": rho_loop})
-                print(f"seed {seed} loop on {which:6s} q={q:.1f}: I/IG {I / IG:.3f}  additive only {Ia / IG:.3f}  "
-                      f"rho_loop {rho_loop:+.2f}", flush=True)
-    save("loop", out)
+                v_next = float(mdp.P[s, act] @ mdp.v)
+                out.append({"seed": seed, "which": which, "q": q, "ratio": 2 * J, "ratio_add": 2 * Ja,
+                            "skew_add": ca / c2 ** 1.5, "skew_mult": cm / c2 ** 1.5,
+                            "stay_minus_mean": float(mdp.v[s] - v_next)})
+        print(seed, len(out), flush=True)
+        save("loop", out)
 
 
 def lake():

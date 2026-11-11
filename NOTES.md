@@ -13,6 +13,8 @@ I update this file at each step, so that I can stop anytime and start again with
 
 - Garnet ensemble done (200 random MDPs, 196 solved, `results/generality_ensemble.jsonl`). At the standard depth z = 1 the ratio true rate / Gaussian rate has mean 1.03 and sd 0.30: 37% of the MDPs are below 0.9 and 30% above 1.1 (range 0.62 to 2.75). So the Gaussian is wrong in both directions. The self-loop prediction works: greedy action with a self-loop where staying is bad, median 0.81 (84% below 1); staying is good, median 1.12 (14% below 1); no self-loop, median 1.00. The first order formula 1 + skew/3 has correlation 0.87 with the exact ratio. In Garnets the additive part of the skewness is as big as the multiplicative one (the 3-point noise is skewed), "everything comes from the bootstrap term" is only true for the student dilemma.
 
+- Self-loop experiment done (30 Garnets, key `loop` in `results/generality_results.json`, everything at z = 1). Loop of probability q on the greedy action of the critical state: when staying is bad the multiplicative skewness goes from −0.03 (q = 0) to −0.78 (q = 0.6) and the ratio from 0.94 to 0.76; when staying is good, +0.82 and 1.21. Loop on the wrong action: nothing changes with q (its loop bootstraps on the value of the greedy action, not on itself). As predicted by the toy model.
+
 ## Literature I missed in the proposal (to add to the write-up)
 
 - Glynn & Juneja 2004, "A large deviations perspective on ordinal optimization": probability of false selection with iid sample means decays with a large deviation rate. Same spirit, but no bootstrapping, no constant step.
@@ -23,9 +25,9 @@ I update this file at each step, so that I can stop anytime and start again with
 ## Running / next
 
 1. (done) ensemble.
-2. `python generality.py loop`: put a self-loop of probability q on the greedy action of the critical state. Expected: heavier when staying is the bad outcome (v(s) below the average next value), lighter when it is the good one.
+2. (done) loop.
 3. `python generality.py lake`: FrozenLake 4x4.
-4. `python generality.py sim ...`: real Q-learning on 3-4 of these MDPs against the predictions (needs `results/generality_sim_plan.json`, not written yet).
+4. `python generality.py sim ...`: real Q-learning on 3-4 of these MDPs against the predictions (plan in `results/generality_sim_plan.json`: Garnets 39, 85, 72, 58 of S6_A2_b3_g0.9; running).
 5. Figure + README section "Part 3: other MDPs".
 
 ## Things that did not work
