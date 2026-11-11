@@ -24,13 +24,18 @@ I update this file at each step, so that I can stop anytime and start again with
 
 ## Running / next
 
-1. (done) ensemble.
-2. (done) loop.
-3. `python generality.py lake`: FrozenLake 4x4.
-4. `python generality.py sim ...`: real Q-learning on 3-4 of these MDPs against the predictions (plan in `results/generality_sim_plan.json`: Garnets 39, 85, 72, 58 of S6_A2_b3_g0.9; running).
-5. Figure + README section "Part 3: other MDPs".
+Nothing is running. Part 3 is finished and in the README (ensemble, loop, 4 validation simulations, FrozenLake).
+Simulations: Garnets 39, 72, 58, 85 of S6_A2_b3_g0.9, results under `sim_garnetXX` in `results/generality_results.json`.
+
+Next, in this order:
+1. Try to prove the large deviation principle for iid sampling, tabular case (write the statement first, see what is missing).
+2. One trajectory on the Garnets (rate_markov.py is still written only for the student dilemma, it has to be moved into tabular.py).
+3. A better solver for the optimal paths (FrozenLake: half of the solves ran out of memory; deep events fail).
+4. Write-up.
 
 ## Things that did not work
 
 - Deep events (Gaussian rate above ~1.4) on Garnets: solve_bvp runs out of mesh nodes. Not important in practice (probability below e^{-14} at α = 0.1) but it would be nicer to have a robust solver.
 - eps-greedy prediction curve: too slow (see README).
+- FrozenLake: state 6 has two optimal actions (symmetry) so the theory does not apply there, and the gaps are tiny. Only 2 of 4 events solved at gamma = 0.9, none for the full model at gamma = 0.95 (memory).
+- First version of the loop experiment used the actual gap, which changes with q. Not comparable, redone at the standard depth.

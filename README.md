@@ -5,7 +5,7 @@ Distribution à l'état stationnaire de l'apprentissage Q à pas constant
 
 This is a small research project I do on the side of my M2 (Mathematics & Statistical Learning, UVSQ / Paris-Saclay). It's a work in progress, so the numbers and the text can still change.
 
-**Short version of what I have now:** the Gaussian approximation gets the variance of Q-learning exactly right and still underestimates the probability of a wrong decision by a factor up to 17. The reason is a heavier tail, which comes from the noise in the *restoring force* of the update, not from big rewards. With the exact large deviation rate (computed from optimal paths of a Hamiltonian system) plus a few exact moments, I can predict the decision error within a few % with iid sampling and within ~20% with one trajectory (40% at the smallest α), without simulating anything. The same tools explain why Richardson-Romberg extrapolation makes decisions worse for big α and much better for small α.
+**Short version of what I have now:** the Gaussian approximation gets the variance of Q-learning exactly right and can still be wrong on the probability of a wrong decision by a factor 17 (student dilemma) or more. The reason is that this probability is a large deviation, and its exponential rate is not the Gaussian one. On 200 random MDPs the true rate is more than 10% away from the Gaussian rate in two thirds of the cases, sometimes below (errors much more frequent than predicted), sometimes above. What decides is mostly the correlation between the noise of the target and the random bootstrap term: a greedy action that can come back to its own state has a heavy tail on the side of "staying". With the exact rate (optimal paths of a Hamiltonian system) plus a few exact moments, I predict the decision error of real Q-learning within a few % with iid sampling, on the student dilemma and on 4 random MDPs, and within ~20% with one trajectory (40% at the smallest α), without simulating anything. The same tools explain why Richardson-Romberg extrapolation makes decisions worse for big α and much better for small α.
 
 ## How it started
 
@@ -51,7 +51,7 @@ To predict at finite α I put both together ("hybrid" in the code): exact cumula
 
 Panel (c) is the part I like the most, because it says *how* a wrong decision happens. Along the optimal path, the only thing that changes is that (1,W) goes back to state 1 more and more often, from its normal 50% up to 90% over the last ~15/α steps, and (1,R) goes a bit more to state 2. All the rest of the chain is untouched. The target of (1,W) → 1 is 0 + γ Q(1,W): it contains Q(1,W) itself, so this update almost doesn't pull Q(1,W) back (the pull is only 1 − γ = 0.2 of the usual one). So a streak of self-loops lets Q(1,W) drift down cheaply. At the end of the path, Q(1,W) is 6.1 below q* and nothing else moved more than ~0.5, while the Gaussian picture spreads the deviation over the whole chain (Q(3,W) −3.4, Q(2,W) −1.5, ...).
 
-In other words: the heavy tail comes from noise in the restoring force (multiplicative noise), not from extreme rewards. The −1000 of the student dilemma plays no role here. I guess the same thing happens in any MDP where the next state of the greedy action is random and sometimes the same state, but I didn't check yet.
+In other words: the heavy tail comes from noise in the restoring force (multiplicative noise), not from extreme rewards. The −1000 of the student dilemma plays no role here. I checked this on other MDPs in Part 3: the mechanism is the right one, but it can also go in the other direction.
 
 ### 7. One trajectory (what people actually do)
 
@@ -78,12 +78,45 @@ For the decision error with ε-greedy I only have the rate for now (behaviour fi
 
 The bias is a shift of order α, the rate is in the exponent, so the rate wins when α is small. Without simulation, the ratio "RR error / plain error" is predicted 2.9, 1.3 and 0.35 at α = 0.2, 0.1 and 0.05, and the pilot measured 2.5, 1.3 and 0.31. At α = 0.03 it predicts RR 14 times better.
 
+## Part 3: is it only the student dilemma?
+
+One MDP is not enough, so I rewrote the tools for any tabular MDP (`tabular.py`, iid sampling) and tried to break my own explanation. The honest answer: the mechanism is right, but "the tail is always heavier than Gaussian" is wrong.
+
+![generality](figures/generality.png)
+
+**8. Switching the mechanism off.** In the linearised recursion I can replace the random bootstrap term γ Q(s', π*(s')) by its mean and keep exactly the same noise on the target (the "additive-only" model, same covariance). On the student dilemma the rate goes from 0.376 to 0.491, a bit *above* the Gaussian (0.485). So there, all the heavy tail comes from the randomness of the bootstrap. The leading third cumulant says the same thing: it splits exactly in two parts, the skewness of the target noise (+0.96) and the correlation between the noise and the bootstrap direction (−104.7). The total, −103.78, is the value I had from the exact moments.
+
+**9. The smallest model.** One pair that comes back to itself with probability q (target r₁ + γQ) or leaves (target r₂). Then the second part of the third cumulant is exactly
+
+    γ q ρ_loop σ² / (1 − γq)²        (ρ_loop = noise of the target when you stay, σ² = variance of the noise)
+
+So the sign is the sign of ρ_loop. If staying is the bad outcome, the lower tail is heavy and the upper one is light (rates 0.35 and 1.36 instead of 0.5, for q = 0.5 and γ = 0.8), and if staying is the good outcome it's the opposite. In the student dilemma, staying in state 1 is the bad outcome for (1,W), and a wrong decision needs Q(1,W) to go down: the worst case.
+
+**10. 200 random MDPs** (Garnets, two families: 6 states × 2 actions with γ = 0.9, and 8 × 3 with γ = 0.8). For each one I take the most likely wrong decision and compute the exact rate at a standard depth (the level where the Gaussian rate is 0.5; the student dilemma is at 0.485). The solver worked for 196 of them. Panel (a):
+
+- the ratio exact rate / Gaussian rate has mean 1.03 and standard deviation 0.30. It is below 0.9 for 37% of the MDPs and above 1.1 for 30%, from 0.62 to 2.75. A ratio of 0.7 at α = 0.05 means errors 20 times more frequent than what the Gaussian says, 1.3 means 20 times less;
+- when the greedy action has a self-loop and staying is the bad outcome (43 MDPs) the median is 0.81 and 84% are below 1. When staying is the good outcome (22 MDPs), median 1.12 and only 14% below 1. Without self-loop (131 MDPs), median 1.00;
+- the first order formula 1 + skewness/3, which costs almost nothing, has a correlation of 0.87 with the exact ratio. It's a cheap warning sign.
+
+One thing I did not expect: in these MDPs the skewness of the target noise itself matters as much as the bootstrap part (with 3 possible next states the noise is rarely symmetric). "Everything comes from the bootstrap term" is only true for the student dilemma.
+
+**11. More and more self-loop** (panel b). Same MDP, I put a self-loop of probability q on the greedy action of the critical state, and I look at the difference between the full model and the additive-only one. When staying is bad the ratio of the full model goes down with q (median 0.94 → 0.76 from q = 0 to 0.6), when staying is good it goes up (0.99 → 1.21). If I put the loop on the *wrong* action instead, nothing moves with q: its loop bootstraps on the value of the greedy action, not on itself. This is what the small model says.
+
+**12. Real Q-learning on 4 of them** (panel c, 300 runs × 1.5·10⁶ steps, α from 0.3 to 0.07). I took two MDPs with a heavy tail, one neutral and one with a light tail. The Gaussian with the exact variance is off by ×6 on one side (errors underestimated) and ×2.3 on the other side (overestimated). The prediction "exact variance + exact rate" stays within 5% and 2% of the measured error for the two heavy ones, 8% for the neutral one (one point at 17%, where the measurement itself has 10% of noise) and 7% for the light one. So it also works when the Gaussian is too pessimistic.
+
+**13. FrozenLake 4×4 (slippery), which is not a good test, but I prefer to say why.** State 6, between two holes, has two optimal actions by symmetry, so π* is not unique and the linearisation does not hold there. And the gaps are tiny compared to the noise: to have the gap at 3 standard deviations you need α ≈ 0.001. For such shallow events the correction is below 1%, the Gaussian is fine, the problem is just that errors are not rare at all for any usual α. At the standard depth the two events I could solve give a ratio of 0.94 (the others ran out of memory, 44 pairs is a lot for my solver).
+
+**Where this leaves the claim.** It is not "Q-learning has heavy tails". It is: the probability of a wrong decision is governed by a rate that the Gaussian gets wrong in both directions, the sign and the size can be read on the MDP (skewness of the targets + who bootstraps on whom), and the exact rate can be computed and checked.
+
 ## What's next
 
-- **Other MDPs.** Check the "self-loop" explanation on FrozenLake 4×4 and on random Garnet MDPs. If it's right, the ratio between the real rate and the Gaussian one should depend on how random the next state of the greedy actions is, not on the size of the rewards.
-- **ε-greedy for real**, with the behaviour depending on Q. The flips only start when the gap is already 0, so I think the rate does not change, only the prefactor and the bias, but this needs to be done properly.
-- **What to report in practice (RQ4).** For example, with iid sampling: if you choose α with the Gaussian to get P(wrong) = 10⁻⁵ in state 1, you get α ≈ 0.05 and the real error is ~7 times bigger. A small table "α vs real error" for a few MDPs would already be useful.
+- **A theorem.** For now the large deviation principle is assumed and then checked by simulation. For iid sampling in the tabular case it should be provable (the recursion is a small-step Markov chain with bounded jumps, and the max does nothing before the gap reaches 0).
+- **One trajectory on other MDPs**, and ε-greedy for real (behaviour depending on Q).
+- **A more robust solver** for the optimal paths: deep events and MDPs with 40+ pairs fail too often with solve_bvp.
+- **What to report in practice (RQ4).** For example, with iid sampling on the student dilemma: if you choose α with the Gaussian to get P(wrong) = 10⁻⁵ in state 1, you get α ≈ 0.05 and the real error is ~7 times bigger. On a light-tailed MDP you would choose α too small for nothing.
 - Write it up properly (workshop length).
+
+**Related work I missed in the proposal.** Glynn & Juneja (2004) look at the probability of false selection with large deviations, but for iid sample means, no bootstrapping. Hodgkinson & Mahoney (2021) and Gürbüzbalaban, Şimşekli & Zhu (2021) show that multiplicative noise gives heavy (power-law) tails in SGD, and Durmus, Moulines, Naumov & Samsonov (2021) that fixed-step linear stochastic approximation is not sub-Gaussian in general. So "multiplicative noise changes the tails" is known. What I did not find is the decision error of Q-learning, its exact rate, and the reading in terms of who bootstraps on whom.
 
 The full plan, the research questions and the references are in [PROPOSAL.md](PROPOSAL.md) (also in [pdf](proposal.pdf)). The proposal is from before part 2, I keep it as it was.
 
@@ -99,6 +132,9 @@ smallalpha.py    long simulations at alpha = 0.04, 0.035, 0.03
 bias.py          exact bias with one trajectory (uniform and eps-greedy around pi*)
 rate_markov.py   rate and predictions with one trajectory
 rr.py            the same for Richardson-Romberg (Q_alpha and Q_2alpha together)
+tabular.py       the same tools for any tabular MDP (iid), Garnet and FrozenLake
+generality.py    part 3: random MDPs, self-loop experiment, FrozenLake, simulations
+NOTES.md         my notes: what is done, what is running, what failed
 summary_fig.py, fig_onetraj.py   figures, they only read the json
 results/         all the numbers (json)
 figures/         all the plots
@@ -118,6 +154,11 @@ python bias.py           # a few seconds
 python rate_markov.py iid markov    # ~20 min (eps-greedy is much slower, see above)
 python rr.py             # ~10 min
 python fig_onetraj.py
+python generality.py ensemble    # ~10 min (can be stopped and started again)
+python generality.py loop        # ~8 min
+python generality.py lake        # ~8 min, needs memory
+python generality.py sim garnet39 garnet72 garnet58 garnet85    # ~15 min each
+python generality.py plot
 ```
 
 The simulations are vectorised with numpy (150 runs of 10⁶ steps for each α in the pilot), the seeds are fixed.
