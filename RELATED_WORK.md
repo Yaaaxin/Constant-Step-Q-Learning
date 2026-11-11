@@ -1,6 +1,6 @@
 # What is new here and what is not
 
-Second, more systematic check of the literature (12 Nov 2026). I split the project in separate claims and searched each of them. I only write "new" when I searched and found nothing, which is not a proof. One paper that came up in a search could not be opened (arXiv:2610.27179, the site blocked me), so it is still to read.
+Second, more systematic check of the literature (12 Nov 2026). I split the project in separate claims and searched each of them. I only write "new" when I searched and found nothing, which is not a proof. The paper I could not open at first (arXiv:2610.27179) is read now: Cirigliano, Piñeros, Poggialini, Rotskoff, Vanden-Eijnden, *Large deviations in stochastic dynamics: a Hamiltonian perspective* (lecture notes, Oct 2026). It is a tutorial on SDEs and jump processes (quasi-potential, minimum action methods, tilted generators). Nothing on RL or decisions, but the geometric minimum action method and the instanton-guided importance sampling are what I need to make my solver more robust.
 
 ## Not new: the framework
 
@@ -40,6 +40,5 @@ Not "a large deviation theory of Q-learning". Rather: the recent steady-state th
 ## Weak points of this check
 
 - Keyword searches only, in English, mostly arXiv and proceedings. Applied probability and simulation journals (ordinal optimization, steady-state simulation) could hide something close.
-- arXiv:2610.27179 not read.
 - I read abstracts and summaries, not every proof. Farahmand 2011 and Chen et al. 2023 should be read completely before writing the related work section.
 - The field moves fast: the groups of Maguluri and of Xie published several steady-state papers in 2026. Someone could add decisions any month. A short arXiv note soon would be safer than a perfect paper later.
