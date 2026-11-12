@@ -125,10 +125,33 @@ sufficiently small alpha. Polynomials are Lipschitz on the fixed compact joint s
 proves the moment assertion. This is agreement beyond every power of alpha, not equality
 of exact moments, and not the superexponential equivalence used in some LDP arguments.
 
-For the frozen pair, apply the triangular-array Lindeberg CLT to its linear-filter series:
-after division by sqrt(alpha), the largest innovation coefficient tends to zero, and summing
-their covariance gives the displayed Sigma. The exponentially small coupling difference,
-divided by sqrt(alpha), tends to zero in probability, transferring the CLT to the real pair.
+Here is the CLT argument explicitly. Put b_1=1,b_2=2 and r_i=1-a*b_i*alpha. In the common
+stationary past, the centered frozen vector divided by sqrt(alpha) is
+
+$$
+Y_\alpha=\sum_{j\ge0}v_{\alpha,j}Z_{-1-j},\qquad
+v_{\alpha,j}=\frac{\sqrt\alpha}{r}(b_1r_1^j,b_2r_2^j)^T.
+$$
+
+For a fixed vector u, the scalar summands are independent and centered. Their largest
+absolute size is at most
+$\|Z\|_\infty\sqrt\alpha(|u_1|b_1+|u_2|b_2)/r$, which tends to zero. Their summed covariance is
+
+$$
+(S_\alpha)_{i\ell}=\frac{\alpha b_i b_\ell}{r^2(1-r_i r_\ell)}
+\longrightarrow \Sigma_{i\ell}=\frac{b_i b_\ell}{a r^2(b_i+b_\ell)}.
+$$
+
+To use a finite triangular array, truncate the series at
+$n_\alpha=\lceil\alpha^{-1}\log(1/\alpha)\rceil$. Its omitted squared L2 norm is bounded by
+$C e^{-2a\alpha n_\alpha}\to0$. The retained summands satisfy Lindeberg's condition:
+for each positive threshold, all of them are below that threshold for sufficiently small
+alpha, by boundedness of Z and the preceding maximum-coefficient bound. Thus the scalar
+finite-array CLT and the vanishing tail give $u^T Y_\alpha\Rightarrow N(0,u^T\Sigma u)$.
+Cramer-Wold gives the joint Gaussian limit. Finally the coupling estimate above implies
+$\mathbb E\|g_R-g_F\|/\sqrt\alpha\to0$; Markov's inequality and Slutsky transfer the same
+limit to the real pair, centered at the equilibrium. For distinct fixed learner speeds Sigma
+is positive definite; its determinant is $c(c-1)^2/[4a^2r^4(c+1)^2]$ for speeds 1,c.
 
 ## 3. Frozen RR and the variance-matched single learner
 
@@ -158,64 +181,165 @@ These probability upper bounds do not assert that L is the exact frozen rate.
 
 ## 4. A shared-control probability lemma
 
-For this lemma, let the innovation alphabet be finite, with baseline probabilities p0>0.
-Let the common innovation laws $\nu_t$, on [-T,0], be Lipschitz in time and uniformly
-positive on that alphabet. Suppose their controlled ODE, started at any x in K, ends with
-$h<-m<0$; its entropy cost is $U=\int_{-T}^0D(\nu_t\Vert p_0)dt$; and its
-log likelihood ratios are bounded. The controls below satisfy these sufficient hypotheses.
-Vector innovations on a finite product alphabet are allowed. Then
+This lemma is proved here from finite-product probabilities and elementary martingale
+estimates. It needs no path or stationary LDP. Its assumptions and quantifiers are:
+
+1. Under the baseline law P, $X_{k+1}=X_k+\alpha F(X_k,Z_k)$, where the alphabet is finite,
+   the innovations are IID with probabilities p_z>0, and F(.,z) is globally Lipschitz with
+   a common finite constant. A single innovation can encode all shared samples or a random
+   coordinate and its reward; different learners do not receive independent controls.
+2. Fix a finite T>0, a compact initial set K, and an open-loop control q_z(t), t in [0,T],
+   before taking alpha to zero. The probabilities q_z(t) are uniformly positive and Lipschitz
+   in time. Write $\bar F(t,x)=\sum_zq_z(t)F(x,z)$ and let $\phi_x$ solve its ODE from x.
+3. The readout h is Lipschitz on a compact region containing the finite-horizon paths. There
+   is **one number m>0 independent of x and alpha** such that
+   $\sup_{x\in K}h(\phi_x(T))\le-m$. Set $E=\{h<0\}$.
+4. The baseline chain has an invariant law $\pi_\alpha$ and, for all sufficiently small alpha,
+   $\pi_\alpha(K)\ge1-C_0\alpha$ for a fixed finite C_0. The concentration estimates in
+   this paper establish this property for their explicitly specified unit boxes.
+
+Define $U=\int_0^T\sum_zq_z(t)\log(q_z(t)/p_z)dt$. Then, writing
+$p_R^\alpha=\pi_\alpha(E)$,
 
 $$
 \liminf_{\alpha\downarrow0}\alpha\log p_R^\alpha\ge-U.
 $$
 
-Proof: fix T,m and the control before sending alpha to zero. Take N=floor(T/alpha),
-$t_k=-T+k\alpha$, and change only the common sample law at
-step k to $\nu_{t_k}$. The two learners do not receive independent controls. Under this
-product measure Q write the joint increment as F(x,Z), and its controlled expectation as
-$\bar F_t(x)$. On a compact invariant region containing K, F is bounded and Lipschitz in x.
-For the additive-noise constructions, bounded controls preserve such a region. Define
+**Uniform path bound and constants.** Choose a Lipschitz upper bound L>=1 for F and put
+$B_0=\max_z\|F(0,z)\|$, $R_K=\sup_{x\in K}\|x\|$. Every baseline or controlled discrete
+path from K up to $N=\lfloor T/\alpha\rfloor$, and every controlled ODE path from K up to T,
+lies in the ball D of radius $R=e^{LT}(R_K+TB_0)$. This follows from
+$\|X_{k+1}\|\le(1+\alpha L)\|X_k\|+\alpha B_0$ and its ODE counterpart. Thus take
+$B=\max\{1,B_0+LR\}$ as a common increment and ODE-speed bound. Let L_h>=1 bound the
+Lipschitz constant of h on D, and let L_q satisfy
+$\sum_z|q_z(t)-q_z(s)|\le L_q|t-s|$. The mean drift has time-Lipschitz constant H=B*L_q.
+All these constants are finite, fixed, and uniform over x in K.
+Use the Euclidean norm for the martingale estimates below; the boxes and endpoint bounds
+in the constructions use the infinity norm. Finite-dimensional norm equivalence changes
+only these auxiliary constants, not the terminal margin or the entropy cost.
+
+**Tracking under Q.** Let t_k=k*alpha and, under Q_x, draw independent Z_k with law q(t_k),
+starting at the same deterministic x. With the natural past filtration, define
 
 $$
 M_n=\alpha\sum_{k<n}[F(X_k,Z_k)-\bar F_{t_k}(X_k)].
 $$
 
-Doob's inequality gives $\mathbb E_Q\max_{n\le N}\|M_n\|^2\le C_M T\alpha$, uniformly
-over K. Comparing the recursion and the ODE at mesh times, discrete Gronwall bounds their
-maximum distance by $e^{L_xT}(\max\|M_n\|+C_E\alpha)$. The constant C_E includes the
-Euler quadrature error and the last interval of length at most alpha; time Lipschitzness
-supplies this O(alpha) deterministic error. The readout is Lipschitz, so for sufficiently
-small alpha, $\sup_{x\in K}Q_x(E^c)\le C_1\alpha/m^2$. All constants may depend on the
-fixed model, control and T, but not on x or alpha. This proves the required uniform tracking.
+The differences are conditionally centered and their conditional second moments are at most
+B^2. Orthogonality of martingale differences gives $\mathbb E_Q\|M_N\|^2\le TB^2\alpha$.
+For completeness, the maximal probability estimate follows by setting tau to the first n<=N
+with $\|M_n\|\ge v$. On each event {tau=n}, conditioning at n cancels the cross term in
+$\|M_N\|^2=\|M_n+(M_N-M_n)\|^2$. Summing over n gives
+$v^2Q(\max_{n\le N}\|M_n\|\ge v)\le\mathbb E_Q\|M_N\|^2$. No independence of the
+state-dependent martingale differences is assumed.
 
-For $\ell_\alpha=\sum_{k<N}\log[\nu_{t_k}(Z_k)/p_0(Z_k)]$, bounded independent summands
-give $\alpha\mathbb E_Q\ell_\alpha=U+O(\alpha)$ and
-$\operatorname{Var}_Q(\alpha\ell_\alpha)\le C_L T\alpha$. For every fixed epsilon>0,
-Chebyshev then bounds $Q(\alpha\ell_\alpha>U+\varepsilon)$ by
-$C_2\alpha/\varepsilon^2$ for sufficiently small alpha. This likelihood depends only on
-the innovation sequence, so the same estimate holds for every initial point in K. Therefore,
+The ODE local quadrature error is at most $(LB+H)\alpha^2/2$ per step, since its speed is
+at most B. To expose the Gronwall step, put $e_n=X_n-\phi_x(t_n)$ and let r_k be that
+quadrature error. Then
+$e_n=M_n+\alpha\sum_{k<n}[\bar F(t_k,X_k)-\bar F(t_k,\phi_x(t_k))]-\sum_{k<n}r_k$.
+Taking running maxima and using the spatial Lipschitz bound gives
+$\max_{j\le n}\|e_j\|\le\max_{j\le N}\|M_j\|+T(LB+H)\alpha/2+
+\alpha L\sum_{k<n}\max_{j\le k}\|e_j\|$.
+Iterating this scalar inequality gives
 
 $$
-P_x(E)\ge e^{-(U+\varepsilon)/\alpha}
-Q_x(E\cap\{\alpha\ell_\alpha\le U+\varepsilon\})
-=e^{-(U+\varepsilon)/\alpha}(1-o(1)).
+\|X_N-\phi_x(T)\|
+\le e^{LT}\max_{n\le N}\|M_n\|+C_D\alpha,
+\qquad C_D=e^{LT}T(LB+H)/2+B.
 $$
 
-Stationarity gives $p_R^\alpha=\int P_x(E)\pi_R^\alpha(dx)$; restrict this integral to K,
-whose probability is at least $1-C_0\alpha$ by Section 2. More explicitly, for sufficiently
-small alpha depending on the fixed T,m,epsilon,
+The final B*alpha accounts for T-N*alpha. If alpha<=m/(2*L_h*C_D), failure of X_N in E
+requires $\max\|M_n\|\ge m/(2L_he^{LT})$. Consequently, uniformly over K,
+
+$$
+\sup_{x\in K}Q_x(X_N\notin E)
+\le C_T\alpha/m^2,\qquad C_T=4TB^2L_h^2e^{2LT}.
+$$
+
+**Likelihood, without a state-density assumption.** On the finite innovation product space,
+put $\ell_N=\sum_{k<N}\log(q_{Z_k}(t_k)/p_{Z_k})$. Direct multiplication of atom probabilities
+gives $dP_x/dQ_x=e^{-\ell_N}$ there, and therefore for any state-path event A,
+$P_x(A)=\mathbb E_{Q_x}[\mathbf1_Ae^{-\ell_N}]$. The map from innovations to states need
+not be one-to-one, and no density for the state process is needed.
+
+Choose G>=1 bounding every $|\log(q_z(t)/p_z)|$. The entropy integrand is time-Lipschitz
+with constant at most $(G+1)L_q$, by its gradient $1+\log(q_z/p_z)$. Hence
+
+$$
+|\alpha\mathbb E_Q\ell_N-U|\le C_E\alpha,
+\quad C_E=T(G+1)L_q/2+G,\qquad
+\operatorname{Var}_Q(\alpha\ell_N)\le TG^2\alpha.
+$$
+
+The last interval has length at most alpha. For any fixed epsilon>0, alpha<=epsilon/(2*C_E)
+and Chebyshev give $Q(\alpha\ell_N>U+\varepsilon)\le4TG^2\alpha/\varepsilon^2$. This
+estimate is independent of x, because the open-loop likelihood involves only innovations.
+Using a union bound, for every x in K,
+
+$$
+P_x(X_N\in E)\ge e^{-(U+\varepsilon)/\alpha}
+\left[1-C_T\alpha/m^2-4TG^2\alpha/\varepsilon^2\right].
+$$
+
+**Stationary initialization and limits.** Under P, start the chain with its baseline invariant
+law, independently of future innovations. For the integer N=N(alpha), invariance gives exactly
+
+$$
+p_R^\alpha=\pi_\alpha(E)
+=P_{\pi_\alpha}(X_N\in E)
+=\int P_x(X_N\in E)\,\pi_\alpha(dx).
+$$
+
+Restrict the integral to K and use its baseline mass. For all sufficiently small alpha,
 
 $$
 p_R^\alpha\ge(1-C_0\alpha)e^{-(U+\varepsilon)/\alpha}
-\left[1-C_1\alpha/m^2-C_2\alpha/\varepsilon^2\right].
+\left[1-C_T\alpha/m^2-4TG^2\alpha/\varepsilon^2\right].
 $$
 
-The factors in brackets are positive eventually and contribute zero to the alpha-scaled
-logarithm. Take liminf and then let epsilon go to zero. This also makes explicit that the
-initial stationary mass has not been assigned a free exponential cost. No stationary
-LDP, optimal-path uniqueness, ellipticity, or soft-max limit is used.
+Both bracketed factors are at least 1/2 eventually. Taking alpha-scaled logarithms gives
+liminf>=-U-epsilon. Let epsilon decrease to zero **after** this limit. T, K, q and m stay
+fixed throughout; an infinite-past control is first truncated at one fixed sufficient T.
+The examples' controls on [-T,0] are applied here by the time translation q(t)=nu(t-T).
+
+This proof is a self-contained finite-alphabet argument. It is not a machine-formalized
+probability proof or a claim of external specialist review. All its hypotheses, including a
+uniform terminal margin and the stationary mass of K, are verified in the constructions.
 
 Combining this lemma with Section 3 gives both ratio bounds with constant L-U.
+
+**Application checklist.** These are applications of the same lemma, not additional
+large-deviation assumptions. The positive-part map is globally Lipschitz, so every fixed
+innovation drift in the scalar, synchronous and selected-coordinate recursions is globally
+Lipschitz. The joint innovation is sampled once per update and shared by the learners.
+For the four-coordinate policy event use $h=\min_i(2g_{1,i}-g_{2,i})$, which is Lipschitz.
+
+| Construction | Baseline alphabet and controlled law | Fixed horizon and uniform margin on K |
+|---|---|---|
+| Theorem 2, binary | Two signs, p=1/2; q(+1)=(1+u)/2, with q>=143/400 | T=60; m=1/125 is below the certified margin |
+| Theorem 2, 65 atoms | Binomial p_z>0; q_z=p_z exp(theta*z)/sum p exp(theta*z), with q_z>=2^(-64) exp(-16d), d=.285 | T=60; m=3/500 is below the certified margin |
+| Theorem 3 | Two signs; controlled mean r*u, with q>=1/4 | Choose T after fixing gamma,r; m=k*epsilon/4 |
+| GENERAL_C.md | Two signs; controlled mean r*u, with q>=1/4 | Choose T after fixing c,gamma,r; m=k*epsilon/4 with that file's k |
+| TWO_STATE.md | Four joint sign atoms, p=1/4; q is the product of two mean-u sign laws, q>=1681/10000 | T=96; each readout <=-.001154083..., so m=1/1000 |
+| ASYNCHRONOUS.md | Four (I,Z) atoms, p=1/4; q(i,z)=(1+z*u(t/2))/4>=41/200 | T=192; the same m=1/1000 |
+
+The time shift from [-T,0] to [0,T] is understood in this table. The controls are smooth;
+their finite alphabets, positive lower probabilities and fixed parameters give finite L_q
+and G. In the scalar cases the second-moment estimate gives
+$1-\pi_\alpha(K)\le(1+c)\alpha/(ar^2)$ for small alpha (c=2 in Theorems 2--3).
+For both four-coordinate cases it gives
+$1-\pi_\alpha(K_4)\le6\alpha/a$. These are the required baseline stationary masses,
+not masses under the controlled law. Entropy is charged once for the shared innovation:
+D per scalar update, 2D per synchronous two-state round, and D per asynchronous A update.
+The last case has twice the horizon. The moving variance-optimal readout is handled by
+the fixed-event inclusion proved in ASYNCHRONOUS.md, not by assuming a fixed readout.
+
+For standard reference points, see Rick Durrett, *Probability: Theory and Examples*, 5th
+edition, [author's PDF](https://sites.math.duke.edu/~rtd/PTE/PTE5_011119.pdf), Theorem
+3.4.10 (the finite-array CLT used in Section 2), Theorem 4.4.2 (the submartingale maximal
+inequality), and Theorem 4.4.7 (orthogonality). The finite-product likelihood identity,
+uniform tracking estimate and stationary initialization needed here have been proved
+above, rather than delegated to an unspecified stationary-LDP theorem.
 
 ## 5. The certified endpoints for Theorem 2
 
@@ -416,8 +540,12 @@ monotone coupling instead gives real error <= frozen error. The opposite RR beha
 the signed combination. The weak-feedback region is sufficient, not a phase boundary; the
 gamma=.8 example shows it is not necessary.
 
-Before turning this into a submission: independently review the probability proof, all-c sign
-argument, asynchronous covariance identity and parameter-region remainder; examine broader
-sampled transition structures and finish related-work positioning. The original toy's global frozen certificate,
+The independent checks on branch `review/independent-checks-20261112` cover the algebra,
+controlled ODEs, covariance identities and simulations. Section 4 now supplies the full
+finite-product probability argument and a model-by-model hypothesis check. This is a written
+proof with explicit bounds, not external specialist or machine-formal verification.
+Current research priority is the single-state (gamma,c,w) rate diagram and a precise
+switching criterion, followed by related-work positioning; additional MDPs are deferred.
+The original toy's global frozen certificate,
 exact optimal rates, optimal-weight theory, Markov sampling and time averaging are separate
 unfinished claims. None is silently assumed in Theorems 1--3.

@@ -135,10 +135,24 @@ Use $B_i\mathbf1=\mathbf1-as e_i$ to telescope their row sums. The stationary di
 at each coordinate is gamma/a times a weighted average of past negative parts, with
 nonnegative pathwise weights summing to one.
 
-There is an independence point here: each weight multiplying the negative part at time k
-depends only on selectors at times k and later. That negative part is determined before the
-selector at k, so it is independent of those future selectors in the IID model. Jensen and
-Tonelli therefore give, for every fixed p>=1,
+The selected negative part $(-g_{R,k,1-I_k})_+$ is not independent of I_k. To make the
+conditioning explicit, expand the filter over fixed coordinates j. Let
+$\Phi_{0,k+1}=B_{I_{-1}}\cdots B_{I_{k+1}}$ for k<0 and define
+
+$$
+W_{k,j}^{(i)}=as[e_i^T\Phi_{0,k+1}E_{I_k}S]_j,\qquad
+\delta_i=\frac\gamma a\sum_{k<0,j}W_{k,j}^{(i)}(-g_{R,k,j})_+,
+\quad\sum_{k<0,j}W_{k,j}^{(i)}=1.
+$$
+
+All weights are nonnegative. Condition on the selectors $(I_k,\ldots,I_{-1})$. Each weight
+is then fixed, whereas for each **fixed j**, g_{R,k,j} depends only on innovations before k,
+independent of these selectors. Given I_k=i_0, the selected component is j=1-i_0, so its
+conditional p-th negative-part moment is bounded by the maximum over the two fixed
+coordinate moments. In particular, with $A_p=\max_j\mathbb E(-g_{R,k,j})_+^p$,
+$\mathbb E[W_{k,j}^{(i)}(-g_{R,k,j})_+^p]\le\mathbb E[W_{k,j}^{(i)}]A_p$.
+Apply Jensen pathwise to the normalized weights, then Tonelli and stationarity. This gives
+for every fixed p>=1,
 
 $$
 \mathbb E\delta_i^p\le(\gamma M/a)^p\max_j\mathbb P(g_{R,j}<0)
@@ -152,13 +166,27 @@ every fixed polynomial difference between real and frozen vectors. It also prove
 mean/covariance comparison used in the theorem after the exact frozen match in Section 4.
 The independence step would need a new argument for Q-dependent selection.
 
-One can also recover the local Gaussian limit directly. Conditional on the entire selector
-history, frozen X is a sum of independent centered innovations. Iterating the covariance
-identity makes its conditional covariance telescope to Sigma. Each coefficient divided by
-sqrt(alpha) is O(sqrt(alpha)), since the nonnegative update products have row norm at most
-one. The bounded-noise triangular-array Lindeberg argument is therefore uniform in selector
-histories with infinitely many covers. The exponentially small real/frozen coupling error
-transfers the limit to the real pair.
+For the local Gaussian limit, condition on the entire selector history. The frozen centered
+vector divided by sqrt(alpha) is $\sum_j a_{\alpha,j}(I)Z_{-1-j}$ with independent centered
+innovations under this conditioning. Covariance telescoping gives
+$\sum_j a_{\alpha,j}a_{\alpha,j}^T=\Sigma_\alpha/\alpha$. Nonnegative update products
+have row norm at most one, so $\max_j\|a_{\alpha,j}\|\le C\sqrt\alpha$ uniformly in the
+selector history. For any fixed u, the bounded-noise characteristic function has expansion
+$\log\mathbb E e^{itZ}=-t^2/2+O(|t|^3)$ near zero. Therefore the conditional log
+characteristic function of the projection is
+
+$$
+-\tfrac12u^T(\Sigma_\alpha/\alpha)u
++O\left(\max_j|u^Ta_{\alpha,j}|\sum_j|u^Ta_{\alpha,j}|^2\right)
+=-\tfrac12u^T\Sigma_0u+o(1).
+$$
+
+The error is uniform in histories with infinitely many covers, and
+$\Sigma_0=\left(\begin{smallmatrix}1/2&2/3\\2/3&1\end{smallmatrix}\right)\otimes A^{-1}$
+for steps alpha,2alpha. The infinite products converge because the squared coefficients are
+summable. Averaging over selectors and using characteristic-function convergence gives
+the joint Gaussian limit. The exponentially small coupling difference divided by sqrt(alpha)
+converges to zero in probability, so the real pair has the same limit.
 
 ## 4. Exact frozen covariance matching and the full-policy upper bound
 
@@ -203,8 +231,13 @@ $$
 
 The last step matches the entire frozen covariance at the minimum. At c=2, w_var=1-alpha.
 At c=2, the probability-ratio bound below also applies to this extrapolation and its beta_var plain
-reference: w_var tends to the RR weight, so the same compact controlled endpoint retains a
-strict negative margin for all sufficiently small alpha, while k_min/alpha still tends to 1/3.
+reference. The required moving-readout step is as follows. On a common compact invariant
+box C, write $h=2g_1-g_2$ and $h_\alpha=(2-\alpha)g_1-(1-\alpha)g_2$. Then
+$\sup_C|h_\alpha-h|\le C_h\alpha$. If the controlled h-endpoint is uniformly <=-m,
+the fixed event $\{h<-m/2\}$ is reached under the control with probability tending to one.
+For alpha<m/(2*C_h),
+$\{h<-m/2\}\cap C\subset\{h_\alpha<0\}$. Apply the fixed-readout probability lemma
+to h+m/2 and use this inclusion. The cost is unchanged, while k_min/alpha still tends to 1/3.
 The two real readouts again match means/covariances beyond every alpha power. Moreover,
 the population variance-minimizing weight for the real pair differs from the frozen optimum
 by an exponentially small quantity divided by alpha: the covariances differ exponentially,
@@ -270,5 +303,8 @@ certificate. The finite-alpha ratios do not identify the exact asymptotic expone
 The argument covers this IID asynchronous MDP. General sampled random transition matrices,
 non-symmetric bootstrap dynamics, Q-dependent behaviour and a general Markov-trajectory
 theorem require additional work. The algebraic covariance identity by itself proves none
-of those larger claims. Independent review of the written probability proof and literature
-positioning remain necessary before submission.
+of those larger claims. SEPARATION.md Section 4 now gives a self-contained finite-alphabet
+probability proof and checks the asynchronous hypotheses explicitly. The independent review
+branch `review/independent-checks-20261112` checks the covariance algebra, ODE and simulation;
+it does not constitute external specialist or machine-formal verification of that proof.
+Additional models are deferred while the single-state switching criterion is investigated.

@@ -206,7 +206,7 @@ The Gaussian weight is too small by 0.12 to 0.18. For small u the tail is heavie
 - Their RR decision probabilities can nevertheless separate exponentially. With just two A rewards (.092 and .112), gamma=.8 and B value .5, liminf alpha*log(P(real RR wrong)/P(frozen RR wrong)) > .025. The same bound holds against a real single learner at step 2alpha/3 with matched leading variance. The 65-atom construction retains the .02925 guarantee.
 - There is an explicit sufficient parameter region for binary noise: 0 < gamma <= 1/50 and 0 < r^2 <= gamma/16, where r is gap/noise scale, imply a probability-ratio exponent at least gamma*r^2/20. Parameters are fixed before alpha tends to zero; this is not the full phase boundary.
 
-The proof uses contraction, a frozen Chernoff bound, and a shared finite-time change of measure. No full stationary LDP or globally optimal numerical path is assumed. Fraction arithmetic checks endpoint/cost inequalities; the probabilistic proof is written out and remains to be independently reviewed.
+The proof uses contraction, a frozen Chernoff bound, and a shared finite-time change of measure. No full stationary LDP or globally optimal numerical path is assumed. Section 4 of SEPARATION.md gives the finite-product likelihood identity, a uniform martingale/Gronwall tracking bound, the stationary initialization and a hypothesis checklist for every construction. Fraction arithmetic checks endpoint/cost inequalities. Algebra, ODEs and simulations have separate [independent checks](https://github.com/Yaaaxin/Constant-Step-Q-Learning/tree/review/independent-checks-20261112); the written probability proof is not claimed to have external specialist or machine-formal verification.
 
 Paired simulation (256 independent runs, 600000 updates each, burn 10000, thin 5) at alpha=.05:
 
@@ -227,7 +227,7 @@ The next extension is [GENERAL_C.md](GENERAL_C.md): an analytic signed-memory id
 
 ## What's next
 
-- **Independent proof review and structural transfer.** Check the probability argument and explicit remainder in SEPARATION.md, then test the recovery mechanism on additional MDP structures. The general tabular stationary LDP remains a separate objective; it is not needed for the new concrete separation theorem.
+- **Single-state rate diagram and switching criterion.** Pause additional models; compute real/frozen actions over (gamma,c,w), test where recovery overshoot occurs and where it disappears, and sharpen the certified control. Converged path calculations are distinguished from global rate certificates. Related-work comparison follows this sharper claim. The general tabular stationary LDP is a separate objective and is not assumed in the concrete separation proof.
 - **One trajectory on other MDPs**, and ε-greedy for real (behaviour depending on Q).
 - **A more robust solver** for the optimal paths: deep events and MDPs with 40+ pairs fail too often with solve_bvp.
 - **What to report in practice (RQ4).** For example, with iid sampling on the student dilemma: if you choose α with the Gaussian to get P(wrong) = 10⁻⁵ in state 1, you get α ≈ 0.05 and the real error is ~7 times bigger. On a light-tailed MDP you would choose α too small for nothing.
