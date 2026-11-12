@@ -122,7 +122,7 @@ Student dilemma, one trajectory, uniform actions, decisions in state 1.
 
 ![extrapolate](figures/extrapolate.png)
 
-**14. The mechanism.** For one learner, before its gap reaches 0 the greedy action is π*, so the max does nothing on the way to the wrong decision, and the frozen model has the right rate. For Q_w the wrong decision is "the *combined* gap reaches 0", and nothing prevents one learner from crossing its own policy boundary earlier. It does: on the cheapest path (item 18) the gap of Q_α goes 0.38 below zero and the gap of Q_2α 1.42 below zero, before both come back to zero at the end. On that part of the path the real algorithm bootstraps on the other action, so the frozen model does not have the right dynamics exactly where it matters.
+**14. The mechanism.** For one learner, as long as the greedy policy is right in *every* state the real and the frozen algorithm do the same updates, so the cheapest way out of this region costs the same in both models (a first-exit argument, [THEORY.md](THEORY.md) section 1). In my two MDPs the cheapest way out is the wrong decision I look at (state 1 here), I checked that the other states stay far from switching on the optimal path. So for one learner the frozen model has the right rate. For Q_w the wrong decision is "the *combined* gap reaches 0", and nothing prevents one learner from crossing its own policy boundary earlier. It does: on the cheapest path (item 18) the gap of Q_α goes 0.38 below zero and the gap of Q_2α 1.42 below zero, before both come back to zero at the end. On that part of the path the real algorithm bootstraps on the other action, so the frozen model does not have the right dynamics exactly where it matters.
 
 **15. Numerical estimates of the rate with the real max.** In `maxpath.py` the Hamiltonian keeps the max, smoothed with a temperature τ, and the path is followed down to τ = 0.01 (the rates change by less than 10⁻⁴ between τ = 0.03 and 0.01, and every number in the table is at the same temperature). These are numerical estimates, not a theorem. c = 2:
 
@@ -169,7 +169,7 @@ So the best weight does not need a scan: one path to the point (0, 0), and the t
 - frozen policy: J(0, 0) = 0.53829 with u = 0.7235. The scan had found 0.5383 at u = 0.725.
 - real max: J(0, 0) = 0.50574 with u = 0.796, and the rate computed separately at u = 0.8 is 0.50574.
 
-I did not prove the conditions (uniqueness, smoothness), I only see that the numbers agree.
+I did not prove the conditions (uniqueness, smoothness), I only see that the numbers agree. And they do matter: [THEORY.md](THEORY.md) has a counter-example with two cheapest paths where the best weight stays far below the bound, a sufficient condition (convex J), and one thing that is always true: I(w) is quasi-concave in w, it cannot have two peaks.
 
 **19. Application: which weight for decisions?** Three criteria: cancel the bias (u = 1, Richardson-Romberg), smallest variance of the combined gap (Gaussian criterion, u = 0.64), best rate (u ≈ 0.8). With the real max the rates are 0.486, 0.498 and 0.506, against 0.382 for plain Q-learning. The exponent is only one part of the probability, P ≈ C(α) exp(−I/α), so here are the exponential factors and the measured ratios side by side (c = 2):
 
@@ -229,6 +229,8 @@ compare_weights.py   part 4: RR vs smallest variance vs best rate, and the optim
 maxpath.py       part 4: rates with the real max, cost of the two gaps at zero together, temperature check
 maxpath_tabular.py   part 4: the same on any tabular MDP (iid), with a paired simulation
 NOTES.md         my notes: what is done, what is running, what failed
+THEORY.md        statements and short proofs (first exit, decomposition, quasi-concavity, corner), what is still assumed
+theory_checks.py small checks for THEORY.md
 RELATED_WORK.md  what is new and what is not, claim by claim
 summary_fig.py, fig_onetraj.py   figures, they only read the json
 results/         all the numbers (json)
