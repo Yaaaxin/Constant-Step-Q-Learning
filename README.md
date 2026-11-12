@@ -240,6 +240,18 @@ The next extension is [GENERAL_C.md](GENERAL_C.md): an analytic signed-memory id
 
 [ASYNCHRONOUS.md](ASYNCHRONOUS.md) closes the IID single-pair version for this MDP. Each selected-coordinate kernel preserves a common paired covariance, giving an exact finite-alpha frozen covariance and a sub-Gaussian bound. This also supplies a plain step beta(alpha) that matches the entire frozen state-gap covariance exactly; real RR and real plain then have mean/covariance differences smaller than every alpha power, while their full-policy errors still separate exponentially. The same .0040337691 guarantee holds. At alpha=.05, asynchronous real RR/frozen RR = 7.008 [6.456,7.629], and real RR/covariance-matched real plain = 8.659 [8.138,9.218]. The two real covariances are not claimed to be exactly equal at finite alpha.
 
+## Part 6: how big the effect really is, and for which weights
+
+[PHASE.md](PHASE.md). Part 5 proves that the real exponent is smaller, with safe constants. In the one-state model there are only 2 dimensions, so the exponents themselves can be computed (`phase.py`: all the optimal paths that leave the equilibrium, checked with a second method and with a paired simulation). It is numerical, except the first point.
+
+- **An exact property of RR.** In this model the common sample cancels in the RR read-out, at every step and for any α. So the RR decision can become wrong only when both learners are already wrong. Three lines of proof; 3.4 million entries in simulation, no exception. For one learner the first exit is on the boundary, for RR every error starts outside the region where the frozen model is valid.
+- **The bounded example of Part 5** (γ = 0.8, rewards 0.092 / 0.112): exact exponents 0.3032 (frozen) and 0.2300 (real), difference 0.073. The theorem guarantees 0.025, the simulation slopes are 0.078 to 0.081.
+- **All the weights** (u = w (c − 1), u = 1 is RR): no difference at u = 0, a difference for all 0 < u < u*, no difference above u*, where the error comes from pushing the two values up and nobody crosses a boundary. For c = 2, u* is between 2.03 (γ = 0.2) and 2.33 (γ = 0.95). A simulation on six weights gives slopes that go to the predicted differences, also for the two weights above u*.
+- **First order in γ:** K_real = K_frozen (1 − 2 γ/(1−γ) · J(c, w)) with an explicit J, positive below u_c(c) and zero above (u_c(2) = 2). Agreement better than 1% on 24 points.
+- **What RR is worth.** The frozen model says that RR multiplies the exponent of the slow learner by 1.5 (c = 2), for every γ. With the real max it is 1.43 at γ = 0.2, 1.14 at γ = 0.8, 1.04 at γ = 0.95. The best weight stays RR in this model; its value is what changes.
+
+![phase](figures/phase.png)
+
 ## What's next
 
 - **Single-state rate diagram and switching criterion.** Pause additional models; compute real/frozen actions over (gamma,c,w), test where recovery overshoot occurs and where it disappears, and sharpen the certified control. Converged path calculations are distinguished from global rate certificates. Related-work comparison follows this sharper claim. The general tabular stationary LDP is a separate objective and is not assumed in the concrete separation proof.
@@ -283,6 +295,10 @@ GENERAL_C.md, TWO_STATE.md   all-c sign theorem and independent-noise two-state 
 switching_theory.py   rational certificates and controlled-path checks for these extensions
 paired_two_state.py, two_state_sim.cpp   paired four-dimensional synchronous simulation
 test_switching_theory.py    independent quadrature, full-matrix covariance and original-Q replay checks
+PHASE.md         one-state model: exact exponents for all weights, RR entry property, first-order formula
+phase.py         all optimal paths from the equilibrium (2-D), phase diagram, thresholds, paired simulation over weights
+phase_direct.py  second method for the same exponents (direct minimisation over the control, replay of the paths)
+fig_phase.py     figure of PHASE.md
 ASYNCHRONOUS.md   IID single-pair proof and beyond-all-orders mean/covariance matching for real algorithms
 asynchronous_theory.py    rational covariance preservation and asynchronous control certificate
 paired_asynchronous.py, asynchronous_sim.cpp   paired IID single-state Q-learning simulation

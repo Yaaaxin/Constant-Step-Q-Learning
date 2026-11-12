@@ -39,16 +39,24 @@ ax[1].set_title("relative difference frozen / real")
 ax[1].legend(fontsize=8)
 
 ex = d["example"]
-for name, col in (("frozen", "tab:blue"), ("real", "tab:red")):
-    t = np.array(ex[name]["tau"])
-    t = (t - t[-1]) / 0.2                                   # back to the time of the algorithm (1 unit = 1/alpha updates)
-    ax[2].plot(t, ex[name]["g1"], color=col, lw=1.8, label=f"{name}: slow learner (rate {ex[name]['rate']:.3f})")
-    ax[2].plot(t, ex[name]["g2"], color=col, lw=1.8, ls="--", label=f"{name}: fast learner")
+for name, eps, col in (("frozen", 0.0, "tab:blue"), ("real", 4.0, "tab:red")):
+    m = phase.OneState(eps, 2.0, 1.0, a=0.2, r=1.0, noise="binary")
+    cost, s = m.path(ex[name]["sign"], ex[name]["kappa"])          # the best path again, to draw it with many points
+    tt = np.linspace(0, min(s.t[-1], 12.0), 6000)
+    Y = s.sol(tt)
+    hh = 2 * Y[0] - Y[1]                                    # the best path only touches h = 0: cut it there
+    stop = np.where(hh < 2e-4)[0]
+    stop = stop[0] if len(stop) else int(np.argmin(hh))
+    tt, Y = tt[:stop + 1], Y[:, :stop + 1]
+    t = (tt - tt[-1]) / 0.2                                 # back to the time of the algorithm (1 unit = 1/alpha updates)
+    ax[2].plot(t, Y[0], color=col, lw=1.8, label=f"{name}: slow learner (exponent {ex[name]['rate']:.3f})")
+    ax[2].plot(t, Y[1], color=col, lw=1.8, ls="--", label=f"{name}: fast learner")
 ax[2].axhline(0, color="k", lw=0.8)
-ax[2].set_xlim(-22, 0.3)
+ax[2].set_xlim(-16, 0.3)
+ax[2].set_ylim(-0.4, 1.05)
 ax[2].set_xlabel("time before the wrong decision (units of 1/$\\alpha$ updates)")
 ax[2].set_ylabel("gap of each learner (1 = equilibrium)")
-ax[2].set_title("bounded example ($\\gamma$ = 0.8, rewards 0.092 / 0.112): cheapest paths")
+ax[2].set_title("bounded example ($\\gamma$ = 0.8): cheapest paths to an RR error")
 ax[2].legend(fontsize=8)
 fig.tight_layout()
 fig.savefig(os.path.join(HERE, "figures", "phase.png"), dpi=140)

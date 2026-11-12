@@ -101,7 +101,13 @@ Careful:
 - above u_c the first-order term is 0 but the exponents can still differ when gamma is big (c = 1.5, gamma = 0.8, u = 2: 0.968 against 1.000): another path that leaves the region is cheaper. So u_c is the threshold for small gamma only.
 - the search is not a certificate. First version missed the best path at 2 points (cost not continuous in kappa); fixed with zoom grids and the frozen kappa as a start. `phase_direct.py` is a second method (direct minimisation over the control) to compare on some points.
 
-Running / to do: `diagram` (c = 2, 1.5, 3; gamma = 0.2 to 0.95; 13 weights), `binary_rates` + `sim` (paired simulation over weights, slopes against rate differences), `phase_direct.py`, figure (`fig_phase.py`), PHASE.md.
+All of this is finished and written in PHASE.md (README Part 6), nothing is running:
+- `diagram`: c = 1.5, 2, 3; gamma = 0.2, 0.5, 0.8, 0.9, 0.95; 13 weights (195 points). Real exponent largest at u = 1 on the whole grid. RR against the slow learner alone, c = 2: 1.427, 1.299, 1.136, 1.071, 1.036 (frozen: 1.5 for every gamma).
+- `threshold 2.0`: the difference stops at u* = 2.030, 2.117, 2.243, 2.335 (gamma = 0.2, 0.5, 0.8, 0.95).
+- `binary_rates` + `sim`: six weights, slopes of the paired simulation go to the rate differences (0.026/0.022, 0.048/0.046, 0.077/0.073, 0.068/0.058, 0.005/0, -0.006/0 at the smallest alphas).
+- `phase_direct.py`: same values on 8 cases; first version of this check (multiplier found by a root search) was wrong for u > 1, it stopped at controls that do not reach the error set; replaced by a penalty.
+
+Not proved: sign of J(c, w) for u != 1, the first-order formula (lower bound side), that the cheapest RR entry is the corner. Ideas for after: use the real optimal path as the control of the proof (the constant 0.025 should go close to 0.07); closed form or bounds for the real corner cost when gamma -> 1 (numbers look like 1 + 0.7 (1 - gamma) for c = 2); related work one by one.
 
 Novelty check done on 12 Nov, see RELATED_WORK.md. arXiv:2610.27179 is a tutorial (lecture notes), no overlap. Still to read in full: Farahmand 2011 and Chen-Maguluri-Zubeldia 2023 in full.
 
