@@ -86,6 +86,23 @@ Current main line: **the real and frozen pairs can agree in every fixed polynomi
 
 Immediate research order: stop adding models; first compute the single-state (gamma,c,w) rate diagram, distinguish converged numerical action estimates from certified global rates, test the all-positive-weight conjecture (especially weights above RR), and improve the single-state control certificate. Then compare the resulting precise claim with Zhang--Xie and Chen--Maguluri--Zubeldia. IID asynchronous two-state sampling is already covered. The existing sufficient regions are not full phase boundaries.
 
+### 12 Nov, evening: exact rates of the one-state model (branch research/one-state-phase-diagram-20261112)
+
+No new model. `phase.py` computes the exact rate of the one-state model of SEPARATION.md (2 learners = 2 dimensions): all optimal paths that leave the equilibrium are numbered by one number (kappa), each is integrated until its first wrong read-out, the cheapest is kept. Results in `results/phase_results.json`.
+
+Done:
+- `check`: frozen model, 6 cases, the search gives the formula a r^2 / (2 V) to 8 digits.
+- `example`: bounded example of Theorem 2 (gamma = 0.8, rewards 0.092/0.112): **frozen 0.30316, real 0.22998, difference 0.0732**. Proved: 0.0253. Slopes of the paired simulation: 0.078 to 0.081 (finite alpha). The frozen value is the same as the exact Chernoff exponent that I computed in another way (0.30315).
+- `first`: K_real = K_frozen (1 - 2 eps J(c, w)) + o(eps), eps = gamma / (1 - gamma), J(c, w) = w D_c - (1 + w) D_1 on the frozen optimal path of the weight w. 24 points (c = 1.5, 2, 3) at eps = 0.01: agreement better than 1%. J > 0 for 0 < u < u_c(c) (u = w (c - 1)), J = 0 above. u_c(2) = 2 exactly, u_c(1.5) = 1.797, u_c(3) = 2.355.
+- Exact fact, any alpha <= 1/c, any noise: at the RR weight the common sample cancels in the read-out, c g_1 - g_c moves by c alpha [psi(g_c) - psi(g_1)] with psi(x) = x - gamma x_+. So the RR decision can become wrong only from a state where both learners are already wrong (g_c < g_1 < 0). Checked on 3.4 million entries in simulation, 0 exception.
+- With the real max the best path for RR ends exactly at the corner (both gaps 0), like the frozen one. With Prop. 4 (a) of THEORY.md this means RR is the best weight for the real exponent too in this model; what changes is the value.
+
+Careful:
+- above u_c the first-order term is 0 but the exponents can still differ when gamma is big (c = 1.5, gamma = 0.8, u = 2: 0.968 against 1.000): another path that leaves the region is cheaper. So u_c is the threshold for small gamma only.
+- the search is not a certificate. First version missed the best path at 2 points (cost not continuous in kappa); fixed with zoom grids and the frozen kappa as a start. `phase_direct.py` is a second method (direct minimisation over the control) to compare on some points.
+
+Running / to do: `diagram` (c = 2, 1.5, 3; gamma = 0.2 to 0.95; 13 weights), `binary_rates` + `sim` (paired simulation over weights, slopes against rate differences), `phase_direct.py`, figure (`fig_phase.py`), PHASE.md.
+
 Novelty check done on 12 Nov, see RELATED_WORK.md. arXiv:2610.27179 is a tutorial (lecture notes), no overlap. Still to read in full: Farahmand 2011 and Chen-Maguluri-Zubeldia 2023 in full.
 
 Main line since 12 Nov (morning): **freezing the policy is exact for the rate of one learner and wrong in the exponent for a combination of learners**, because an internal learner crosses its own policy boundary before the combined estimate fails. The weight design is the application. README Part 4 is rewritten like this (items 14 to 21).
