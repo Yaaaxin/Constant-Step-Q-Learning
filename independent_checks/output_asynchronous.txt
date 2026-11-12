@@ -1,0 +1,22 @@
+== covariance identity, per coordinate, random symmetric A with unit diagonal (dimension 2..5)
+   largest residual of B_i Sigma B_i^T + v_i v_i^T - Sigma: 3.3e-16
+== k_alpha, beta(alpha), w_var: exact fractions
+   all formulas equal: True
+== own simulation, original Q units, one uniformly chosen (state, action) pair per step, B updates included
+   saved schemes: ['RR_real_policy', 'RR_frozen_policy', 'plain_leading_real_policy', 'plain_leading_frozen_policy', 'plain_covmatched_real_policy', 'plain_covmatched_frozen_policy', 'RR_real_state0', 'RR_frozen_state0', 'plain_leading_real_state0', 'plain_leading_frozen_state0', 'plain_covmatched_real_state0', 'plain_covmatched_frozen_state0']
+   alpha=0.15 (beta=0.106689): mine RR real 6.2404e-02, RR frozen 3.0275e-02, plain real 2.2235e-02; frozen RR gap variance 0.24037 (formula 0.24043)
+      saved: {'RR_real_policy': '6.2262e-02', 'RR_frozen_policy': '3.0114e-02', 'plain_leading_real_policy': '1.8914e-02', 'plain_leading_frozen_policy': '2.5340e-02', 'plain_covmatched_real_policy': '2.2144e-02', 'plain_covmatched_frozen_policy': '2.9943e-02'}
+   alpha=0.1 (beta=0.069355): mine RR real 2.3447e-02, RR frozen 8.1587e-03, plain real 6.3613e-03; frozen RR gap variance 0.15320 (formula 0.15327)
+      saved: {'RR_real_policy': '2.3306e-02', 'RR_frozen_policy': '8.1204e-03', 'plain_leading_real_policy': '5.4492e-03', 'plain_leading_frozen_policy': '6.8843e-03', 'plain_covmatched_real_policy': '6.3048e-03', 'plain_covmatched_frozen_policy': '8.0092e-03'}
+== slopes of log(ratio) in 1/alpha from the saved files (last two alphas), against the proved lower bounds
+   separation_paired_binary         RR_real/RR_frozen                        alpha*log(ratio) at 0.05: 0.0855; slope between 0.07 and 0.05: 0.0777; proved >= 0.02526
+   separation_paired_binary         RR_real/plain_2a/3_real                  alpha*log(ratio) at 0.05: 0.0956; slope between 0.07 and 0.05: 0.0713; proved >= 0.02526
+   separation_paired_binomial64     RR_real/RR_frozen                        alpha*log(ratio) at 0.05: 0.0838; slope between 0.07 and 0.05: 0.0738; proved >= 0.02925
+   separation_paired_binomial64     RR_real/plain_2a/3_real                  alpha*log(ratio) at 0.05: 0.0950; slope between 0.07 and 0.05: 0.0712; proved >= 0.02925
+   paired_two_state                 RR_real/RR_frozen_policy                 alpha*log(ratio) at 0.05: 0.1058; slope between 0.07 and 0.05: 0.1001; proved >= 0.00403
+   paired_two_state                 RR_real/plain_matched_real_policy        alpha*log(ratio) at 0.05: 0.1154; slope between 0.07 and 0.05: 0.0915; proved >= 0.00403
+   paired_asynchronous              RR_real/RR_frozen_policy                 alpha*log(ratio) at 0.05: 0.0974; slope between 0.07 and 0.05: 0.0836; proved >= 0.00403
+   paired_asynchronous              RR_real/plain_leading_real_policy        alpha*log(ratio) at 0.05: 0.1145; slope between 0.07 and 0.05: 0.0826; proved >= 0.00403
+   paired_asynchronous              RR_real/plain_covmatched_real_policy     alpha*log(ratio) at 0.05: 0.1079; slope between 0.07 and 0.05: 0.0828; proved >= 0.00403
+
+[exited with code 0]

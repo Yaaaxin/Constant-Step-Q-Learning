@@ -1,0 +1,4 @@
+one state  alpha=0.15: mine RR real 4.5721e-02 frozen 2.3787e-02 plain 1.7085e-02 | saved 4.5617e-02 2.3789e-02 1.7089e-02 | rel diff [ 0.002 -0.    -0.   ]
+two states alpha=0.15: mine RR real 5.3860e-02 frozen 2.5198e-02 plain 1.7358e-02 | saved 5.4004e-02 2.5315e-02 1.7436e-02 | rel diff [-0.003 -0.005 -0.004]
+one state  alpha=0.1: mine RR real 1.8601e-02 frozen 7.3660e-03 plain 5.5530e-03 | saved 1.8612e-02 7.4179e-03 5.5774e-03 | rel diff [-0.001 -0.007 -0.004]
+two states alpha=0.1: mine RR real 2.0356e-02 frozen 6.6953e-03 plain 4.9884e-03 | saved 2.0476e-02 6.7701e-03 5.0397e-03 | rel diff [-0.006 -0.011 -0.01 ]

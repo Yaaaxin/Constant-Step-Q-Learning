@@ -61,6 +61,12 @@ Current main line: **the real and frozen pairs can agree in every fixed polynomi
 
 Immediate next work: independent review of the probability, all-c and random-scan arguments; more general sampled/non-symmetric bootstrap dynamics or an actual Markov trajectory; a global/interval frozen bound for the original random-transition toy; and related-work positioning. IID asynchronous two-state sampling is now covered. The constructed transfer examples are not blind empirical generalization tests or phase diagrams.
 
+### 12 Nov, afternoon: second pass on the proofs
+
+Folder `independent_checks/` (own code, nothing imported): constants, end points, costs, covariance identity and the three simulations recomputed. Everything agrees, no error found by hand in the displayed formulas. Three sentences to complete in the text and two remarks (proved constants 3 to 20 times below the simulated slopes; exact Chernoff exponent of the frozen filter gives 0.0284 instead of 0.0253 for free) are in `independent_checks/README.md`. The probability lemma is still only read by me, not checked by somebody else.
+
+Next: (1) exact rates of the one-state model with my path solver (2 dimensions, additive noise), to see how far 0.025 is from the truth and to get a better control to certify; (2) the sign criterion for a general weight w, not only RR: J(c, w) = w D_c - (1 + w) D_1 along the frozen optimal path of this weight, and where the path stops to cross the internal boundaries; (3) related work one by one.
+
 Novelty check done on 12 Nov, see RELATED_WORK.md. arXiv:2610.27179 is a tutorial (lecture notes), no overlap. Still to read in full: Farahmand 2011 and Chen-Maguluri-Zubeldia 2023 in full.
 
 Main line since 12 Nov (morning): **freezing the policy is exact for the rate of one learner and wrong in the exponent for a combination of learners**, because an internal learner crosses its own policy boundary before the combined estimate fails. The weight design is the application. README Part 4 is rewritten like this (items 14 to 21).
