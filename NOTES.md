@@ -27,6 +27,21 @@ I update this file at each step, so that I can stop anytime and start again with
 Nothing is running. Part 3 is finished and in the README (ensemble, loop, 4 validation simulations, FrozenLake).
 Simulations: Garnets 39, 72, 58, 85 of S6_A2_b3_g0.9, results under `sim_garnetXX` in `results/generality_results.json`.
 
+### 12 Nov: proof and replay follow-up
+
+Current main line: **the real and frozen pairs can agree in every fixed polynomial moment beyond every power of alpha, while their signed decision readout has exponentially different error probabilities**. Weight selection remains an application. The concrete bounded-reward proof no longer waits for a full stationary LDP.
+
+- Added `SEPARATION.md`: full model/update algebra, contraction and second-moment bound, common-past moment coupling, frozen Chernoff bound, finite-time tracking and likelihood concentration, stationary initialization, and variance-matched real single-learner comparison. It distinguishes written probability proofs from machine-checked endpoint/cost algebra.
+- The 65-atom construction retains terminal upper bound -.006519051265959537, real cost upper .27075, frozen exponent lower .3, and ratio liminf lower .02925.
+- Added a two-reward version (.092/.112), using an exactly prescribed Bernoulli mean rather than confusing it with a natural tilt. Its terminal upper bound is -.008327576656584536, entropy-cost upper .2747393098146989, and ratio liminf lower .02526069018530108 > .025. See `results/separation_certificate_binary.json` and `results/separation_ode_binary.json`.
+- Closed the written proof of the explicit sufficient region: binary noise, c=2, w=1, 0<gamma<=1/50 and 0<r^2<=gamma/16 (r=gap/noise scale) imply ratio liminf >= gamma*r^2/20. The proof bounds the nonlinear remainder, truncates the infinite-past path at a finite parameter-dependent T, and invokes the same probability lemma. `family` checks the constants with fractions. This is a fixed-parameter theorem draft, not a joint gamma/alpha limit or an exact phase boundary.
+- Paired simulation is saved for both noises: 256 runs x 600000 updates, burn 10000, thin 5, seed 20261112; per-run counts and approximate paired bootstrap intervals are retained. At alpha=.05, binary RR real/frozen = 5.524 [5.152,5.923], real RR/matched real plain = 6.766 [6.476,7.094]. The 65-atom ratios are 5.341 [4.962,5.762] and 6.680 [6.361,7.005]. These support the finite-alpha phenomenon; .025/.02925 are liminf bounds for alpha*log(ratio), not bounds on adjacent finite-alpha slopes.
+- Repaired the original random-transition toy's exact-q* replay: it grazed the boundary while still positive by about .00071. The old continuation eventually reached extreme controls without fixing that. The new extraction stops at crossing/grazing, log-tilt strengthening is charged at its actual KL, and the finite control is followed by baseline probabilities. Strength 1.005 reaches gap -.005 at cost .4401724. Independent RK4 steps .004/.002/.001 confirm the endpoint. The frozen subsolution is still only grid-checked; no strict certificate is claimed for this toy.
+- `separation_check.py` saves JSON atomically before stdout and handles a closed pipe without masking numerical failures. The earlier `print(json.dumps(certify()))` evaluates the certificate before writing; a BrokenPipeError from `head` truncates display, not that completed arithmetic. New commands and results avoid the pipeline.
+- Focused tests pass for fraction/entropy checks, leading-variance matching, weak-feedback ODE bounds, native replay in original Q units (including negative gaps), thread reproducibility, paired bootstrap, repaired control, and closed-stdout saving. Run `OPENBLAS_NUM_THREADS=1 python -m unittest -v test_separation`.
+
+Immediate next work: independent review of the probability proof and parameter-region remainder; structural mechanism checks on MDPs not used to design the control; a global/interval frozen subsolution for the original toy if that specific certification is pursued. More Garnet scans or a general LDP do not replace these checks.
+
 Novelty check done on 12 Nov, see RELATED_WORK.md. arXiv:2610.27179 is a tutorial (lecture notes), no overlap. Still to read in full: Farahmand 2011 and Chen-Maguluri-Zubeldia 2023 in full.
 
 Main line since 12 Nov (morning): **freezing the policy is exact for the rate of one learner and wrong in the exponent for a combination of learners**, because an internal learner crosses its own policy boundary before the combined estimate fails. The weight design is the application. README Part 4 is rewritten like this (items 14 to 21).
@@ -44,13 +59,13 @@ Corrections asked by the review of 12 Nov, done in the README:
 
 THEORY.md (12 Nov): first exit (Prop. 1), decomposition (Prop. 2), quasi-concavity (Prop. 3), corner bound + sufficient condition + counter-example (Prop. 4). Checks in `theory_checks.py`. `toy2d.py` is the 2-D model of THEORY section 5 (global computation with the fan of optimal paths + paired simulation): see the json `results/toy2d_results.json` if it exists, otherwise it was not run yet.
 
-To do next:
+Other numerical follow-ups:
 - complete the missing `tau_check` entries (RR intermediate temperatures, and the low-temperature u = 0.9 and 0.5 points), if needed, using a geometric mesh or a homotopy in u. The RR endpoint at tau = 0.01 is already saved; it is not an unfinished run.
 - a second MDP with a simulation that is clean enough to read the slope; then c = 1.2 with the real max.
-- write the statement of item 18 as a proposition with its assumptions, and look for a counter-example (two local minimisers) to know if the assumptions matter.
+- check the conditions of item 18 on actual Q-learning models; the conditional proposition and an abstract counterexample are already in THEORY.md.
 - prediction at finite alpha with the real-max rate curve (the `pred` key uses the frozen rate and is too low).
 
-After that, in this order:
+Longer-term objectives (separate from the bounded-reward proof):
 1. Try to prove the large deviation principle for iid sampling, tabular case (write the statement first, see what is missing).
 2. One trajectory on the Garnets (rate_markov.py is still written only for the student dilemma, it has to be moved into tabular.py).
 3. A better solver for the optimal paths (FrozenLake: half of the solves ran out of memory; deep events fail).
@@ -62,3 +77,4 @@ After that, in this order:
 - eps-greedy prediction curve: too slow (see README).
 - FrozenLake: state 6 has two optimal actions (symmetry) so the theory does not apply there, and the gaps are tiny. Only 2 of 4 events solved at gamma = 0.9, none for the full model at gamma = 0.95 (memory).
 - First version of the loop experiment used the actual gap, which changes with q. Not comparable, redone at the standard depth.
+

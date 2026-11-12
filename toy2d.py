@@ -15,7 +15,7 @@
 # fan : I(w) for the frozen and the real model
 # sim : the two algorithms with the same random numbers
 #
-# python toy2d.py fan | sim | plot
+# python toy2d.py fan | sim | converge | certify | replay
 
 import json
 import os
@@ -142,7 +142,7 @@ def rate_shoot(w, real, n=3000, zooms=7, full=False, **kw):
     th = np.linspace(0, 2 * np.pi, n, endpoint=False)
     c = cross_cost(th, w, real, **kw)
     order = [i for i in np.argsort(c) if np.isfinite(c[i]) and c[i] <= c[(i - 1) % n] and c[i] <= c[(i + 1) % n]][:6]
-    best = np.inf
+    best, best_th = np.inf, None
     for i in order:
         lo, hi, cb, tb = th[i] - 2 * np.pi / n, th[i] + 2 * np.pi / n, c[i], th[i]
         for _ in range(zooms):
@@ -154,6 +154,8 @@ def rate_shoot(w, real, n=3000, zooms=7, full=False, **kw):
             lo, hi = tt[max(j - 1, 0)], tt[min(j + 1, 80)]
         if cb < best:
             best, best_th = cb, tb
+    if full and best_th is None:
+        raise RuntimeError("no crossing found in the shooting search; increase the search domain")
     return (float(best), float(best_th), len(order)) if full else float(best)
 
 
@@ -220,20 +222,22 @@ def converge():
 
 
 # ---------------------------------------------------------------------------------------------
-# certificate of a strict gap  I_real(w) < I_frozen(w)   (THEORY.md, section 5)
+# Numerical evidence for a strict gap (not an interval certificate; THEORY.md, section 5).
 
 P0 = np.array([0.5 * Q, 0.5 * (1 - Q), 0.5])       # loop, exit, the other pair is sampled
 
 
-def control_of_path(th, w, tau=0.003, eps=0.02, dt=0.002, tmax=200.0, margin=0.03):
-    """the tilted probabilities (loop, exit) along the optimal path of the REAL model started at angle th.
-    The path is followed a little after the error line (margin), so that the replay with the exact
-    dynamics, which is not exactly on the same path, still crosses the line."""
+def control_of_path(th, w, tau=0.003, eps=0.02, dt=0.002, tmax=120.0, margin=0.0):
+    """Extract a candidate control, stopping at crossing or a near-boundary grazing minimum.
+
+    Extending the Hamiltonian path until a fixed negative margin fails at a tangency: it can
+    turn back and eventually diverge. Exact-q* feasibility is checked separately by replay.
+    """
     S = sigma()
     L = np.linalg.cholesky(S)
     x0 = eps * L @ np.array([np.cos(th), np.sin(th)])
     y = np.concatenate([x0, np.linalg.solve(S, x0), [eps ** 2 / 2]])[None]
-    ts, pis = [], []
+    ts, pis, gaps = [], [], []
     for k in range(int(tmax / dt)):
         x1, x2, p1, p2 = y[0, :4]
         l1, l2 = zL(x1, True, tau)[0], zL(x2, True, tau)[0]
@@ -243,8 +247,17 @@ def control_of_path(th, w, tau=0.003, eps=0.02, dt=0.002, tmax=200.0, margin=0.0
         pi /= pi.sum()
         ts.append(k * dt)
         pis.append(pi[:2])
-        if (1 + w) * (DELTA + x1) - w * (DELTA + x2) <= -margin:
+        h = (1 + w) * (DELTA + x1) - w * (DELTA + x2)
+        gaps.append(h)
+        if h <= -margin:
             break
+        if len(gaps)>3 and min(gaps)<.05 and h>min(gaps)+1e-5:
+            # Keep only the near-boundary prefix; baseline recovery is handled by the replay.
+            end=int(np.argmin(gaps))+1
+            ts,pis=ts[:end],pis[:end]
+            break
+        if max(abs(x1),abs(x2))>8*DELTA or max(abs(p1),abs(p2))>100:
+            raise RuntimeError("candidate Hamiltonian path diverged before approaching the error set")
         k1 = rhs_vec(y, True, tau)
         k2 = rhs_vec(y + 0.5 * dt * k1, True, tau)
         k3 = rhs_vec(y + 0.5 * dt * k2, True, tau)
@@ -254,30 +267,55 @@ def control_of_path(th, w, tau=0.003, eps=0.02, dt=0.002, tmax=200.0, margin=0.0
 
 
 def upper_bound_real(w, ts, pis, dt=0.001, extra=30.0):
-    """Follow the control (ts, pis) with the EXACT real dynamics (true max, no smoothing), starting
-    exactly at q*. The cost of a controlled path is the integral of KL(pi_t | p0). If the path enters
-    the error set, this is an upper bound of I_real(w), whatever the control is."""
-    def f(x, t):
-        pL, pE = np.interp(t, ts, pis[:, 0]), np.interp(t, ts, pis[:, 1])
-        lz = RL + GAM * np.maximum(QS + x, B) - (QS + x)
-        ez = RE - (QS + x)
-        v = pL * lz + pE * ez
-        p3 = np.array([pL, pE, 1 - pL - pE])
-        return np.array([v[0], C * v[1]]), float(np.sum(p3 * np.log(p3 / P0)))
+    """Compatibility wrapper for numerical exact-max replay; not an interval-certified bound."""
+    from replay_controls import replay_control
+    row=replay_control(w,ts,pis,margin=1e-6,extra=extra,max_step=dt)
+    cost=row["cost"] if row["status"]=="numerical_feasible_path" else None
+    return cost,np.array(row["learner_gaps"])-DELTA,row["time"]
 
-    x, cost, t = np.zeros(2), 0.0, 0.0
-    h = lambda xx: (1 + w) * (DELTA + xx[0]) - w * (DELTA + xx[1])
-    while t < ts[-1] + extra:
-        v1, c1 = f(x, t)
-        v2, c2 = f(x + 0.5 * dt * v1, t + 0.5 * dt)
-        v3, c3 = f(x + 0.5 * dt * v2, t + 0.5 * dt)
-        v4, c4 = f(x + dt * v3, t + dt)
-        xn = x + dt / 6 * (v1 + 2 * v2 + 2 * v3 + v4)
-        cn = cost + dt / 6 * (c1 + 2 * c2 + 2 * c3 + c4)
-        if h(xn) <= 0:
-            return cn, xn, t + dt          # the whole last step is counted, so it is on the safe side
-        x, cost, t = xn, cn, t + dt
-    return None, x, t
+
+def repair_replay(w, th, margin=.005, strengths=(1.,1.002,1.005,1.01,1.02,1.05), **kw):
+    """Strengthen a finite candidate's log tilt; charge its actual KL cost from exact q*."""
+    from replay_controls import amplify_control, fixed_step_endpoint, replay_control
+    ts,pis=control_of_path(th,w,**kw)
+    # Save/replay the same manageable knot sequence, rather than a hidden higher-resolution one.
+    keep=np.unique(np.r_[np.arange(0,len(ts),5),len(ts)-1])
+    ts,pis=ts[keep],pis[keep]
+    attempts=[]
+    for strength in strengths:
+        p=amplify_control(ts,pis,P0,strength)
+        row=replay_control(w,ts,p,margin=margin)
+        attempts.append({"strength":strength,**row})
+        if row["status"]=="numerical_feasible_path":
+            checks=[fixed_step_endpoint(w,ts,p,row["time"],dt) for dt in (.004,.002,.001)]
+            if not all(c["terminal_gap"] < -margin/2 for c in checks):
+                raise RuntimeError("independent RK4 replay did not confirm the strict negative margin")
+            return {"scope":"numerical feasible action, not a certified frozen-model separation",
+                    "w":w,"u":w*(C-1),"angle":th,"extraction":kw,"initial_point":"exact q*",
+                    "selected_strength":strength,"attempts":attempts,"verification":checks,
+                    "control_knots":np.column_stack((ts,p)).tolist()}
+    raise RuntimeError("control strengthening failed to reach a strict error margin")
+
+
+def run_replay_cli(args):
+    import argparse
+    from result_io import atomic_json
+    parser=argparse.ArgumentParser(description="Exact-q* control repair for the random-transition toy")
+    parser.add_argument("--u",type=float,default=1.)
+    parser.add_argument("--angle",type=float)
+    parser.add_argument("--output",default="results/toy2d_replay.json")
+    options=parser.parse_args(args);w=options.u/(C-1)
+    search={"n":480,"zooms":4,"tau":.003,"dt":.004,"tmax":150.}
+    if options.angle is None:
+        action,angle,nlocal=rate_shoot(w,True,full=True,**search)
+    else:
+        angle=options.angle;action=None;nlocal=None
+    result=repair_replay(w,angle,tau=.003,dt=.002,tmax=120.)
+    result["search"]={"config":search,"action":action,"local_minima":nlocal}
+    atomic_json(options.output,result)
+    last=result["attempts"][-1]
+    print(f"u={options.u}: strength={result['selected_strength']}, actual replay cost={last['cost']:.9f}, "
+          f"terminal gap={last['terminal_gap']:.6f}; saved {options.output}")
 
 
 def H_frozen(x, p):
@@ -355,17 +393,21 @@ def lower_bound_frozen(w, R=4.0, scale=0.98):
 
 def certify(us=(1.0, 0.8, 0.6, 0.4, 0.2)):
     """lower bound of the frozen rate (subsolution checked on a grid) against the rate found by the
-    search for the real model. The real number is a candidate upper bound, not a certified one: I
-    tried to replay the path with the exact dynamics starting exactly at q* (functions
-    control_of_path and upper_bound_real) and the replayed path did not reach the error set, so this
-    part is not done. The clean strict separation is in separation_check.py (another construction)."""
+    search for the real model, plus a feasible strengthened exact-q* replay. These are numerical
+    checks, not a certificate: in particular the frozen subsolution is checked only on a grid.
+    The algebraically certified strict separation is in separation_check.py (another model)."""
     out = {}
     for u in us:
         w = u / (C - 1)
-        I_real = rate_shoot(w, True, tau=0.003)
+        I_real,th,_ = rate_shoot(w, True, tau=0.003,full=True)
         I_frozen = rate_shoot(w, False)
         lb = lower_bound_frozen(w)
-        out[str(u)] = {"I_real_search": I_real, "I_frozen_search": I_frozen, "lower_bound_frozen": lb}
+        try:
+            replay=repair_replay(w,th,tau=.003,dt=.002)
+        except RuntimeError as error:
+            replay={"status":"failed","reason":str(error)}
+        out[str(u)] = {"I_real_search": I_real, "I_frozen_search": I_frozen,
+                       "lower_bound_frozen": lb,"replay":replay,"certified":False}
         print(f"u = {u}: real (search) {I_real:.4f} | frozen: search {I_frozen:.4f}, lower bound {lb['bound']:.4f} "
               f"(sup H on the region {lb['sup_H_region']:.1e}, away from q* {lb['sup_H_outside_radius_0.3']:.1e}, quadratic form at q* "
               f"{np.round(lb['quadratic_form_at_0_eigenvalues'], 4)})", flush=True)
@@ -373,4 +415,8 @@ def certify(us=(1.0, 0.8, 0.6, 0.4, 0.2)):
 
 
 if __name__ == "__main__":
-    {"fan": run_fan, "sim": sim, "converge": converge, "certify": certify}[sys.argv[1]]()
+    if len(sys.argv)>1 and sys.argv[1]=="replay":
+        run_replay_cli(sys.argv[2:])
+    else:
+        {"fan": run_fan, "sim": sim, "converge": converge, "certify": certify}[sys.argv[1]]()
+

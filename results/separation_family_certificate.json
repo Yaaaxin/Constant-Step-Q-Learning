@@ -1,0 +1,20 @@
+{
+ "arithmetic": "exact fractions; probabilistic proof in SEPARATION.md",
+ "conditions": {
+  "gamma": "0 < gamma <= 1/50",
+  "r_squared": "0 < r^2 <= gamma/16",
+  "order_of_limits": "fix gamma,r, then alpha -> 0"
+ },
+ "D1": "1/24",
+ "D2": "16/81",
+ "k": "37/648",
+ "endpoint_slack_after_dividing_by_epsilon": "221/63504",
+ "cost_extra_coefficient": "18/35",
+ "gain_coefficient": "809/15120",
+ "claimed_gain_coefficient": "1/20",
+ "claim": "liminf alpha*log(p_RR_real/p_reference) >= gamma*r^2/20",
+ "references": [
+  "RR_frozen",
+  "plain_real_step_2alpha/3"
+ ]
+}

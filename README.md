@@ -198,9 +198,30 @@ The Gaussian weight is too small by 0.12 to 0.18. For small u the tail is heavie
 
 **21. What is known and what is not.** That correlated chains reduce the variance of an extrapolation is known: Pagès (2007) studies how consistent Brownian increments control the variance of multi-step Richardson-Romberg, and Durmus, Şimşekli, Moulines et al. (2016) use correlated Brownian increments for stochastic gradient MCMC and show which coupling minimises the variance of the CLT. On the 200 Garnets I see the same thing at the Gaussian level: sharing the samples makes the variance of the Richardson-Romberg gap smaller than the plain one in 85% of the MDPs for c = 2 (for one coordinate the ratio is c/(1 + c) and Richardson-Romberg is exactly the smallest-variance weight). What I did not find: the decision error of the combination, the fact that freezing the policy is exact for one learner and wrong in the exponent for a combination, the bound J(0, 0) and the weight read from the multipliers.
 
+## Part 5 — Local moments can agree while decisions separate exponentially
+
+[SEPARATION.md](SEPARATION.md) contains a self-contained proof draft for a bounded additive-reward MDP. It is separate from the random-transition toy and from the conditional LDP statements in THEORY.md. Three results now connect the research line:
+
+- Every fixed polynomial stationary moment of the real and frozen learner pairs agrees beyond every power of alpha; their local Gaussian limits are the same.
+- Their RR decision probabilities can nevertheless separate exponentially. With just two A rewards (.092 and .112), gamma=.8 and B value .5, liminf alpha*log(P(real RR wrong)/P(frozen RR wrong)) > .025. The same bound holds against a real single learner at step 2alpha/3 with matched leading variance. The 65-atom construction retains the .02925 guarantee.
+- There is an explicit sufficient parameter region for binary noise: 0 < gamma <= 1/50 and 0 < r^2 <= gamma/16, where r is gap/noise scale, imply a probability-ratio exponent at least gamma*r^2/20. Parameters are fixed before alpha tends to zero; this is not the full phase boundary.
+
+The proof uses contraction, a frozen Chernoff bound, and a shared finite-time change of measure. No full stationary LDP or globally optimal numerical path is assumed. Fraction arithmetic checks endpoint/cost inequalities; the probabilistic proof is written out and remains to be independently reviewed.
+
+Paired simulation (256 independent runs, 600000 updates each, burn 10000, thin 5) at alpha=.05:
+
+| Noise | Real RR / frozen RR, paired 95% CI | Real RR / matched real plain, paired 95% CI |
+|---|---|---|
+| Binary | 5.524 [5.152,5.923] | 6.766 [6.476,7.094] |
+| 65 atoms | 5.341 [4.962,5.762] | 6.680 [6.361,7.005] |
+
+The files retain each run's counts; serial observations are not treated as independent. These finite-alpha ratios illustrate the phenomenon, rather than estimate its exact asymptotic exponent. Reproduction commands and evidence limits are in SEPARATION.md.
+
+For `toy2d.py`, the old RR control missed the error set when replayed from exact q*. Truncating the grazing path and strengthening its log tilt by 0.5% now reaches a strict gap -.005 at actual entropy cost .4401724, confirmed by independent RK4 replay. The frozen lower bound is still a grid check, so that toy's separation remains numerical.
+
 ## What's next
 
-- **A theorem.** For now the large deviation principle is assumed and then checked by simulation. For iid sampling in the tabular case it should be provable (the recursion is a small-step Markov chain with bounded jumps, and the max does nothing before the gap reaches 0).
+- **Independent proof review and structural transfer.** Check the probability argument and explicit remainder in SEPARATION.md, then test the recovery mechanism on additional MDP structures. The general tabular stationary LDP remains a separate objective; it is not needed for the new concrete separation theorem.
 - **One trajectory on other MDPs**, and ε-greedy for real (behaviour depending on Q).
 - **A more robust solver** for the optimal paths: deep events and MDPs with 40+ pairs fail too often with solve_bvp.
 - **What to report in practice (RQ4).** For example, with iid sampling on the student dilemma: if you choose α with the Gaussian to get P(wrong) = 10⁻⁵ in state 1, you get α ≈ 0.05 and the real error is ~7 times bigger. On a light-tailed MDP you would choose α too small for nothing.
@@ -231,6 +252,12 @@ maxpath_tabular.py   part 4: the same on any tabular MDP (iid), with a paired si
 NOTES.md         my notes: what is done, what is running, what failed
 THEORY.md        statements and short proofs (first exit, decomposition, quasi-concavity, corner), what is still assumed
 theory_checks.py small checks for THEORY.md
+SEPARATION.md    proof draft: moment agreement, bounded-reward separation, explicit parameter region
+separation_check.py   rational certificates and independent controlled ODE checks
+paired_separation.py, separation_sim.cpp   paired stationary simulation with run-level uncertainty
+replay_controls.py    exact-q* open-loop replay and independent fixed-step verification for toy2d
+result_io.py     atomic JSON saving and closed-stdout handling
+test_separation.py    focused proof, simulation, replay and output regressions
 RELATED_WORK.md  what is new and what is not, claim by claim
 summary_fig.py, fig_onetraj.py   figures, they only read the json
 results/         all the numbers (json)
@@ -271,3 +298,4 @@ The simulations are vectorised with numpy (150 runs of 10⁶ steps for each α i
 If you see a mistake, or if this is already done in a paper I missed, please open an issue, I would really like to know. I searched quite a lot but the literature on this moves fast.
 
 Yaxin Zheng
+
