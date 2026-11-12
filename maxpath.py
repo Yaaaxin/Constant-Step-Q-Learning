@@ -186,14 +186,14 @@ def corner(c=2.0, taus=(1.0, 0.3, 0.1, 0.03, 0.01)):
         save("corner", out)
 
 
-def tau_check(c=2.0, us=(1.0, 0.9, 0.8, 0.725, 0.638, 0.5), taus=(0.3, 0.1, 0.03, 0.01)):
+def tau_check(c=2.0, us=(0.8, 0.725, 0.638, 0.9, 0.5, 1.0), taus=(0.3, 0.1, 0.03, 0.01)):
     """the same temperatures for every weight (in the first runs some weights stopped at tau = 0.1
     and others at 0.03, not comparable)"""
     out = load().get("tau_check", {})
     out.setdefault(str(c), {})
     lin = RR.JointModel(c)
     for u in us:
-        if str(u) in out[str(c)] and all(f"tau{t}" in out[str(c)][str(u)] for t in taus):
+        if str(u) in out[str(c)] and all(out[str(c)][str(u)].get(f"tau{t}") is not None for t in taus):
             continue
         w = u / (c - 1)
         Dv = direction(w)
@@ -202,7 +202,7 @@ def tau_check(c=2.0, us=(1.0, 0.9, 0.8, 0.725, 0.638, 0.5), taus=(0.3, 0.1, 0.03
         row = {"linear": Il}
         for tau in (1.0,) + tuple(taus):
             try:
-                I, _, sol = TrueMaxJoint(c, tau).instanton(Dv, -R.GAP, guess=guess)
+                I, _, sol = TrueMaxJoint(c, tau).instanton(Dv, -R.GAP, guess=guess, max_nodes=15000)
                 guess = (sol.x, sol.y, sol.p[0])
                 row[f"tau{tau}"] = I
                 row[f"end_tau{tau}"] = [float(R.D @ sol.y[:n, -1]), float(R.D @ sol.y[n:2 * n, -1])]

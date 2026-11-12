@@ -139,7 +139,7 @@ class Joint:
         else:
             s, y, T = guess
         with np.errstate(all="ignore"):
-            sol = solve_bvp(f, bc, s, y, p=[T], tol=tol, max_nodes=30000)
+            sol = solve_bvp(f, bc, s, y, p=[T], tol=tol, max_nodes=5000)
         if sol.status != 0:
             raise RuntimeError(sol.message)
         lam = np.linalg.solve(C @ C.T, C @ sol.y[N2:2 * N2, -1])

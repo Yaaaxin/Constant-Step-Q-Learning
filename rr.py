@@ -77,7 +77,7 @@ class JointModel:
         gy = np.concatenate([(q * p1) @ b.DZ, self.c * (q * p2) @ b.DZ], axis=1)
         return np.log(lam) + mx[:, 0], gp, gy
 
-    def instanton(self, Dv, level, eps=0.01, tol=1e-8, guess=None):
+    def instanton(self, Dv, level, eps=0.01, tol=1e-8, guess=None, max_nodes=40000):
         """optimal path from 0 to {Dv . phi = level} (Dv in R^14)"""
         Pd = np.eye(m2) - np.outer(Dv, Dv) / (Dv @ Dv)
         j = int(np.argmax(np.abs(Dv)))
@@ -104,7 +104,7 @@ class JointModel:
         else:
             s, y, T = guess
         with np.errstate(all="ignore"):
-            sol = solve_bvp(f, bc, s, y, p=[T], tol=tol, max_nodes=40000)
+            sol = solve_bvp(f, bc, s, y, p=[T], tol=tol, max_nodes=max_nodes)
         if sol.status != 0:
             raise RuntimeError(sol.message)
         return float(sol.y[2 * m2, -1]), float(sol.y[m2:2 * m2, -1] @ Dv / (Dv @ Dv)), sol
