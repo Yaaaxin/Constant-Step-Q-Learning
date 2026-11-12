@@ -23,14 +23,15 @@ Let C = { Q : Q(s, π*(s)) > Q(s, a) for all s and all a ≠ π*(s) } be the reg
 
 **What it does not say.** The event of my simulations is "state 1 is wrong", not "some state is wrong". Before the gap of state 1 reaches zero, another state could switch, and then the two models differ. So for one state the statement needs one more condition: the cheapest exit from C goes through the boundary of that state (then the rate of the state is the rate of the exit, in both models).
 
-**Check on my two MDPs** (`python theory_checks.py scope`, exact frozen rates):
+**Numerical checks on my examples** (`python theory_checks.py scope` and `scope_markov`, frozen rates):
 
-| | most likely wrong decision | next ones | on the optimal path, the closest other decision |
+| | most likely wrong decision | other wrong decisions | on the optimal path, the closest other decision |
 |---|---|---|---|
-| student dilemma | state 1: 0.376 | state 3: 1.35, state 2: 2.42 | gap of state 3 goes from 16.51 to 16.11 |
-| Garnet 72 | state 3: 0.282 | state 0: 0.957 | gap of state 2 goes from 0.392 to 0.391 |
+| student dilemma, iid | state 1: 0.376 | state 3: 1.35, state 2: 2.42 | gap of state 3 goes from 16.51 to 16.11 |
+| student dilemma, one trajectory (the model of README Part 4) | state 1: 0.382 | states 2 and 3 not solved (Gaussian rates 1.16 and 1.63) | gap of state 3 goes from 16.51 to 16.29 |
+| Garnet 72, iid | state 3: 0.282 | state 0: 0.957; the 4 others not solved (Gaussian rates 5.2 to 13.3) | gap of state 2 goes from 0.392 to 0.391 |
 
-So in both cases the path stays inside C until the end and the condition holds. (In these two examples the order given by the Gaussian rates was the right one. In general `events()[0]` is the Gaussian order, it is not guaranteed to be the cheapest exit, this has to be checked like here.)
+So the existing numerical checks support the condition: the optimal path stays inside C until the end, and the other exits that could be computed are much more expensive. It is not a global certificate (some events are not solved, and the rates come from a path solver). In general `events()[0]` is the Gaussian order, it is not guaranteed to be the cheapest exit, so this check has to be done each time.
 
 ## 2. Two learners: where the argument breaks
 
@@ -61,12 +62,12 @@ No convexity of J, no uniqueness of the path. Consequences: the true curve I(w) 
 ## 4. The corner (0, 0)
 
 **Proposition 4.** (a) For every w, I(w) ≤ J(0, 0), because (0, 0) is on the boundary of every E_w.
-(b) If at w the minimiser g* is unique, moves smoothly with w, the constraint is active and the multiplier λ is > 0, then I′(w) = λ (g₁* − g₂*). So a smooth interior maximum of I has g₁* = g₂*, and with the constraint g₁* = g₂* = 0: the bound (a) is reached.
+(b) Suppose that near w the *globally* cheapest end point g*(w) is unique, J is differentiable at g*(w), g*(w) is differentiable in w, the constraint is active and the multiplier λ is > 0. Then I′(w) = λ (g₁* − g₂*). So if I has an interior maximum at a point where all this holds, g₁* = g₂*, and with the constraint g₁* = g₂* = 0: the bound (a) is reached. This is a necessary condition for a *smooth* maximum; it says nothing when the maximum is a kink between two branches (see the counter-example).
 (c) Sufficient condition: if J is convex and ∇J(0, 0) = −λ (1 + w*, −w*) with λ > 0, then I(w*) = J(0, 0). Indeed for g in E_{w*}, J(g) ≥ J(0, 0) + ∇J(0, 0) · g = J(0, 0) − λ h_{w*}(g) ≥ J(0, 0).
 
-With the gradient (p₁, p₂) at the corner, the weight is w* = −p₂ / (p₁ + p₂). This is what `maxpath.py corner` computes. But the multipliers alone do not exclude a cheaper end point somewhere else on the same line: (c) needs a global condition, and a linear recursion with multiplicative noise does not give a convex J for free.
+With the gradient (p₁, p₂) at the corner, w* = −p₂ / (p₁ + p₂) is a **candidate** weight. This is what `maxpath.py corner` computes. The multipliers alone do not exclude a cheaper end point somewhere else on the same line: the candidate is optimal, and reaches the bound, only under a global condition like (c). A linear recursion with multiplicative noise does not give a convex J for free.
 
-**Numbers.** Frozen: J(0, 0) = 0.53829, w* = 0.7235, and the scan gives 0.5383 at 0.725. Real max: J(0, 0) = 0.50574, w* = 0.796, and the rate computed alone at 0.8 is 0.50574. So in my example the bound is reached, in both models.
+**Numbers.** Frozen: J(0, 0) = 0.53829, candidate w* = 0.7235, and the scan gives 0.5383 at 0.725. Real max: J(0, 0) = 0.50574, candidate w* = 0.796, and the rate computed alone at 0.8 is 0.50574. So numerically the candidate reaches the bound in both models. This is not a proof that it does: the solver could miss a cheaper branch.
 
 **It can fail.** A counter-example at the level of the rate function (not a Q-learning one): J = min(J₁, J₂) with J_k(g) = ½ (g − m)ᵀ Σ_k⁻¹ (g − m), m = (1, 1), Σ₁ = [[1, 1], [1, 2]], Σ₂ = [[5, 7], [7, 10]]. Then
 

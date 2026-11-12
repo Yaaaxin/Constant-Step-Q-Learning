@@ -5,7 +5,7 @@
 #             whole greedy policy is right? Exact rates of the other wrong decisions, and the smallest
 #             gap of every other state along the optimal path.
 #
-# python theory_checks.py counter | concave | scope
+# python theory_checks.py counter | concave | scope | scope_markov
 
 import json
 import os
@@ -70,7 +70,7 @@ def scope():
         lm = TB.LinModel(mdp)
         ev = lm.events()
         print(name)
-        for (IG, s, a, gap) in ev[:5]:
+        for (IG, s, a, gap) in ev:
             Dv = lm.D(s, a)
             try:
                 I, _, sol = lm.instanton(Dv, -gap, eps=0.01 * gap / np.sqrt(Dv @ lm.SIG @ Dv))
@@ -92,5 +92,41 @@ def scope():
                   f"decision is (state {worst[1]}, action {worst[2]}): its gap goes from {worst[3]:.3f} down to {worst[0]:.3f}")
 
 
+
+def scope_markov():
+    """the same check for the model of the main line: student dilemma, ONE trajectory, uniform actions"""
+    import rate as R
+    import rate_markov as RM
+    mm = RM.MarkovModel("markov")
+    names = [f"({s},{a})" for s in P.STATES for a in P.ACTS]
+    D0, Pd0, C20 = R.D.copy(), R.Pd.copy(), mm.C2
+    print("student dilemma, one trajectory")
+    for s in (1, 2, 3):
+        a_opt, a_bad = P.ACTS[P.opt[s - 1]], P.ACTS[1 - P.opt[s - 1]]
+        D = np.zeros(R.n)
+        D[R.pos[P.idx(s, a_opt)]], D[R.pos[P.idx(s, a_bad)]] = 1.0, -1.0
+        gap = float(P.gaps[s - 1])
+        R.D, R.Pd, mm.C2 = D, np.eye(R.n) - np.outer(D, D) / (D @ D), float(D @ mm.SIG @ D)
+        IG = gap ** 2 / (2 * mm.C2)
+        try:
+            I, _, sol = mm.instanton(-gap, eps=0.01 * gap / np.sqrt(mm.C2))
+        except Exception:   # noqa
+            print(f"   state {s}: Gaussian rate {IG:.4f}, exact rate not solved")
+            continue
+        phi = sol.y[:R.n].T
+        worst = None
+        for s2 in (1, 2, 3):
+            if s2 == s:
+                continue
+            o, b = P.ACTS[P.opt[s2 - 1]], P.ACTS[1 - P.opt[s2 - 1]]
+            g = P.gaps[s2 - 1] + phi[:, R.pos[P.idx(s2, o)]] - phi[:, R.pos[P.idx(s2, b)]]
+            if worst is None or g.min() < worst[0]:
+                worst = (float(g.min()), s2, float(P.gaps[s2 - 1]))
+        g4 = P.gaps[3] + phi[:, R.pos[P.idx(4, "R")]]       # Q(4, W) never moves
+        print(f"   state {s}: Gaussian rate {IG:.4f}, exact rate {I:.4f} | closest other decision: state {worst[1]}, gap from "
+              f"{worst[2]:.3f} down to {worst[0]:.3f} (state 4: from {P.gaps[3]:.0f} down to {g4.min():.0f})")
+    R.D, R.Pd, mm.C2 = D0, Pd0, C20
+
+
 if __name__ == "__main__":
-    {"counter": counter, "concave": concave, "scope": scope}[sys.argv[1]]()
+    {"counter": counter, "concave": concave, "scope": scope, "scope_markov": scope_markov}[sys.argv[1]]()
