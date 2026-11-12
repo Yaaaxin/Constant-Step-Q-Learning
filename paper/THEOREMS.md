@@ -10,6 +10,8 @@ IID asynchronous results are an appendix extension, not an additional research t
 | Proposition 1: RR entry mechanism | PHASE.md section 2 | Shared additive sample cancels; for 0<alpha<=1/c, an entering update requires both pre-update gaps negative |
 | Theorem 2: exact stationary decision exponent | STATIONARY.md Theorem A, minimally repaired | One state, IID additive centered nondegenerate noise with all exponential moments; 0<=gamma<1; exact variational value, including infinite values; ratio formula only when both rates are finite |
 | Theorem 3: first-order decision exponent | STATIONARY.md Theorem B | Gaussian noise; uniform O(epsilon^2) remainder on compact subsets of c>1, w real |
+| **Added 12 Nov, 21:40 (to be confirmed):** Corollary 1, one learner alone | follows from Theorem 2; proof in the manuscript, section 4.2 | For w = 0 and w = -1 the real and frozen exponents are equal (coordinates decouple, first hitting of zero) |
+| **Added 12 Nov, 21:40 (to be confirmed):** Theorem 4, gamma close to one | manuscript section 5.1 and Appendix C; `gamma_one_check.py` | RR weight, any c > 1. Any noise of Theorem 2: V_R(RR) >= V_R(0) = V_F(0). Gaussian: 1 <= K_R <= exp(2 kappa_c (1 - gamma)) for 1 - gamma <= log((c+3)/4) / kappa_c, kappa_c = log(2c/(c-1)); K_F = (c+1)/c. Iterated limit (alpha first). Constant not sharp |
 | RR sign and nonnegative-path consequence | GENERAL_C.md; STATIONARY.md Remark B.1 | J>0 at RR for every fixed c>1; a nonnegative frozen optimum gives zero first-order correction |
 | Appendix extension | ASYNCHRONOUS.md | Existing two-state IID asynchronous example: real RR/real plain means and covariances agree beyond every alpha power, but full-policy errors separate by >0.004 |
 

@@ -62,6 +62,18 @@ class StationaryLemmas(unittest.TestCase):
         self.assertAlmostEqual(t_value, 0.3031547, places=6)
         self.assertLess(np.tanh(th * 0.5), 0.999)   # max |k| = 1/2, so rho sup|u*| = tanh(theta' / 2): away from the edge
 
+    def test_gamma_close_to_one_control(self):
+        """Theorem 4 of the manuscript: the control v = -m e^tau reaches the RR error set at cost exp(2 kappa_c (1 - gamma))"""
+        import gamma_one_check as g1
+        for c, eps in ((2.0, 5.3), (2.0, 99.0), (1.5, 14.3), (3.0, 9.0), (5.0, 19.0)):
+            r = g1.replay(c, eps)
+            self.assertGreaterEqual(eps, r["eps_min"])
+            self.assertLessEqual(r["readout"], 1e-9)
+            self.assertLessEqual(r["g1"], r["proof_g1_upper"] + 1e-9)
+            self.assertGreaterEqual(r["gc"], r["proof_gc_lower"] - 1e-9)
+            self.assertAlmostEqual(r["cost"], r["bound"], places=8)
+            self.assertGreaterEqual(r["bound"], 1.0)
+
 
 if __name__ == "__main__":
     unittest.main()
