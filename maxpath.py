@@ -149,8 +149,72 @@ def scan(c=2.0, us=(0.5, 0.8, 0.9)):
         save("maxpath_scan", out)
 
 
+
+def corner(c=2.0, taus=(1.0, 0.3, 0.1, 0.03, 0.01)):
+    """Cost J(0, 0) of the point where the two FULL gaps are zero at the same time.
+    Every line (1 + w) g1 - w g2 = 0 goes through this point, so I(w) <= J(0, 0) for every w, with
+    any dynamics. And if w is an interior maximum of I, the envelope formula I'(w) = lambda (g1* - g2*)
+    says that the optimal end point has g1* = g2*, so it is this point. The multipliers of the two
+    end conditions give the weight directly: (1 + w, -w) is parallel to (lambda1, lambda2)."""
+    out = load().get("corner", {})
+    out.setdefault(str(c), {})
+    C = np.stack([np.concatenate([R.D, 0 * R.D]), np.concatenate([0 * R.D, R.D])])
+    lev = np.array([-R.GAP, -R.GAP])
+    lin = RR.JointModel(c)
+    w0 = load()["compare"][str(c)]["w_rate"]
+    _, _, sol = lin.instanton(direction(w0), -R.GAP)
+    guess = (sol.x, sol.y, sol.p[0])
+    J, lam, sol = lin.instanton_multi(C, lev, guess)
+    guess = (sol.x, sol.y, sol.p[0])
+    w = -lam[1] / (lam[0] + lam[1])
+    out[str(c)]["linear"] = {"J00": J, "lambda": lam.tolist(), "w": float(w), "u": float(w * (c - 1))}
+    print(f"c = {c} linearised: J(0,0) = {J:.5f}  multipliers {lam.round(5)}  -> w = {w:.4f} (u = {w * (c - 1):.4f})", flush=True)
+    save("corner", out)
+    for tau in taus:
+        try:
+            J, lam, sol = TrueMaxJoint(c, tau).instanton_multi(C, lev, guess)
+        except Exception as ex:   # noqa
+            print("   failed at tau", tau, ex, flush=True)
+            continue
+        guess = (sol.x, sol.y, sol.p[0])
+        w = -lam[1] / (lam[0] + lam[1])
+        g1, g2 = R.D @ sol.y[:n], R.D @ sol.y[n:2 * n]
+        out[str(c)][f"tau{tau}"] = {"J00": J, "lambda": lam.tolist(), "w": float(w), "u": float(w * (c - 1)),
+                                    "min_g1": float(g1.min()), "min_g2": float(g2.min())}
+        print(f"c = {c} real max tau = {tau}: J(0,0) = {J:.5f}  multipliers {lam.round(5)}  -> w = {w:.4f} (u = {w * (c - 1):.4f})"
+              f"   lowest gap deviation on the way: {g1.min():.3f}, {g2.min():.3f} (zero gap at {-R.GAP:.3f})", flush=True)
+        save("corner", out)
+
+
+def tau_check(c=2.0, us=(1.0, 0.9, 0.8, 0.725, 0.638, 0.5), taus=(0.3, 0.1, 0.03, 0.01)):
+    """the same temperatures for every weight (in the first runs some weights stopped at tau = 0.1
+    and others at 0.03, not comparable)"""
+    out = load().get("tau_check", {})
+    out.setdefault(str(c), {})
+    lin = RR.JointModel(c)
+    for u in us:
+        if str(u) in out[str(c)] and all(f"tau{t}" in out[str(c)][str(u)] for t in taus):
+            continue
+        w = u / (c - 1)
+        Dv = direction(w)
+        Il, _, sol = lin.instanton(Dv, -R.GAP)
+        guess = (sol.x, sol.y, sol.p[0])
+        row = {"linear": Il}
+        for tau in (1.0,) + tuple(taus):
+            try:
+                I, _, sol = TrueMaxJoint(c, tau).instanton(Dv, -R.GAP, guess=guess)
+                guess = (sol.x, sol.y, sol.p[0])
+                row[f"tau{tau}"] = I
+                row[f"end_tau{tau}"] = [float(R.D @ sol.y[:n, -1]), float(R.D @ sol.y[n:2 * n, -1])]
+            except Exception as ex:   # noqa
+                row[f"tau{tau}"] = None
+            out[str(c)][str(u)] = row
+            save("tau_check", out)
+        print(f"c = {c} u = {u}: linear {Il:.5f} | " + "  ".join(f"tau={t}: {row.get(f'tau{t}')}" for t in taus), flush=True)
+
+
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "scan":
-        scan(float(sys.argv[2]) if len(sys.argv) > 2 else 2.0)
+    if len(sys.argv) > 1 and sys.argv[1] in ("scan", "corner", "tau_check"):
+        {"scan": scan, "corner": corner, "tau_check": tau_check}[sys.argv[1]](float(sys.argv[2]) if len(sys.argv) > 2 else 2.0)
     else:
         main(float(sys.argv[1]) if len(sys.argv) > 1 else 2.0)

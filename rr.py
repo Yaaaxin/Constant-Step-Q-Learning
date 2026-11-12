@@ -109,6 +109,33 @@ class JointModel:
             raise RuntimeError(sol.message)
         return float(sol.y[2 * m2, -1]), float(sol.y[m2:2 * m2, -1] @ Dv / (Dv @ Dv)), sol
 
+    def instanton_multi(self, C, levels, guess, eps=0.01, tol=1e-8):
+        """optimal path from 0 to the set {C phi = levels} (several linear conditions at the end).
+        At the end p must be a combination of the rows of C; the coefficients (returned) are the
+        derivatives of the cost with respect to the levels."""
+        C = np.atleast_2d(np.asarray(C, float))
+        levels = np.asarray(levels, float)
+        from scipy.linalg import null_space
+        N = null_space(C).T                      # (m2 - k, m2), N p(T) = 0
+
+        def f(s, y, par):
+            ph, p = y[:m2].T, y[m2:2 * m2].T
+            H, gp, gy = self.H(ph, p)
+            return par[0] * np.vstack([gp.T, -gy.T, np.einsum("ni,ni->n", p, gp)[None]])
+
+        def bc(ya, yb, par):
+            ph0, p0, V0 = ya[:m2], ya[m2:2 * m2], ya[2 * m2]
+            return np.concatenate([p0 - self.SIG_I @ ph0, [ph0 @ self.SIG_I @ ph0 - eps ** 2, V0 - eps ** 2 / 2],
+                                   C @ yb[:m2] - levels, N @ yb[m2:2 * m2]])
+
+        s, y, T = guess
+        with np.errstate(all="ignore"):
+            sol = solve_bvp(f, bc, s, y, p=[T], tol=tol, max_nodes=40000)
+        if sol.status != 0:
+            raise RuntimeError(sol.message)
+        lam = np.linalg.solve(C @ C.T, C @ sol.y[m2:2 * m2, -1])
+        return float(sol.y[2 * m2, -1]), lam, sol
+
     def rate_curve(self, Dv, levels, eps=0.01):
         """from the smallest level up, each one starting from the path of the previous one"""
         out, guess, prev = [], None, None

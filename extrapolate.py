@@ -121,10 +121,13 @@ def sim(alphas=(0.2, 0.1, 0.07, 0.05), runs=400, T=2_500_000, burn=100_000, seed
     save("sim", {"w": WGRID, "runs": runs, "T": T, "res": out})
 
 
-def sim2(alphas=(0.15, 0.1, 0.07, 0.05), ratios=(1.2, 1.5, 2.0), runs=400, T=2_500_000, burn=100_000, seed=8):
+def sim2(alphas=(0.15, 0.1, 0.07, 0.05), ratios=(1.2, 1.5, 2.0), runs=400, T=2_500_000, burn=100_000, seed=8, frozen=False):
     """same as sim, but with several second learners (steps c * alpha) on the same trajectory,
-    and the weights on the grid u = w (c - 1)"""
+    and the weights on the grid u = w (c - 1).
+    frozen=True: the learners bootstrap on Q(s', pi*(s')) instead of the max (the linearised
+    recursion). Same seed, so exactly the same trajectory and the same noise as the real one."""
     rng = np.random.default_rng(seed)
+    ystar = np.clip((P.NEXT - 1) * 2, 0, 6) + np.array(P.opt)[np.clip(P.NEXT - 1, 0, 3)]   # pair (s', pi*(s'))
     al = np.repeat(np.asarray(alphas, float), runs)
     nr = len(al)
     rows = np.arange(nr)
@@ -143,8 +146,12 @@ def sim2(alphas=(0.15, 0.1, 0.07, 0.05), ratios=(1.2, 1.5, 2.0), runs=400, T=2_5
         r = P.REW[x, k]
         base = np.clip((s2 - 1) * 2, 0, 6)
         ab = P.ABS[s2]
+        yy = ystar[x, k]
         for Q, step in learners:
-            vmax = np.where(ab, 0.0, np.maximum(Q[rows, base], Q[rows, base + 1]))
+            if frozen:
+                vmax = np.where(ab, 0.0, Q[rows, yy])
+            else:
+                vmax = np.where(ab, 0.0, np.maximum(Q[rows, base], Q[rows, base + 1]))
             Q[rows, x] += step * (r + P.GAMMA * vmax - Q[rows, x])
         s = np.where(ab, rng.integers(1, 5, size=nr), s2)
         if t >= burn and t % 10 == 0:
@@ -162,7 +169,7 @@ def sim2(alphas=(0.15, 0.1, 0.07, 0.05), ratios=(1.2, 1.5, 2.0), runs=400, T=2_5
             p = wrong[i, j * runs:(j + 1) * runs] / cnt
             out[str(c)][str(a)] = {"p_wrong": p.mean(axis=0).tolist(), "se": (p.std(axis=0, ddof=1) / np.sqrt(runs)).tolist()}
             print(c, a, [f"{v:.2e}" for v in out[str(c)][str(a)]["p_wrong"]], flush=True)
-    save("sim2", {"u": UGRID, "runs": runs, "T": T, "res": out})
+    save("sim2_frozen" if frozen else "sim2", {"u": UGRID, "runs": runs, "T": T, "res": out})
 
 
 def pred(ws=(0.0, 0.5, 1.0, 1.5), alphas=(0.2, 0.1, 0.07, 0.05, 0.03)):
@@ -196,4 +203,4 @@ def pred(ws=(0.0, 0.5, 1.0, 1.5), alphas=(0.2, 0.1, 0.07, 0.05, 0.03)):
 
 
 if __name__ == "__main__":
-    {"rate": rate, "sim": sim, "sim2": sim2, "pred": pred}[sys.argv[1]]()
+    {"rate": rate, "sim": sim, "sim2": sim2, "sim2_frozen": lambda: sim2(frozen=True), "pred": pred}[sys.argv[1]]()
