@@ -33,12 +33,14 @@ Goal fixed on 12 Nov: go for novelty, not only a clean analysis. Claim to defend
 - `rate`: exact I(u) for c = 2, 1.5, 1.2. `compare`: RR / smallest variance / best rate with the end points of the optimal paths. `sim`, `sim2`: real Q-learning. `finite_alpha_weights`: best u measured vs Gaussian criteria.
 - Honest point: in the limit the Gaussian criterion takes ~90% of the gain; the difference shows at finite alpha (Gaussian weight too small by 0.12-0.18).
 
-Still running when I wrote this (check the json, each one saves as it goes):
-- `maxpath.py 2.0` (rates with the real max): plain and RR done, "variance" and "rate" points pending. Then fill MAXPATH_SENTENCE in the README.
-- `extrapolate.pred(...)` for c = 2: predictions "exact mean and variance + exact rate" for u = 0.25 ... 1.0, to see if it finds the measured best weight. Not yet in the README.
+Real max (maxpath.py), c = 2, done: plain 0.3819 (unchanged), RR 0.486, u = 0.5: 0.482, 0.64: 0.498, 0.725: 0.504, 0.8: 0.506, 0.9: 0.501. So the max lowers every two-learner rate and moves the best weight to ~0.8. The simulations confirm it (linear prediction too low by x1.4 at alpha 0.1 and x2.3 at 0.05 for u = 0.6; corrected by exp(dI/alpha) it matches). README items 14 and 18 are updated with this.
+
+Possibly still running: `extrapolate.pred(...)` for c = 2 (key `pred` in the json; u = 0.25, 0.5, 0.6 done, they use the LINEARISED rate so they are too low, see above).
 
 To do for Part 4:
-- min-max statement of item 17: write it properly (needs convexity of the 2-D rate function), check it numerically by computing the cost of "both wrong" directly.
+- min-max statement of item 17: write it properly (needs convexity of the 2-D rate function), check it numerically by computing the cost of "both wrong" directly. It is for the linearised model; with the real max the end point at the best weight is not exactly "both at the threshold".
+- real-max rates for c = 1.5 and 1.2 (`python maxpath.py 1.2`, slow: ~10 min per point), and predictions at finite alpha with the real-max rate curve.
+- a figure for Part 4.
 - exact rates on a few Garnets (iid joint model in tabular.py, not written).
 - c closer to 1 (1.05) and three learners.
 
