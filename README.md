@@ -116,6 +116,8 @@ Richardson-Romberg takes 2Q_α − Q_2α because it cancels the bias of the *val
 
 where Q_cα learns with the step cα on the *same* trajectory (no extra sample). Three ways to choose u: cancel the bias (u = 1), minimise the variance of the combined gap (Gaussian criterion), maximise the exact rate. Student dilemma, one trajectory, uniform actions.
 
+![extrapolate](figures/extrapolate.png)
+
 **14. The three criteria, in the limit α → 0** (exact rates, P ≈ exp(−I/α)). First for the linearised recursion, like everywhere above:
 
 | linearised | c = 2 | c = 1.5 | c = 1.2 |
@@ -134,7 +136,7 @@ But with two learners the linearisation is not exact anymore (item 18), so here 
 | smallest variance | 0.64 | 0.498 |
 | best rate | ≈ 0.8 | 0.506 |
 
-Reading, with the real numbers: any extrapolation on the same trajectory is far better than plain Q-learning (0.49–0.51 against 0.38: a factor 10 to 13 at α = 0.05). Between the weights the differences are smaller. Richardson-Romberg is 0.020 below the best rate (a factor 1.5 at α = 0.05). The smallest-variance weight is 0.008 below (17% at α = 0.05), so the Gaussian criterion takes about 60% of the gain over Richardson-Romberg and the large deviation computation the rest. It is a real difference but not a big one, and I prefer to say it like this. The second step closer to the first one is better (linearised: 0.65 for c = 1.2; real max not computed yet for c ≠ 2).
+Reading, with the real numbers: any extrapolation on the same trajectory is far better than plain Q-learning (0.49–0.51 against 0.38: a factor 8 to 12 at α = 0.05). Between the weights the differences are smaller. Richardson-Romberg is 0.020 below the best rate (a factor 1.5 at α = 0.05). The smallest-variance weight is 0.008 below (17% at α = 0.05), so the Gaussian criterion takes about 60% of the gain over Richardson-Romberg and the large deviation computation the rest. It is a real difference but not a big one, and I prefer to say it like this. The second step closer to the first one is better (linearised: 0.65 for c = 1.2; real max not computed yet for c ≠ 2).
 
 **15. Real Q-learning** (400 runs × 2.5·10⁶ steps for each α, all the weights measured on the same runs). With c = 1.2 and α = 0.07: plain 2.9·10⁻⁴, Richardson-Romberg 5.5·10⁻⁵, u = 0.7 gives 1.7·10⁻⁵. So 17 times better than plain and 3.2 times better than Richardson-Romberg (at α = 0.05: 60 times better than plain, but with 45% of noise on this number, the event becomes too rare for my runs). For the three ratios c and the four α I tried, Richardson-Romberg is between 2.6 and 4 times worse than the best weight.
 
@@ -217,6 +219,9 @@ python generality.py loop        # ~8 min
 python generality.py lake        # ~8 min, needs memory
 python generality.py sim garnet39 garnet72 garnet58 garnet85    # ~15 min each
 python generality.py plot
+python extrapolate.py rate ; python extrapolate.py sim2    # part 4, ~10 and ~15 min
+python compare_weights.py ; python maxpath.py 2.0           # ~10 and ~25 min
+python fig_extrapolate.py
 ```
 
 The simulations are vectorised with numpy (150 runs of 10⁶ steps for each α in the pilot), the seeds are fixed.

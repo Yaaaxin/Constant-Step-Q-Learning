@@ -37,6 +37,8 @@ Real max (maxpath.py), c = 2, done: plain 0.3819 (unchanged), RR 0.486, u = 0.5:
 
 Possibly still running: `extrapolate.pred(...)` for c = 2 (key `pred` in the json; u = 0.25, 0.5, 0.6 done, they use the LINEARISED rate so they are too low, see above).
 
+When I stopped (12 Nov, ~01:50): `python maxpath.py 1.2` and the `pred` job were still running, their partial results are in the json (keys `maxpath` -> "1.2" and `pred`). If the entries are missing or incomplete, just run them again, they skip nothing but they are safe to repeat.
+
 To do for Part 4:
 - min-max statement of item 17: write it properly (needs convexity of the 2-D rate function), check it numerically by computing the cost of "both wrong" directly. It is for the linearised model; with the real max the end point at the best weight is not exactly "both at the threshold".
 - real-max rates for c = 1.5 and 1.2 (`python maxpath.py 1.2`, slow: ~10 min per point), and predictions at finite alpha with the real-max rate curve.
