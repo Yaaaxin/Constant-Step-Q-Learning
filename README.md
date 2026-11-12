@@ -223,6 +223,8 @@ The next extension is [GENERAL_C.md](GENERAL_C.md): an analytic signed-memory id
 
 [TWO_STATE.md](TWO_STATE.md) gives a structural extension with independent binary reward noise at two states, deterministic A transitions between them, and synchronous generative-model updates. The paired stochastic system has four coordinates. A rational witness proves a **full-policy** error probability-ratio exponent at least .0040337691 (real RR against frozen RR or the real plain learner at 2alpha/3). At alpha=.05, paired simulation gives ratios 8.304 [7.388,9.363] and 10.046 [9.235,10.948], respectively. The actual random process does not remain on the symmetric subspace used for the controlled mean witness.
 
+[ASYNCHRONOUS.md](ASYNCHRONOUS.md) closes the IID single-pair version for this MDP. Each selected-coordinate kernel preserves a common paired covariance, giving an exact finite-alpha frozen covariance and a sub-Gaussian bound. This also supplies a plain step beta(alpha) that matches the entire frozen state-gap covariance exactly; real RR and real plain then have mean/covariance differences smaller than every alpha power, while their full-policy errors still separate exponentially. The same .0040337691 guarantee holds. At alpha=.05, asynchronous real RR/frozen RR = 7.008 [6.456,7.629], and real RR/covariance-matched real plain = 8.659 [8.138,9.218]. The two real covariances are not claimed to be exactly equal at finite alpha.
+
 ## What's next
 
 - **Independent proof review and structural transfer.** Check the probability argument and explicit remainder in SEPARATION.md, then test the recovery mechanism on additional MDP structures. The general tabular stationary LDP remains a separate objective; it is not needed for the new concrete separation theorem.
@@ -266,6 +268,10 @@ GENERAL_C.md, TWO_STATE.md   all-c sign theorem and independent-noise two-state 
 switching_theory.py   rational certificates and controlled-path checks for these extensions
 paired_two_state.py, two_state_sim.cpp   paired four-dimensional synchronous simulation
 test_switching_theory.py    independent quadrature, full-matrix covariance and original-Q replay checks
+ASYNCHRONOUS.md   IID single-pair proof and beyond-all-orders mean/covariance matching for real algorithms
+asynchronous_theory.py    rational covariance preservation and asynchronous control certificate
+paired_asynchronous.py, asynchronous_sim.cpp   paired IID single-state Q-learning simulation
+test_asynchronous.py     random-scan covariance, exact matching and selected-coordinate replay checks
 RELATED_WORK.md  what is new and what is not, claim by claim
 summary_fig.py, fig_onetraj.py   figures, they only read the json
 results/         all the numbers (json)

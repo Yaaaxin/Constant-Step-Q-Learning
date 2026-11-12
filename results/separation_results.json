@@ -203,6 +203,9 @@
   "general_c_proof": "GENERAL_C.md",
   "two_state_proof": "TWO_STATE.md",
   "extension_certificates_and_ode": "results/switching_theory.json",
-  "two_state_paired_full_policy_simulation": "results/paired_two_state.json"
+  "two_state_paired_full_policy_simulation": "results/paired_two_state.json",
+  "asynchronous_proof": "ASYNCHRONOUS.md",
+  "asynchronous_certificate": "results/asynchronous_certificate.json",
+  "asynchronous_paired_full_policy_simulation": "results/paired_asynchronous.json"
  }
 }

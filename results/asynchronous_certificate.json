@@ -1,0 +1,188 @@
+{
+ "model": "same bounded two-state MDP, IID single-state asynchronous A updates",
+ "state_selection": "independent uniform choice of state 0 or 1 at each A update",
+ "gamma": 0.875,
+ "A_rewards": [
+  0.05375,
+  0.07375
+ ],
+ "B_value": 0.5,
+ "asynchronous_A_update_horizon": 192,
+ "certified_terminal_RR_upper": -0.0011540831222627281,
+ "control_cost_upper": 0.34752873088052916,
+ "frozen_full_policy_exponent_lower": 0.3515625,
+ "stationary_full_policy_ratio_liminf_lower": 0.0040337691194708555,
+ "stationary_full_policy_ratio_liminf_lower_exact": "156123/38704000",
+ "covariance_match": "finite-alpha frozen covariances match exactly; true covariances differ beyond every alpha power",
+ "references": [
+  "frozen RR",
+  "real plain step 2alpha/3",
+  "real plain step beta(alpha) with exact frozen covariance match"
+ ],
+ "covariance_identities": [
+  {
+   "alpha": "1/10",
+   "c": "2",
+   "gamma": "7/8",
+   "identity": "B_i Sigma B_i^T + v_i v_i^T = Sigma for EACH coordinate i",
+   "identity_residual": "exactly zero (Fractions)",
+   "K": [
+    [
+     "1/19",
+     "1/14"
+    ],
+    [
+     "1/14",
+     "1/9"
+    ]
+   ],
+   "RR_covariance_coefficient": "43/1197",
+   "matched_plain_step": "43/620",
+   "matched_plain_step_display": 0.06935483870967742,
+   "RR_state_covariance": [
+    [
+     "2752/17955",
+     "344/2565"
+    ],
+    [
+     "344/2565",
+     "2752/17955"
+    ]
+   ]
+  },
+  {
+   "alpha": "1/20",
+   "c": "2",
+   "gamma": "7/8",
+   "identity": "B_i Sigma B_i^T + v_i v_i^T = Sigma for EACH coordinate i",
+   "identity_residual": "exactly zero (Fractions)",
+   "K": [
+    [
+     "1/39",
+     "1/29"
+    ],
+    [
+     "1/29",
+     "1/19"
+    ]
+   ],
+   "RR_covariance_coefficient": "371/21489",
+   "matched_plain_step": "371/10930",
+   "matched_plain_step_display": 0.03394327538883806,
+   "RR_state_covariance": [
+    [
+     "23744/322335",
+     "20776/322335"
+    ],
+    [
+     "20776/322335",
+     "23744/322335"
+    ]
+   ]
+  },
+  {
+   "alpha": "1/100",
+   "c": "2",
+   "gamma": "7/8",
+   "identity": "B_i Sigma B_i^T + v_i v_i^T = Sigma for EACH coordinate i",
+   "identity_residual": "exactly zero (Fractions)",
+   "K": [
+    [
+     "1/199",
+     "1/149"
+    ],
+    [
+     "1/149",
+     "1/99"
+    ]
+   ],
+   "RR_covariance_coefficient": "9851/2935449",
+   "matched_plain_step": "9851/1472650",
+   "matched_plain_step_display": 0.00668930159915798,
+   "RR_state_covariance": [
+    [
+     "630464/44031735",
+     "551656/44031735"
+    ],
+    [
+     "551656/44031735",
+     "630464/44031735"
+    ]
+   ]
+  }
+ ],
+ "control_ode": {
+  "A_update_horizon": 192.0,
+  "entropy_cost": 0.34689331346563607,
+  "paths": [
+   {
+    "initial": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "terminal_states": [
+     [
+      0.09058117618345568,
+      0.09058117618345568
+     ],
+     [
+      0.18251923548115656,
+      0.18251923548115656
+     ]
+    ],
+    "RR_gaps": [
+     -0.0013568831142451998,
+     -0.0013568831142451998
+    ]
+   },
+   {
+    "initial": [
+     0.0,
+     2.0,
+     2.0,
+     0.0
+    ],
+    "terminal_states": [
+     [
+      0.09058117618392393,
+      0.09058117618392393
+     ],
+     [
+      0.1825192354806641,
+      0.1825192354806641
+     ]
+    ],
+    "RR_gaps": [
+     -0.0013568831128162318,
+     -0.0013568831128162318
+    ]
+   },
+   {
+    "initial": [
+     2.0,
+     0.0,
+     0.0,
+     2.0
+    ],
+    "terminal_states": [
+     [
+      0.09058117618392393,
+      0.09058117618392393
+     ],
+     [
+      0.1825192354806641,
+      0.1825192354806641
+     ]
+    ],
+    "RR_gaps": [
+     -0.0013568831128162318,
+     -0.0013568831128162318
+    ]
+   }
+  ],
+  "clock": "one randomly selected A state per step; unselected state does not move"
+ },
+ "scope": "fraction endpoint/cost and covariance algebra; probability proof in ASYNCHRONOUS.md"
+}

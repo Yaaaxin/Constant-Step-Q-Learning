@@ -175,7 +175,8 @@ check. Their two-state difference mode is explicitly present in the frozen covar
 Reusing the gamma=.8,eta=.95 one-state mean path would give a two-stream entropy upper
 bound above the two-state frozen lower bound; the proof needs both endpoint and cost checks.
 
-The theorem uses synchronous generative-model updates. IID single-pair asynchronous sampling
-has random update matrices and needs a different frozen bound. No claim for that sampling
-scheme follows automatically from this certificate. General graphs and rate-optimal weights
-also remain further work.
+The theorem in this file uses synchronous generative-model updates. The separate
+[ASYNCHRONOUS.md](ASYNCHRONOUS.md) now proves the IID single-pair version using a covariance
+identity preserved by each coordinate update and an explicit time change of the control.
+It also strengthens the plain reference to an exact finite-alpha frozen-covariance match.
+General sampled transition graphs and rate-optimal weights remain further work.

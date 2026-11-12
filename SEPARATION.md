@@ -7,6 +7,8 @@ checks. This is a different MDP from the random-transition model in `toy2d.py`; 
 subsolution and shooting rates are not used in this proof.
 The extensions [GENERAL_C.md](GENERAL_C.md) and [TWO_STATE.md](TWO_STATE.md) establish an
 all-real-c sign criterion and a four-coordinate, independently noisy full-policy example.
+[ASYNCHRONOUS.md](ASYNCHRONOUS.md) covers IID single-pair sampling and a real plain
+reference whose mean/covariance difference from real RR is smaller than every alpha power.
 
 ## 1. Model and statements
 
@@ -415,7 +417,7 @@ the signed combination. The weak-feedback region is sufficient, not a phase boun
 gamma=.8 example shows it is not necessary.
 
 Before turning this into a submission: independently review the probability proof, all-c sign
-argument and parameter-region remainder; examine asynchronous multi-state sampling and
-finish related-work positioning. The original toy's global frozen certificate,
+argument, asynchronous covariance identity and parameter-region remainder; examine broader
+sampled transition structures and finish related-work positioning. The original toy's global frozen certificate,
 exact optimal rates, optimal-weight theory, Markov sampling and time averaging are separate
 unfinished claims. None is silently assumed in Theorems 1--3.
