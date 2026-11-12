@@ -5,7 +5,7 @@ Distribution à l'état stationnaire de l'apprentissage Q à pas constant
 
 This is a small research project I do on the side of my M2 (Mathematics & Statistical Learning, UVSQ / Paris-Saclay). It's a work in progress, so the numbers and the text can still change.
 
-**Short version of what I have now:** the Gaussian approximation gets the variance of Q-learning exactly right and can still be wrong on the probability of a wrong decision by a factor 17 (student dilemma) or more. The reason is that this probability is a large deviation, and its exponential rate is not the Gaussian one. On 200 random MDPs the true rate is more than 10% away from the Gaussian rate in two thirds of the cases, sometimes below (errors much more frequent than predicted), sometimes above. What decides is mostly the correlation between the noise of the target and the random bootstrap term: a greedy action that can come back to its own state has a heavy tail on the side of "staying". With the exact rate (optimal paths of a Hamiltonian system) plus a few exact moments, I predict the decision error of real Q-learning within a few % with iid sampling, on the student dilemma and on 4 random MDPs, and within ~20% with one trajectory (40% at the smallest α), without simulating anything. The same tools explain why Richardson-Romberg extrapolation makes decisions worse for big α and much better for small α.
+**Short version of what I have now:** the Gaussian approximation gets the variance of Q-learning exactly right and can still be wrong on the probability of a wrong decision by a factor 17 (student dilemma) or more. The reason is that this probability is a large deviation, and its exponential rate is not the Gaussian one. On 200 random MDPs the true rate is more than 10% away from the Gaussian rate in two thirds of the cases, sometimes below (errors much more frequent than predicted), sometimes above. What decides is mostly the correlation between the noise of the target and the random bootstrap term: a greedy action that can come back to its own state has a heavy tail on the side of "staying". With the exact rate (optimal paths of a Hamiltonian system) plus a few exact moments, I predict the decision error of real Q-learning within a few % with iid sampling, on the student dilemma and on 4 random MDPs, and within ~20% with one trajectory (40% at the smallest α), without simulating anything. The same tools explain why Richardson-Romberg extrapolation makes decisions worse for big α and much better for small α, and they give an extrapolation designed for decisions: with a second learner on the same trajectory and a weight around three quarters of Richardson-Romberg, real Q-learning makes up to 17 times less wrong decisions than plain Q-learning and 3 times less than Richardson-Romberg (Part 4).
 
 ## How it started
 
@@ -108,6 +108,47 @@ One thing I did not expect: in these MDPs the skewness of the target noise itsel
 
 **Where this leaves the claim.** It is not "Q-learning has heavy tails". It is: the probability of a wrong decision is governed by a rate that the Gaussian gets wrong in both directions, the sign and the size can be read on the MDP (skewness of the targets + who bootstraps on whom), and the exact rate can be computed and checked.
 
+## Part 4: an extrapolation made for decisions
+
+Richardson-Romberg takes 2Q_α − Q_2α because it cancels the bias of the *values*. But a wrong decision is a large deviation, so the weight should be chosen for the tail, not for the bias. I look at the family
+
+    Q_w = Q_α + w (Q_α − Q_cα),        u = w (c − 1)        (u = 0: plain, u = 1: Richardson-Romberg)
+
+where Q_cα learns with the step cα on the *same* trajectory (no extra sample). Three ways to choose u: cancel the bias (u = 1), minimise the variance of the combined gap (Gaussian criterion), maximise the exact rate. Student dilemma, one trajectory, uniform actions.
+
+**14. The three criteria, in the limit α → 0** (exact rates, P ≈ exp(−I/α)):
+
+| | c = 2 | c = 1.5 | c = 1.2 |
+|---|---|---|---|
+| plain Q_α | 0.382 | 0.382 | 0.382 |
+| Richardson-Romberg (u = 1) | 0.497 | 0.543 | 0.592 |
+| smallest variance (u = 0.64, 0.67, 0.70) | 0.5345 | 0.5896 | 0.6465 |
+| best rate (u = 0.72, 0.75, 0.77) | 0.5383 | 0.5938 | 0.6510 |
+
+Reading: Richardson-Romberg is clearly not the right weight for decisions (0.04 to 0.06 below the best one, which is a factor 2 to 3 on the error at α = 0.05). But I have to be honest about the other comparison: the Gaussian criterion already takes about 90% of this gain. The best rate is only 0.004 above the rate of the smallest-variance weight, that is 8% on the error at α = 0.05. So in the limit, the large deviation computation is needed to know *how big* the gain is (the Gaussian rates are 15% too high), much less to choose the weight.
+
+Two other things in this table: a second step closer to the first one is better (c = 1.2 gives 0.65, plain 0.38), and the best u is always around three quarters of Richardson-Romberg.
+
+**15. Real Q-learning** (400 runs × 2.5·10⁶ steps for each α, all the weights measured on the same runs). With c = 1.2 and α = 0.07: plain 2.9·10⁻⁴, Richardson-Romberg 5.5·10⁻⁵, u = 0.7 gives 1.7·10⁻⁵. So 17 times better than plain and 3.2 times better than Richardson-Romberg (at α = 0.05: 60 times better than plain, but with 45% of noise on this number, the event becomes too rare for my runs). For the three ratios c and the four α I tried, Richardson-Romberg is between 2.6 and 4 times worse than the best weight.
+
+**16. Where the Gaussian criterion goes wrong: at finite α.** The best weight is not the same for every α, because the bias (which helps here) counts more when α is big. Measured best u, against the weight chosen by a Gaussian with the exact mean and the exact variance:
+
+| α | 0.15 | 0.1 | 0.07 | 0.05 | α → 0 |
+|---|---|---|---|---|---|
+| measured best u (c = 2) | 0.40 | 0.50 | 0.58 | 0.62 | |
+| Gaussian, exact mean and variance (c = 2) | 0.26 | 0.35 | 0.42 | 0.48 | 0.64 |
+| measured best u (c = 1.2) | 0.57 | 0.64 | 0.69 | 0.78 | |
+| Gaussian, exact mean and variance (c = 1.2) | 0.46 | 0.52 | 0.57 | 0.60 | 0.70 |
+| best rate | | | | | 0.72 (c = 2), 0.77 (c = 1.2) |
+
+The Gaussian always chooses a weight too small, by 0.12 to 0.18. The reason is in the tails: for small u the tail is heavier (rate / Gaussian rate = 0.75 at u = 0, 0.87 at u = 0.7), so the Gaussian trusts the plain learner and its bias too much. The measured best weight goes toward the best-rate weight when α goes down. The price of using the Gaussian weight is not dramatic (10 to 25% more errors), the curve is flat near its minimum.
+
+**17. What the best weight means.** At the best-rate weight, the cheapest path to a wrong decision ends at a point where *both* learners are wrong at the same time (gap of Q_α at −5.55 and gap of Q_2α at −5.55, for a threshold of −5.56). I think this is general: all the lines (1 + w)g₁ − w g₂ = −gap go through the point "both gaps at −gap", so by a min-max argument the best a linear combination can do is the cost of making the two learners fail together, and the best weight is the one for which no cheaper failure exists. For Richardson-Romberg the cheapest failure is different: at the end Q_α is at −3.8 and Q_2α at −2.0, but Q_2α went below the threshold before. The fast learner has already recovered from the streak of bad luck, the slow one not yet, and 2Q_α − Q_2α overshoots.
+
+**18. A hole in the theory, and a first answer.** All my rates use the linearised recursion (the bootstrap uses π*). For one learner this is exact for the rate: before its gap reaches 0 the greedy action is π*, the max does nothing on the way. With two learners it is not true: on the optimal paths above, one learner (or both) is already wrong in state 1 before the combination is, and there the real algorithm bootstraps on the other action. So I recomputed the rates with the real max inside the Hamiltonian (`maxpath.py`, the max is smoothed with a temperature τ → 0). For plain Q_α the rate does not move (0.38188 against 0.38187), as it should. For Richardson-Romberg (c = 2) it goes from 0.497 to 0.486. MAXPATH_SENTENCE
+
+**19. Other MDPs (Gaussian level only for now).** On the 200 Garnets, sharing the trajectory makes the variance of the Richardson-Romberg gap *smaller* than the plain one in 85% of the MDPs for c = 2 (median ratio 0.74) and 91% for c = 1.2 (median 0.62). For one coordinate there is a formula: the ratio is c/(1 + c), and Richardson-Romberg is exactly the smallest-variance weight. With several coordinates the smallest-variance u is below 1 (median 0.85, between 0.38 and 0.98 for 80% of the MDPs). That correlated chains reduce the variance of an extrapolation is known for discretised SDEs and MCMC (Pagès 2007; Durmus, Şimşekli, Moulines et al. 2016). What is new here is the question (which weight for decisions), the exact rates, and the "both fail together" reading.
+
 ## What's next
 
 - **A theorem.** For now the large deviation principle is assumed and then checked by simulation. For iid sampling in the tabular case it should be provable (the recursion is a small-step Markov chain with bounded jumps, and the max does nothing before the gap reaches 0).
@@ -134,6 +175,9 @@ rate_markov.py   rate and predictions with one trajectory
 rr.py            the same for Richardson-Romberg (Q_alpha and Q_2alpha together)
 tabular.py       the same tools for any tabular MDP (iid), Garnet and FrozenLake
 generality.py    part 3: random MDPs, self-loop experiment, FrozenLake, simulations
+extrapolate.py   part 4: extrapolation weights for decisions (rates, simulations, predictions)
+compare_weights.py   part 4: RR vs smallest variance vs best rate, and the optimal paths
+maxpath.py       part 4: rates with the real max on the two-learner paths
 NOTES.md         my notes: what is done, what is running, what failed
 RELATED_WORK.md  what is new and what is not, claim by claim
 summary_fig.py, fig_onetraj.py   figures, they only read the json

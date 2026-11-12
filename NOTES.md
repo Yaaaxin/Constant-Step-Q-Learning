@@ -29,8 +29,18 @@ Simulations: Garnets 39, 72, 58, 85 of S6_A2_b3_g0.9, results under `sim_garnetX
 
 Novelty check done on 12 Nov, see RELATED_WORK.md. arXiv:2610.27179 is a tutorial (lecture notes), no overlap. Still to read in full: Farahmand 2011 and Chen-Maguluri-Zubeldia 2023 in full.
 
-Goal fixed on 12 Nov: go for novelty, not only for a clean analysis. So the next step is a METHOD that comes out of the theory:
-`extrapolate.py`: choose the weight w of Q_alpha + w (Q_alpha - Q_2alpha) to maximise the decision rate instead of cancelling the bias (w = 1 is Richardson-Romberg). Steps: `rate` (I(w) on a grid), `sim` (real Q-learning, all w at once), `pred` (finite alpha predictions). Results in `results/extrapolate_results.json`, each step saves when it finishes.
+Goal fixed on 12 Nov: go for novelty, not only a clean analysis. Claim to defend: "design of the extrapolation weight for decision errors, and when it differs from the bias criterion and from the Gaussian criterion". Part 4 of the README has the results so far (all in `results/extrapolate_results.json`):
+- `rate`: exact I(u) for c = 2, 1.5, 1.2. `compare`: RR / smallest variance / best rate with the end points of the optimal paths. `sim`, `sim2`: real Q-learning. `finite_alpha_weights`: best u measured vs Gaussian criteria.
+- Honest point: in the limit the Gaussian criterion takes ~90% of the gain; the difference shows at finite alpha (Gaussian weight too small by 0.12-0.18).
+
+Still running when I wrote this (check the json, each one saves as it goes):
+- `maxpath.py 2.0` (rates with the real max): plain and RR done, "variance" and "rate" points pending. Then fill MAXPATH_SENTENCE in the README.
+- `extrapolate.pred(...)` for c = 2: predictions "exact mean and variance + exact rate" for u = 0.25 ... 1.0, to see if it finds the measured best weight. Not yet in the README.
+
+To do for Part 4:
+- min-max statement of item 17: write it properly (needs convexity of the 2-D rate function), check it numerically by computing the cost of "both wrong" directly.
+- exact rates on a few Garnets (iid joint model in tabular.py, not written).
+- c closer to 1 (1.05) and three learners.
 
 After that, in this order:
 1. Try to prove the large deviation principle for iid sampling, tabular case (write the statement first, see what is missing).
