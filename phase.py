@@ -15,9 +15,10 @@
 # with S_ij = b_i b_j / (b_i + b_j). Up to a time shift the paths are numbered by the sign of q_1 and
 # kappa = q_c / |q_1|^c. I scan kappa, integrate each path until its first h = 0, keep the cheapest.
 #
-# python phase.py check | example | first | diagram | weights | fig
+# python phase.py check | example | first | diagram [c ...] | binary_rates | sim
 
 import json
+import math
 import os
 import sys
 
@@ -64,16 +65,19 @@ class OneState:
         return self.a * self.r ** 2 / (2 * self.hv @ self.S @ self.hv)
 
     def rhs(self, tau, y):
-        g, p = y[:2], y[2:4]
-        th = (p[0] + self.c * p[1]) / self.r
+        g1, g2, p1, p2 = y[0], y[1], y[2], y[3]                     # plain floats: this is called millions of times
+        c, eps, ar = self.c, self.eps, self.a * self.r
+        th = (p1 + c * p2) / self.r
         if self.noise == "gauss":
             m, cost = th, th * th / 2
         else:
-            m = np.tanh(th)
-            cost = th * m - np.logaddexp(th, -th) + np.log(2)
-        dg = self.b * (1 - g + self.eps * np.maximum(-g, 0)) + self.b * m / (self.a * self.r)
-        dp = p * self.b * (1 + self.eps * (g < 0))
-        return np.concatenate([dg, dp, [cost / self.a]])
+            m = math.tanh(th)
+            cost = th * m - abs(th) - math.log1p(math.exp(-2 * abs(th))) + math.log(2)
+        return [1 - g1 + (-eps * g1 if g1 < 0 else 0.0) + m / ar,
+                c * (1 - g2 + (-eps * g2 if g2 < 0 else 0.0) + m / ar),
+                p1 * (1 + eps if g1 < 0 else 1.0),
+                p2 * c * (1 + eps if g2 < 0 else 1.0),
+                cost / self.a]
 
     def path(self, sign, kappa, rho=None, dense=False, tmax=60.0):
         """one optimal path. Returns (cost at the first h = 0, solution) or (inf, solution)"""
@@ -83,14 +87,15 @@ class OneState:
         p0 = np.array([sign * rho, kappa * rho ** self.c])
         g0 = 1 + self.S @ p0 / (self.a * self.r ** 2)
         c0 = 0.5 * p0 @ self.S @ p0 / (self.a * self.r ** 2)
-        hit = lambda tau, y: self.hv @ y[:2]
+        h1, h2 = self.hv
+        hit = lambda tau, y: h1 * y[0] + h2 * y[1]
         hit.terminal, hit.direction = True, -1
-        far = lambda tau, y: 60.0 - np.abs(y[:2]).max()
+        far = lambda tau, y: 60.0 - max(abs(y[0]), abs(y[1]))
         far.terminal = True
-        low = lambda tau, y: self.hv @ self.rhs(tau, y)[:2]         # a local minimum of h: a short dip below 0 inside one
+        low = lambda tau, y: (lambda d: h1 * d[0] + h2 * d[1])(self.rhs(tau, y))         # a local minimum of h: a short dip below 0 inside one
         low.direction = 1                                           # step is not seen by the first event
         s = solve_ivp(self.rhs, [0, tmax], np.concatenate([g0, p0, [c0]]), events=[hit, far, low], rtol=1e-10, atol=1e-13,
-                      method="DOP853", dense_output=True, max_step=0.1)
+                      method="DOP853", dense_output=True, max_step=0.2)
         hfun = lambda tau: self.hv @ s.sol(tau)[:2]
         for tm in s.t_events[2]:
             if hfun(tm) < 0:
@@ -102,31 +107,30 @@ class OneState:
             return float(s.y_events[0][0][4]), s
         return np.inf, s
 
-    def rate(self, n=90, full=False):
-        """cheapest first hit over the whole family: kappa = +-10^x on a grid (and 0), both signs of q_1, then refined.
-        The set of kappa whose path reaches h = 0 can stop at a path that only touches h = 0 (this is what happens for
-        the frozen Richardson-Romberg read-out), so the edges of this set are located by bisection before the refinement."""
+    def rate(self, n=36, full=False):
+        """cheapest first hit over the whole family: kappa = +-10^x on a grid (and 0), both signs of q_1, then the best
+        local minima are refined. The set of kappa whose path reaches h = 0 can stop at a path that only touches h = 0
+        (this is what happens for the Richardson-Romberg read-out), so when a local minimum is at the edge of this set
+        the edge is located by bisection first."""
         scale = (self.a * self.r ** 2) ** (1 - self.c)              # kappa of a given path changes like this with a r^2
         best = (np.inf, None, None)
         scan = []
-        for sign, m in ((-1.0, n), (1.0, n // 3)):
+        for sign, m in ((-1.0, n), (1.0, n // 2)):
             xs = np.linspace(-4.5, 2.5, m)
             ks = scale * np.concatenate([-10 ** xs[::-1], [0.0], 10 ** xs])
             f = lambda k: self.path(sign, k)[0]
             vals = np.array([f(k) for k in ks])
             scan.append((sign, ks, vals))
             N = len(ks)
-            for i in np.where(np.isfinite(vals))[0]:
-                left = vals[i - 1] if i > 0 else np.inf
-                right = vals[i + 1] if i < N - 1 else np.inf
-                if vals[i] > left or vals[i] > right:
-                    continue
+            mins = [i for i in np.where(np.isfinite(vals))[0]
+                    if vals[i] <= (vals[i - 1] if i > 0 else np.inf) and vals[i] <= (vals[i + 1] if i < N - 1 else np.inf)]
+            for i in sorted(mins, key=lambda i: vals[i])[:2]:
                 lo, hi = ks[max(i - 1, 0)], ks[min(i + 1, N - 1)]
                 cands = [(vals[i], ks[i])]
                 for side, edge in ((0, lo), (1, hi)):
-                    if not np.isfinite(f(edge)):                     # bisection: edge = no hit, ks[i] = hit
-                        bad, good = edge, ks[i]
-                        for _ in range(45):
+                    if edge != ks[i] and not np.isfinite(vals[max(i - 1, 0)] if side == 0 else vals[min(i + 1, N - 1)]):
+                        bad, good = edge, ks[i]                      # bisection: bad = no hit, good = hit
+                        for _ in range(40):
                             mid = 0.5 * (bad + good)
                             if np.isfinite(f(mid)):
                                 good = mid
@@ -138,7 +142,7 @@ class OneState:
                         else:
                             hi = good
                 if hi > lo:
-                    res = minimize_scalar(f, bounds=(lo, hi), method="bounded", options={"xatol": 1e-13 * max(1.0, abs(lo), abs(hi))})
+                    res = minimize_scalar(f, bounds=(lo, hi), method="bounded", options={"xatol": 1e-12 * max(abs(lo), abs(hi))})
                     if np.isfinite(res.fun):
                         cands.append((res.fun, res.x))
                 v, k = min(cands)
@@ -191,30 +195,27 @@ def example():
 
 
 def first():
-    """sign of the first-order coefficient J(c, w) and comparison with the search at small eps"""
+    """sign of the first-order coefficient J(c, w) and comparison with the search at a small eps"""
     out = []
-    for c in (1.2, 1.5, 2.0, 3.0, 5.0):
-        for u in (0.05, 0.1, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0):
+    for c in (1.5, 2.0, 3.0):
+        for u in (0.1, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 3.0):
             w = u / (c - 1)
             J, D1, Dc, m1, mc = D_first(c, w)
-            row = {"c": c, "u": u, "w": w, "J": J, "D1": D1, "Dc": Dc, "min_P1": m1, "min_Pc": mc}
-            for eps in (0.02, 0.005):
-                m = OneState(eps, c, w)
-                KF = m.frozen_gauss()
-                KR = m.rate()[0]
-                row[f"slope_eps{eps}"] = (KF - KR) / (2 * eps * KF)
-            out.append(row)
-            print(f"c = {c}, u = w (c - 1) = {u}: J = {J:+.5f} (lowest frozen gaps {m1:+.3f}, {mc:+.3f}) | (K_F - K_R) / (2 eps K_F): "
-                  f"{row['slope_eps0.02']:+.5f} at eps 0.02, {row['slope_eps0.005']:+.5f} at eps 0.005", flush=True)
+            m = OneState(0.01, c, w)
+            KF = m.frozen_gauss()
+            KR = m.rate()[0]
+            out.append({"c": c, "u": u, "w": w, "J": J, "D1": D1, "Dc": Dc, "min_P1": m1, "min_Pc": mc, "slope_eps0.01": (KF - KR) / (0.02 * KF)})
+            print(f"c = {c}, u = w (c - 1) = {u}: J = {J:+.5f} (lowest frozen gaps {m1:+.3f}, {mc:+.3f}) | (K_F - K_R) / (2 eps K_F) at eps = 0.01: "
+                  f"{out[-1]['slope_eps0.01']:+.5f}", flush=True)
             save("first", out)
 
 
-def diagram(cs=(2.0, 1.5, 3.0, 1.2, 5.0)):
+def diagram(cs=(2.0, 1.5, 3.0)):
     """relative loss of exponent (K_F - K_R) / K_F on a grid of gamma, c, u = w (c - 1). Gaussian noise (= small gap/noise limit)"""
     out = load("diagram", {})
     for c in cs:
-        for gam in (0.1, 0.3, 0.5, 0.7, 0.8, 0.9, 0.95):
-            for u in (0.0, 0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 1.0, 1.15, 1.3, 1.5, 2.0):
+        for gam in (0.8, 0.5, 0.2, 0.9, 0.95):
+            for u in (0.0, 0.25, 0.5, 0.75, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0):
                 key = f"{c}|{gam}|{u}"
                 if key in out:
                     continue
@@ -228,8 +229,53 @@ def diagram(cs=(2.0, 1.5, 3.0, 1.2, 5.0)):
                 save("diagram", out)
 
 
+def sim(alphas=(0.15, 0.1, 0.07, 0.05), us=(0.25, 0.5, 1.0, 1.5, 2.5, 3.0), runs=4000, T=240_000, burn=8000, seed=3):
+    """real and frozen algorithm on the same noise, for several weights at once (gamma = 0.8, c = 2, r = 1, fair signs).
+    The slope of log(P_real / P_frozen) in 1 / alpha has to be I_frozen - I_real of the path computation, and 0 above u_c = 2."""
+    a, gam = 0.2, 0.8
+    out = load("sim", {})
+    for al in alphas:
+        if str(al) in out:
+            continue
+        rng = np.random.default_rng(seed)
+        s = np.array([al, 2 * al])[:, None]
+        gr = np.ones((2, runs))
+        gf = np.ones((2, runs))
+        cnt = np.zeros((2, len(us)))
+        n = 0
+        for t in range(T):
+            Z = rng.choice([-1.0, 1.0], size=runs)
+            gr += s * (a + Z - gr + gam * np.maximum(gr, 0))
+            gf += s * (a + Z - a * gf)
+            if t >= burn and t % 4 == 0:
+                for j, u in enumerate(us):
+                    cnt[0, j] += np.sum((1 + u) * gr[0] - u * gr[1] < 0)
+                    cnt[1, j] += np.sum((1 + u) * gf[0] - u * gf[1] < 0)
+                n += runs
+        out[str(al)] = {str(u): {"real": cnt[0, j] / n, "frozen": cnt[1, j] / n} for j, u in enumerate(us)}
+        print(f"alpha = {al}: " + "  ".join(f"u={u}: {cnt[0, j] / n:.3e}/{cnt[1, j] / n:.3e} = {cnt[0, j] / max(cnt[1, j], 1):.3f}" for j, u in enumerate(us)), flush=True)
+        save("sim", out)
+    al = sorted([float(k) for k in out], reverse=True)
+    for u in us:
+        lr = [np.log(out[str(x)][str(u)]["real"] / out[str(x)][str(u)]["frozen"]) for x in al]
+        print(f"u = {u}: slopes of log(P_real / P_frozen) in 1/alpha: " + ", ".join(f"{(lr[i + 1] - lr[i]) / (1 / al[i + 1] - 1 / al[i]):+.4f}" for i in range(len(al) - 1)))
+
+
+def binary_rates(us=(0.25, 0.5, 1.0, 1.5, 2.5, 3.0)):
+    """exact rates of the model of the simulation (fair signs, gamma = 0.8, r = 1, c = 2) for the same weights"""
+    out = load("binary_rates", {})
+    for u in us:
+        if str(u) in out:
+            continue
+        F = OneState(0.0, 2.0, u, a=0.2, noise="binary").rate()[0]
+        R = OneState(4.0, 2.0, u, a=0.2, noise="binary").rate()[0]
+        out[str(u)] = {"frozen": F, "real": R}
+        print(f"u = {u}: frozen {F:.5f}, real {R:.5f}, difference {F - R:+.5f}", flush=True)
+        save("binary_rates", out)
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "diagram" and len(sys.argv) > 2:
         diagram([float(x) for x in sys.argv[2:]])
     else:
-        {"check": check, "example": example, "first": first, "diagram": diagram}[sys.argv[1]]()
+        {"check": check, "example": example, "first": first, "diagram": diagram, "sim": sim, "binary_rates": binary_rates}[sys.argv[1]]()
