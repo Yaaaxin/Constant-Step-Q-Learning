@@ -29,7 +29,7 @@ Let C = { Q : Q(s, π*(s)) > Q(s, a) for all s and all a ≠ π*(s) } be the reg
 |---|---|---|---|
 | student dilemma, iid | state 1: 0.376 | state 3: 1.35, state 2: 2.42 | gap of state 3 goes from 16.51 to 16.11 |
 | student dilemma, one trajectory (the model of README Part 4) | state 1: 0.382 | states 2 and 3 not solved (Gaussian rates 1.16 and 1.63) | gap of state 3 goes from 16.51 to 16.29 |
-| Garnet 72, iid | state 3: 0.282 | state 0: 0.957; the 4 others not solved (Gaussian rates 5.2 to 13.3) | gap of state 2 goes from 0.392 to 0.391 |
+| Garnet 72, iid | state 3: 0.282 | state 0: 0.957; the 4 others not solved (Gaussian rates 5.2 to 84) | gap of state 2 goes from 0.392 to 0.391 |
 
 So the existing numerical checks support the condition: the optimal path stays inside C until the end, and the other exits that could be computed are much more expensive. It is not a global certificate (some events are not solved, and the rates come from a path solver). In general `events()[0]` is the Gaussian order, it is not guaranteed to be the cheapest exit, so this check has to be done each time.
 

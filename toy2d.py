@@ -225,8 +225,10 @@ def converge():
 P0 = np.array([0.5 * Q, 0.5 * (1 - Q), 0.5])       # loop, exit, the other pair is sampled
 
 
-def control_of_path(th, w, tau=0.003, eps=0.02, dt=0.002, tmax=200.0):
-    """the tilted probabilities (loop, exit) along the optimal path of the REAL model started at angle th"""
+def control_of_path(th, w, tau=0.003, eps=0.02, dt=0.002, tmax=200.0, margin=0.03):
+    """the tilted probabilities (loop, exit) along the optimal path of the REAL model started at angle th.
+    The path is followed a little after the error line (margin), so that the replay with the exact
+    dynamics, which is not exactly on the same path, still crosses the line."""
     S = sigma()
     L = np.linalg.cholesky(S)
     x0 = eps * L @ np.array([np.cos(th), np.sin(th)])
@@ -241,7 +243,7 @@ def control_of_path(th, w, tau=0.003, eps=0.02, dt=0.002, tmax=200.0):
         pi /= pi.sum()
         ts.append(k * dt)
         pis.append(pi[:2])
-        if (1 + w) * (DELTA + x1) - w * (DELTA + x2) <= 0:
+        if (1 + w) * (DELTA + x1) - w * (DELTA + x2) <= -margin:
             break
         k1 = rhs_vec(y, True, tau)
         k2 = rhs_vec(y + 0.5 * dt * k1, True, tau)
@@ -352,20 +354,21 @@ def lower_bound_frozen(w, R=4.0, scale=0.98):
 
 
 def certify(us=(1.0, 0.8, 0.6, 0.4, 0.2)):
+    """lower bound of the frozen rate (subsolution checked on a grid) against the rate found by the
+    search for the real model. The real number is a candidate upper bound, not a certified one: I
+    tried to replay the path with the exact dynamics starting exactly at q* (functions
+    control_of_path and upper_bound_real) and the replayed path did not reach the error set, so this
+    part is not done. The clean strict separation is in separation_check.py (another construction)."""
     out = {}
     for u in us:
         w = u / (C - 1)
-        I_real, th, _ = rate_shoot(w, True, full=True, tau=0.003, dt=0.002)
-        ts, pis = control_of_path(th, w)
-        U, xend, T = upper_bound_real(w, ts, pis)
-        U2, _, _ = upper_bound_real(w, ts, pis, dt=0.0005)
-        lb = lower_bound_frozen(w)
+        I_real = rate_shoot(w, True, tau=0.003)
         I_frozen = rate_shoot(w, False)
-        out[str(u)] = {"I_real_search": I_real, "upper_bound_real": U, "upper_bound_real_dt/2": U2, "end": xend.tolist(),
-                       "I_frozen_search": I_frozen, "lower_bound_frozen": lb}
-        print(f"u = {u}: real: search {I_real:.4f}, explicit path costs U = {U:.4f} (dt/2: {U2:.4f}) | frozen: search {I_frozen:.4f}, "
-              f"lower bound {lb['bound']:.4f} (sup H on the region {lb['sup_H_region']:.1e}, away from q* {lb['sup_H_outside_radius_0.3']:.1e}, "
-              f"quadratic form at q* {np.round(lb['quadratic_form_at_0_eigenvalues'], 4)}) | lower bound > U: {lb['bound'] > U}", flush=True)
+        lb = lower_bound_frozen(w)
+        out[str(u)] = {"I_real_search": I_real, "I_frozen_search": I_frozen, "lower_bound_frozen": lb}
+        print(f"u = {u}: real (search) {I_real:.4f} | frozen: search {I_frozen:.4f}, lower bound {lb['bound']:.4f} "
+              f"(sup H on the region {lb['sup_H_region']:.1e}, away from q* {lb['sup_H_outside_radius_0.3']:.1e}, quadratic form at q* "
+              f"{np.round(lb['quadratic_form_at_0_eigenvalues'], 4)})", flush=True)
         save("certify", out)
 
 

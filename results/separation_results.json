@@ -1,0 +1,89 @@
+{
+ "cert": {
+  "arithmetic": "exact fractions; decimals below are display only",
+  "eta": 0.95,
+  "paths": [
+   {
+    "speed": 1,
+    "entry_z": [
+     0.5597785224368295,
+     0.5597785224368295
+    ],
+    "return_z": [
+     0.8740647,
+     0.8740649
+    ],
+    "terminal_gap": [
+     0.08452943747375648,
+     0.08453052422355282
+    ]
+   },
+   {
+    "speed": 2,
+    "entry_z": [
+     0.3607790215059176,
+     0.3607790215059176
+    ],
+    "return_z": [
+     0.8403834,
+     0.8403837
+    ],
+    "terminal_gap": [
+     0.1775896251036902,
+     0.17759153622978818
+    ]
+   }
+  ],
+  "infinite_gaussian_control_terminal_output": [
+   -0.008532661282275231,
+   -0.008528576656584538
+  ],
+  "finite_T": 60,
+  "finite_start_output_error_bound": 0.000171,
+  "initial_ball_radius": 1.0,
+  "reward_atoms": 65,
+  "action_A_reward_range": [
+   0.022,
+   0.182
+  ],
+  "action_B_reward": 0.5,
+  "reward_mean_A": 0.102,
+  "reward_noise_scale": 0.01,
+  "optimal_Q_A": 0.51,
+  "optimal_gap": 0.01,
+  "binomial_tilt_output_error_bound": 0.001808525390625,
+  "certified_terminal_upper_with_all_perturbations": -0.006519051265959537,
+  "gaussian_control_cost": 0.27075,
+  "bounded_noise_control_cost_upper": 0.27075,
+  "real_probability_exponent_upper": 0.27075,
+  "frozen_probability_exponent_lower": 0.3,
+  "stationary_log_probability_ratio_liminf_lower": 0.02925,
+  "scope": "algebraic certificate; probabilistic lemmas are in the proof note"
+ },
+ "ode": {
+  "0.004": {
+   "g1": 0.08459851043071016,
+   "g2": 0.177630027269123,
+   "RR": -0.00843300640770267,
+   "cost": 0.2706322411024601,
+   "lowest_g1": -0.04079174965161249,
+   "lowest_g2": -0.08176929226715016
+  },
+  "0.002": {
+   "g1": 0.08459854294460657,
+   "g2": 0.17763009483747852,
+   "RR": -0.008433008948265375,
+   "cost": 0.27063224110245393,
+   "lowest_g1": -0.0407918070307679,
+   "lowest_g2": -0.08176929279513086
+  },
+  "0.001": {
+   "g1": 0.0845985429647137,
+   "g2": 0.17763009428947577,
+   "RR": -0.008433008360048372,
+   "cost": 0.2706322411024524,
+   "lowest_g1": -0.04079180957609565,
+   "lowest_g2": -0.08176929645612098
+  }
+ }
+}
