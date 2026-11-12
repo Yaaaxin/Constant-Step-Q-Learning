@@ -7,34 +7,34 @@ lang: en
 
 ## Abstract {.unnumbered}
 
-Constant-step Q-learning is often understood through its stationary bias, covariance, and local Gaussian approximation. We show that these descriptions can remain accurate while a signed combination of learners has an exponentially different decision error. In a bounded-reward Markov decision process, the real and frozen-policy learner pairs agree in every fixed polynomial stationary moment beyond every power of the step size. Nevertheless, their Richardson-Romberg decision errors have a probability-ratio exponent greater than 0.07315. The same bound holds against a real single learner with matched leading variance. A shared-sample cancellation identity explains why an entering RR error requires both constituent learners to have already crossed their policy boundaries. For the additive one-state model, we identify the stationary decision exponent with a shared-control variational value and prove a Gaussian first-order expansion with a uniform quadratic remainder. Existing numerical phase diagrams illustrate the range of the mechanism. The results distinguish local distributional agreement from the accuracy required for exponentially rare combined decisions.
+Constant-step Q-learning is usually studied through its stationary bias, its covariance and a local Gaussian approximation. We show that these local descriptions can all be accurate while a signed combination of two learners has an exponentially different decision error. In a Markov decision process with bounded rewards, the real learner pair and the frozen-policy pair agree in every fixed polynomial stationary moment, up to an error smaller than any power of the step size. Still, their Richardson-Romberg (RR) decision errors have a probability-ratio exponent greater than 0.07315. The same bound holds against a real single learner with the same leading variance. A cancellation identity for the shared samples explains why: an update can make the RR decision wrong only if both learners are already wrong. For the additive one-state model, we show that the stationary decision exponent is the value of a shared-control variational problem, and in the Gaussian case we prove a first-order expansion with a uniform quadratic remainder. Numerical phase diagrams show the range of the mechanism. The message is that local agreement of the distributions is not enough to predict exponentially rare combined decisions.
 
 # 1. Introduction
 
-A constant step size allows Q-learning to keep adapting, but its last iterate does not converge to a deterministic optimal value. It approaches a stationary distribution. This distribution has become a useful object for analyzing bias reduction, iterate averaging, and uncertainty. A decision, however, depends on whether an action gap changes sign. At a fixed positive optimal gap, this is a rare event as the step size tends to zero.
+A constant step size allows to keep the learner adaptive, but the last iterate of Q-learning does not converge to the optimal values. It converges in law to a stationary distribution. This distribution is now a standard tool to study bias reduction, iterate averaging and uncertainty. A decision, however, only depends on the sign of an action gap. When the optimal gap is fixed and positive, a wrong decision is a rare event as the step size goes to zero.
 
-The distinction becomes particularly sharp when two learners share observations and their outputs are combined with opposite signs. Richardson-Romberg (RR) extrapolation is designed to cancel leading bias terms. Sharing data also creates a strong covariance between the learners. These are local benefits. The error event of the combination can depend on a trajectory that leaves the region in which the greedy policy is fixed, even when its endpoint looks locally benign.
+The difference matters most when two learners share the same observations and their outputs are combined with opposite signs. Richardson-Romberg (RR) extrapolation is built to cancel the leading bias term, and the shared data makes the two learners strongly correlated. Both are local properties. The error event of the combination, on the other hand, can depend of a trajectory that leaves the region where the greedy policy is fixed, even when the end point of this trajectory looks harmless.
 
-We study this issue in a small model for which the relevant statements can be separated cleanly. The *real* recursion uses the actual max. The *frozen* recursion always bootstraps on the uniquely optimal action. They have the same noise, fixed point, and dynamics in a neighborhood of that fixed point. We prove that their joint stationary polynomial moments differ by less than any power of the step size. Despite this agreement, the RR error probabilities differ exponentially.
+We study this question in a small model where the different statements can be separated cleanly. The *real* recursion uses the actual max. The *frozen* recursion always bootstraps on the optimal action, which is unique. The two recursions have the same noise, the same fixed point, and the same dynamics near this fixed point. We prove that their joint stationary polynomial moments differ by less than any power of the step size. Still, their RR error probabilities differ exponentially.
 
-The principal result is constructive. For a two-reward example, an auditable rational control and a frozen Chernoff bound give a probability-ratio exponent above 0.07315. The real RR estimate also has exponentially more errors than a real plain learner run at a smaller, leading-variance-matched step. The real/frozen comparison isolates the effect of the internal max; the plain comparison shows that equal leading variance is insufficient to rank these decisions.
+The main result is constructive. For an example with two reward values, a rational control that can be checked exactly, together with a frozen Chernoff bound, gives a probability-ratio exponent above 0.07315. Real RR also makes exponentially more errors than a real plain learner run with a smaller step, chosen so that the leading variances are equal. The real/frozen comparison isolates the effect of the max inside the learners. The plain comparison shows that equal leading variance is not enough to rank the decisions.
 
-We then explain the mechanism and give a predictive perturbation result. RR cancels the common additive innovation at every update. An update entering the RR error set must therefore start with both learners already individually wrong. For the additive one-state model, standard sample-path large deviations, contraction, and a last-exit argument identify the exact stationary decision exponent as a variational value. A quadratic-growth argument yields its first-order change under the real max, with an $O(\varepsilon^2)$ remainder. The correction is an explicit signed memory functional of the frozen optimum.
+Then we explain the mechanism and give a perturbation result that predicts its size. RR cancels the common additive noise at every update, so an update that enters the RR error set must start from a state where both learners are already wrong. For the additive one-state model, standard sample-path large deviations, a contraction argument and a last-exit argument show that the exact stationary decision exponent is a variational value. A quadratic-growth argument then gives its first-order change under the real max, with an $O(\varepsilon^2)$ remainder. The correction is an explicit signed memory functional of the frozen optimum.
 
-The numerical study supports this distinction across weights and discount factors. It also displays a regime where a frozen optimal path stays in its policy region while another real path is cheaper. These computations evaluate variational problems; finite path searches do not certify their global minima. The paper's certified separation and perturbation statements do not depend on identifying those numerical optimizers.
+The numerical study supports this picture across weights and discount factors. It also shows a regime where the frozen optimal path stays inside its policy region, but another real path is cheaper. These computations evaluate variational problems, and a finite path search does not certify a global minimum. The certified separation and the perturbation theorem do not depend on these numerical optimizers.
 
-**Relation to existing theory.** Same-stream RR for Q-learning already appears in Zhang and Xie [@zhang2024], whose analysis concerns bias and tail-averaged estimation. Their CLT is a temporal averaging result at a fixed step size. Prelimit coupling [@prelimit2026] studies scaled stationary limits and already proves all-orders small bias under its Type-B and moment assumptions. We use local agreement as part of a decision counterexample, rather than as an isolated novelty claim. Chen, Maguluri, and Zubeldia [@chen2025] establish concentration results distinguishing additive and multiplicative noise. Our bounded additive-noise example concerns a decision exponent within a concentrated family, rather than a heavy-tail impossibility. Stationary large deviations and quasipotentials also have an established role in constant-step optimization [@azizian2024]. Our contribution is a concrete Q-learning separation, its internal-switching mechanism, and an explicit perturbative correction for signed decisions.
+**Relation to existing theory.** Same-stream RR for Q-learning already appears in Zhang and Xie [@zhang2024]. Their analysis is about bias and tail-averaged estimation, and their CLT is for temporal averages at a fixed step size. Prelimit coupling [@prelimit2026] studies scaled stationary limits, and it already proves that the bias is small to all orders under its Type-B and moment assumptions. So we do not present local agreement as a new result by itself; we use it as one part of a counterexample about decisions. Chen, Maguluri and Zubeldia [@chen2025] prove concentration results that separate additive and multiplicative noise. Our example has bounded additive noise, so it is about a decision exponent inside a concentrated family, not about heavy tails. Stationary large deviations and quasipotentials are also well established for constant-step optimization [@azizian2024]. Our contribution is a concrete separation for Q-learning, the internal-switching mechanism behind it, and an explicit perturbative correction for signed decisions.
 
 # 2. Model and the decision observable
 
-There is one nonterminal state and a terminal state. Action B terminates with reward $b_0=1/2$. Action A returns to the nonterminal state with reward $\mu+\sigma Z_k$, with independent noise across updates. Set
+There is one nonterminal state and one terminal state. Action B terminates with reward $b_0=1/2$. Action A goes back to nonterminal state with reward $\mu+\sigma Z_k$, where the noise is independent across updates. Set
 
 $$
 a=1-\gamma>0,\qquad \Delta=\mu/a-b_0>0,\qquad
 r=\Delta/\sigma,\qquad g=(Q_A-b_0)/\Delta.
 $$
 
-The optimal normalized gap is one. B's value stays at $b_0$ if initialized there and equals $b_0$ at stationarity. We count A updates; adding IID identity B updates does not change the stationary A law. Two learners have steps $\alpha,c\alpha$, with $c>1$ and $0<\alpha\le1/c$, and share every reward sample. Writing $\xi_k=Z_k/r$, their recursions are
+The optimal normalized gap is one. The value of B stays at $b_0$ if it is initialized there, and it is $b_0$ at stationarity. We count only A updates: adding IID B updates, which leave the values unchanged, does not change the stationary law of A. Two learners use the steps $\alpha$ and $c\alpha$, with $c>1$ and $0<\alpha\le1/c$, and they share every reward sample. With $\xi_k=Z_k/r$, their recursions are
 
 $$
 g_b^+=g_b+b\alpha\,[F_m(g_b)+\xi_k],\qquad b\in\{1,c\},
@@ -44,14 +44,14 @@ F_F(g)=a(1-g),\qquad
 F_R(g)=a(1-g)+\gamma(-g)_+ .
 $$
 
-Subscripts F and R denote frozen and real dynamics. The real update is exactly Q-learning with its max. Both maps agree while the learner's gap is nonnegative. The combined gap and its stationary error probability are
+The subscripts F and R mean frozen and real. The real update is exactly Q-learning with its max. The two maps are equal as long as the gap of the learner is nonnegative. The combined gap and its stationary error probability are
 
 $$
 h_w(g_1,g_c)=(1+w)g_1-wg_c,\qquad
 p_m^\alpha(w)=\pi_m^\alpha(h_w<0).
 $$
 
-RR uses $w=1/(c-1)$. For numerical figures we also use the relative weight $u=w(c-1)$, so RR is $u=1$. Controls below are denoted by $v$ to distinguish them from this relative weight. All decisions in the main theorems are unaveraged stationary decisions. Limits in step size are taken with the model parameters fixed.
+RR uses $w=1/(c-1)$. In the figures we also use the relative weight $u=w(c-1)$, so that RR is $u=1$. Controls are written $v$, to avoid confusion with this weight. All decisions in the main theorems are stationary decisions, without averaging. Limits in the step size are taken with the model parameters fixed.
 
 For the main bounded example,
 
@@ -60,7 +60,7 @@ $$
 Z\in\{-1,1\}\text{ equiprobably},\quad c=2.
 $$
 
-Thus A rewards are .092 and .112, $Q_A^*=.51$, and $\Delta=.01$, $r=1$. Rewards lie in $[0,1]$, and A is uniquely optimal. Gaussian rewards enter only the separate perturbation theorem; the bounded separation does not use a Gaussian approximation.
+So the A rewards are .092 and .112, $Q_A^*=.51$, $\Delta=.01$ and $r=1$. All rewards are in $[0,1]$, and A is the unique optimal action. Gaussian rewards are used only in the perturbation theorem; the bounded separation does not use any Gaussian approximation.
 
 # 3. Local agreement and a certified exponential separation
 
@@ -77,7 +77,7 @@ $$
 \Sigma_{ij}=\frac{b_i b_j}{ar^2(b_i+b_j)},\qquad (b_1,b_2)=(1,c).
 $$
 
-In the bounded binary example of Section 2, let $p_P^\alpha$ denote the real plain learner's error probability at step $2\alpha/3$. Then
+In the bounded binary example of Section 2, let $p_P^\alpha$ be the error probability of the real plain learner at step $2\alpha/3$. Then
 
 $$
 \liminf_{\alpha\downarrow0}\alpha\log\frac{p_R^\alpha(1)}{p_F^\alpha(1)}
@@ -88,11 +88,11 @@ $$
 
 Real RR and real plain have the same leading variance $\alpha/(3ar^2)$ in normalized gap units.
 
-The moment assertion concerns the *joint pair*, and therefore covers every polynomial in its combined output. It is stronger than matching its mean and variance. The plain-reference comparison matches leading variance, not all higher moments. Appendix D records an existing IID asynchronous example with an exact frozen covariance match and exponentially small corrections for the two real algorithms.
+The moment statement is about the *joint pair*, so it covers every polynomial of the combined output. This is stronger than to match the mean and the variance. The comparison with the plain learner matches only the leading variance, not the higher moments. Appendix D gives an IID asynchronous example where the frozen covariances match exactly, and the corrections for the two real algorithms are exponentially small.
 
-**Proof outline.** Each scalar update is increasing and contractive with factor $1-ab\alpha$. Bounded noise gives a common compact support. The common-past coupling has $g_R\ge g_F$. Its difference is a geometrically weighted average of past negative real gaps. A frozen sub-Gaussian tail bounds these negative gaps by $C e^{-\kappa/\alpha}$. Jensen's inequality transfers this bound to moments of the difference, and compact support transfers it to all fixed polynomials. The frozen Gaussian limit follows from its independent triangular-array representation; the coupling transfers it to the real pair. Details are in Appendix A.
+**Proof outline.** Each scalar update is increasing and contracts with factor $1-ab\alpha$. Bounded noise gives a common compact support. In the coupling through the common past, $g_R\ge g_F$, and the difference is a geometric average of past negative real gaps. A sub-Gaussian bound on the frozen tail bounds these negative gaps by $C e^{-\kappa/\alpha}$. Jensen's inequality transfers this bound to the moments of the difference, and the compact support transfers it to every fixed polynomial. The frozen Gaussian limit comes from a representation as a triangular array of independent terms, and the coupling transfers it to the real pair. Details are in Appendix A.
 
-The numerical constants come from the following bounds, in physical $\alpha$-scaled time.
+The numerical constants come from the bounds below, in the physical $\alpha$-scaled time.
 
 | Quantity | Certified bound |
 |:--|--:|
@@ -102,9 +102,9 @@ The numerical constants come from the following bounds, in physical $\alpha$-sca
 | Uniform controlled terminal RR gap over $[0,2]^2$ | $<-0.0000327418$ |
 | Common probability-ratio exponent | $>0.07315$ |
 
-The control has 4000 rational means on fixed cells over a horizon of 80. Its endpoint enclosure includes every initial point in the stationary unit box. The control cells are fixed before $\alpha$ tends to zero. A finite-horizon change of measure gives $\liminf\alpha\log p_R^\alpha\ge-U$; Chernoff bounds give the reference upper bounds. Scalar monotone coupling bounds the real plain error by its frozen counterpart. Appendix A states the arithmetic and probability arguments separately.
+The control has 4000 rational means on fixed cells, over a horizon of 80. The enclosure of its end point covers every initial point in the stationary unit box. The cells are fixed before $\alpha$ goes to zero. A finite-horizon change of measure gives $\liminf\alpha\log p_R^\alpha\ge-U$, and Chernoff bounds give the upper bounds for the two references. A scalar monotone coupling bounds the error of the real plain learner by the frozen one. Appendix A gives the arithmetic and the probability arguments separately.
 
-The stationary binary simulation at $\alpha=.05$ gives real RR/frozen RR $=5.524$, with a paired 95% interval $[5.152,5.923]$, and real RR/matched real plain $=6.766$, with interval $[6.476,7.094]$. These finite-step ratios illustrate the effect. They do not estimate the certified lower bound on the limiting exponent, nor do they imply that RR is inferior to plain at the same slow step.
+The stationary binary simulation at $\alpha=.05$ gives real RR/frozen RR $=5.524$, with paired 95% interval $[5.152,5.923]$, and real RR/matched real plain $=6.766$, with interval $[6.476,7.094]$. These ratios at a finite step only illustrate the effect. They are not estimates of the certified bound on the limiting exponent, and they do not mean that RR is worse than plain at the same slow step.
 
 # 4. Internal switching and an exact variational description
 
@@ -119,28 +119,28 @@ $$
 where $\psi_R(x)=x-\gamma x_+$ and $\psi_F(x)=ax$. If $H_n\ge0$ and $H_{n+1}<0$, then
 $g_c(n)<g_1(n)<0$.
 
-*Proof.* The shared constant and noise cancel exactly. A decrease requires $g_c<g_1$, since $\psi$ is increasing. Its one-Lipschitz property gives
+*Proof.* The shared constant and the noise cancel exactly. Since $\psi$ is increasing, a decrease needs $g_c<g_1$. Since $\psi$ is also 1-Lipschitz,
 
 $$
 H_{n+1}\ge c(1-\alpha)g_1-(1-c\alpha)g_c
 \ge(c-1)g_1.
 $$
 
-The claimed sign follows from $c\alpha\le1$. $\square$
+The sign follows from $c\alpha\le1$. $\square$
 
-This is an entry statement about the values immediately before an update. It does not say that every point in the RR error set has two negative gaps. Both learners may subsequently recover while the signed readout remains wrong. Consequently, examining only the endpoint of a proposed rare path can miss the internal policy changes.
+This is a statement about entry: it is about the values just before an update. It does not say that every point of the RR error set has two negative gaps. Both learners can recover later, while the signed readout stays wrong. So if we only look at the end point of a rare path, we can miss the policy changes inside it.
 
 ## 4.2. The stationary exponent equals the shared-control value
 
-For this subsection assume $0\le\gamma<1$, $c>1$, and IID centered nondegenerate input $\xi$ with cumulant generating function $\Lambda(\theta)=\log\mathbb E e^{\theta\xi}$ finite for all real $\theta$. This covers binary, finite-atom, and Gaussian inputs. Let $\Lambda^*$ be its Legendre transform.
+In this subsection we assume $0\le\gamma<1$, $c>1$, and an IID centered nondegenerate input $\xi$ whose cumulant generating function $\Lambda(\theta)=\log\mathbb E e^{\theta\xi}$ is finite for all real $\theta$. This includes binary, finite-atom and Gaussian inputs. $\Lambda^*$ is its Legendre transform.
 
-For an absolutely continuous scalar driver $\zeta$ starting at zero, let $\Psi_x^m(\zeta)$ solve
+For an absolutely continuous scalar driver $\zeta$ with $\zeta(0)=0$, let $\Psi_x^m(\zeta)$ be the solution of
 
 $$
 \varphi_b(t)=x_b+\int_0^t bF_m(\varphi_b(s))\,ds+b\zeta(t).
 $$
 
-The control cost is $A_T(\zeta)=\int_0^T\Lambda^*(\dot\zeta)dt$. The driver is shared, so this cost is paid once. Define
+The control cost is $A_T(\zeta)=\int_0^T\Lambda^*(\dot\zeta)dt$. The driver is shared, so this cost is paid only once. Define
 
 $$
 S_m(y)=\inf_{T>0,\,\Psi_{q^*}^m(\zeta)(T)=y}A_T(\zeta),\qquad
@@ -154,15 +154,15 @@ $$
 V_m(w)=\inf_{h_w(y)<0}S_m(y).
 $$
 
-The value may be infinite. If both $V_R,V_F$ are finite, the probability-ratio exponent exists and equals $V_F-V_R$. No subtraction of two infinite values is asserted.
+The value can be infinite. If $V_R$ and $V_F$ are both finite, the probability-ratio exponent exists and is equal to $V_F-V_R$. We never subtract two infinite values.
 
-The max causes no obstruction to the fixed-window contraction principle: the drift is globally Lipschitz, and the integral solution map is continuous in the driver's uniform norm. The main additional step is passing from finite windows to stationarity. Contractive coupling gives an exact probability sandwich, while a last-exit cut near $q^*$ reduces bounded-action paths to a fixed window. Local controllability near $q^*$ supplies an arbitrarily cheap replacement for the removed prefix. It also proves equality of the open and closed error values. Appendix B gives the argument, using standard results from Dembo and Zeitouni [@dembo2010].
+The max is not a problem for the contraction principle on a fixed window: the drift is globally Lipschitz, and the solution of the integral equation depends continuously on the driver in the uniform norm. The main extra step is to go from finite windows to the stationary law. A contractive coupling gives an exact sandwich for the probability, and a cut at the last exit near $q^*$ brings the paths with bounded action back to a fixed window. Local controllability near $q^*$ gives a cheap replacement for the part that was cut, and it also shows that the open and the closed error sets have the same value. Appendix B gives the argument. It uses standard results from Dembo and Zeitouni [@dembo2010].
 
-Theorem 2 identifies the mathematical object being computed in the one-state numerical study. It does not prove that a finite search has found the global minimum of that object. The bounded certificate remains a valid separation bound independently of numerical global optimality.
+Theorem 2 says which object the numerical study of the one-state model computes. It does not prove that a finite search finds the global minimum of this object. The bounded certificate is a valid separation bound, whether or not the numerical minimum is global.
 
 # 5. A predictive first-order correction
 
-Assume Gaussian $\xi\sim N(0,1/r^2)$. With $\tau=at$ and $\varepsilon=\gamma/a$, put the normalized control $v=\dot\zeta/a$. Then
+Assume Gaussian $\xi\sim N(0,1/r^2)$. With $\tau=at$ and $\varepsilon=\gamma/a$, let $v=\dot\zeta/a$ be the normalized control. Then
 
 $$
 V_m=ar^2K_m,\qquad
@@ -173,7 +173,7 @@ $$
 g_b(-\infty)=1.
 $$
 
-The frozen endpoint is affine in $v$. Define
+The frozen end point is affine in $v$. Define
 
 $$
 k_w(s)=(1+w)e^s-wc e^{cs},\quad W_w=\|k_w\|_2^2,
@@ -194,15 +194,15 @@ $$
 \le C\varepsilon^2,\qquad 0\le\varepsilon\le\varepsilon_0.
 $$
 
-Thus, after taking the stationary small-step limit, the real/frozen probability-ratio exponent has expansion
+So, after the small-step stationary limit, the real/frozen probability-ratio exponent has the expansion
 
 $$
 V_F-V_R=2ar^2\varepsilon K_FJ(c,w)+O(ar^2\varepsilon^2).
 $$
 
-This is an iterated-limit statement, not a joint limit in $\alpha$ and $\gamma$. Constants are not asserted uniform for RR as $c\downarrow1$, because its weight $1/(c-1)$ diverges.
+This is a statement about iterated limits, not a joint limit in $\alpha$ and $\gamma$. We do not claim uniform constants for RR when $c\downarrow1$, because the RR weight $1/(c-1)$ goes to infinity.
 
-The proof uses the affine frozen constraint and quadratic growth, rather than differentiability of the max. On a bounded energy ball,
+The proof uses that the frozen constraint is affine and that the cost grows quadratically. It does not use any derivative of the max. On a ball of bounded energy,
 
 $$
 h_w(g^{\varepsilon,v}(0))=1+\langle k_w,v\rangle
@@ -210,54 +210,54 @@ h_w(g^{\varepsilon,v}(0))=1+\langle k_w,v\rangle
 \quad \Delta=(1+w)D_1-wD_c,
 $$
 
-where $|R_\varepsilon|\le C_R\varepsilon^2$ and $\Delta$ is Lipschitz in $L^2$. Writing $v=v^*+z$, feasibility and completion of the square absorb the term $\varepsilon\|z\|$ into an $O(\varepsilon^2)$ error. A small rescaling of $v^*$ gives the matching upper bound. Appendix C supplies the details.
+where $|R_\varepsilon|\le C_R\varepsilon^2$ and $\Delta$ is Lipschitz in $L^2$. Writing $v=v^*+z$, feasibility and a completion of the square absorb the term $\varepsilon\|z\|$ into an $O(\varepsilon^2)$ error. A small rescaling of $v^*$ gives the matching upper bound. Details are in Appendix C.
 
-At RR, $J(c,1/(c-1))>0$ for every fixed $c>1$. An analytic signed-memory identity proves this sign; Appendix C records it. A general sign theorem for arbitrary weights is not needed here and is left open.
+At RR, $J(c,1/(c-1))>0$ for every fixed $c>1$. This sign comes from an analytic identity for the signed memory, which is given in Appendix C. A general sign theorem for all weights is not needed here, and we leave it open.
 
-A useful consequence requires no general sign classification. If the frozen optimal trajectory has no negative constituent gap, then $D_1=D_c=0$, and the same trajectory is feasible in the real model. Hence
+One consequence does not need any general sign result. If the frozen optimal trajectory has no negative gap, then $D_1=D_c=0$, and the same trajectory is feasible for the real model. So
 
 $$
 0\le K_F-K_R\le C\varepsilon^2.
 $$
 
-This gives a precise first-order criterion. It does not exclude a cheaper excursion outside the policy region at second order or at larger discount factors.
+This is a precise first-order criterion. It does not exclude a cheaper excursion out of the policy region at second order, or for larger discount factors.
 
 # 6. Numerical illustrations and their scope
 
 ## 6.1. The bounded example and the Gaussian phase diagram
 
-For the bounded binary example, the numerical path search gives $V_F\approx.3031547$ and $V_R\approx.2299759$, a difference near .07318. The certified difference is greater than .07315. Agreement at this precision makes further tightening of the witness unnecessary for the present claim. The fitted paired-simulation slopes, about .078--.081 over the recorded finite steps, are consistent with the effect but are not estimates with a proved asymptotic error bar.
+For the bounded binary example, the numerical path search gives $V_F\approx.3031547$ and $V_R\approx.2299759$, so the difference is about .07318. The certified difference is greater than .07315, which is very close, so there is no need to make the certificate more tight for our claim. The slopes fitted on the paired simulation, about .078--.081 for the steps we recorded, agree with the effect, but they are not estimates with a proved error bar.
 
-![Existing Gaussian one-state rate candidates for c=2, replotted from the saved phase-diagram data. The frozen curve is available analytically. The real curves are numerical action minima found by the path search; global minimality is not certified. Relative weight u=w(c-1), so RR is u=1.](figures/paper_phase.svg)
+![Gaussian one-state rate candidates for c=2, from the saved phase-diagram data. The frozen curve is analytic. The real curves are numerical action minima from the path search; their global minimality is not certified. Relative weight u=w(c-1), so RR is u=1.](figures/paper_phase.svg)
 
-The Gaussian phase diagram contains 195 existing points: three step ratios, five discount factors, and thirteen relative weights. At $c=2$, the frozen RR exponent is 1.5 times the slow learner's exponent. Real-max candidates give the following smaller gains.
+The Gaussian phase diagram has 195 points: three step ratios, five discount factors and thirteen relative weights. At $c=2$, the frozen RR exponent is 1.5 times the exponent of the slow learner. The real-max candidates give smaller gains:
 
 | Discount $\gamma$ | .2 | .5 | .8 | .9 | .95 |
 |:--|--:|--:|--:|--:|--:|
 | Computed real RR / slow exponent | 1.43 | 1.30 | 1.14 | 1.07 | 1.04 |
 | Frozen prediction | 1.50 | 1.50 | 1.50 | 1.50 | 1.50 |
 
-The computed maximum stays at RR on this grid. This is evidence about this model, not a theorem of global optimality or a universal prescription for weights.
+On this grid the computed maximum is always at RR. This is evidence for this model only. It is not a theorem of global optimality, and not a general rule to choose weights.
 
-The computations also distinguish a geometric threshold, where the frozen optimal path ceases to cross an internal boundary, from the observed transition where real and frozen action values coincide. At $c=2$, the geometric threshold is $u_c=2$, while the observed transition is approximately 2.03 at $\gamma=.2$ and 2.24 at $\gamma=.8$. A non-switching frozen candidate therefore need not be the cheapest real path. The second-order bound in Section 5 is compatible with this numerical observation; neither a global threshold theorem nor a scaling law is claimed.
+The computations also separate two thresholds. The geometric one is where the frozen optimal path stops crossing an internal boundary. The observed one is where the real and frozen action values become equal. At $c=2$ the geometric threshold is $u_c=2$, while the observed transition is about 2.03 at $\gamma=.2$ and 2.24 at $\gamma=.8$. So a frozen candidate that does not switch is not always the cheapest real path. This observation is compatible with the second-order bound of Section 5; we do not claim a global threshold theorem or a scaling law.
 
-![The saved certified binary RR control, replayed from the equilibrium for display. Constituent gaps become negative before the combined readout does. The plotted control is feasible and certified uniformly over the initial unit box; it is not asserted globally optimal. Time is the physical alpha-scaled time of the certificate.](figures/paper_control.svg)
+![The certified binary RR control, replayed from the equilibrium for display. The gaps of the two learners become negative before the combined readout does. The control is feasible and certified uniformly over the initial unit box; we do not claim it is globally optimal. Time is the physical alpha-scaled time of the certificate.](figures/paper_control.svg)
 
-Numerical searches were checked against frozen closed forms, independent replays, and a direct discretized-control minimization. The first search missed branches at two points and was refined. The direct penalty method can leave a positive terminal gap and approximates within-cell sign changes, so its output is a diagnostic rather than a validated action upper bound. The finite-control certificate avoids both issues.
+We checked the numerical searches against the frozen closed forms, against independent replays, and against a direct minimization over discretized controls. The first version of the search missed a branch at two points, and was then refined. The direct penalty method can end with a positive terminal gap and only approximates sign changes inside a cell, so its output is a diagnostic, not a validated upper bound on the action. The finite-control certificate has none of these two problems.
 
 ## 6.2. Broader numerical illustrations
 
-The existing student-dilemma and Garnet 72 studies use sampled transitions and lie outside Theorem 2. They illustrate why the mechanism matters beyond the additive proof model. At $c=2$, the student-dilemma RR candidates change from approximately .4970 under freezing to .4859 with the smoothed real max. Garnet 72 changes from .4051 to .3726. Corresponding paired real/frozen simulations show increasing error ratios at smaller steps. These are numerical comparisons, with smoothing and optimizer limitations documented in the accompanying repository.
+The student-dilemma and Garnet 72 studies use sampled transitions, so they are outside Theorem 2. They show why the mechanism matters beyond the additive model of the proofs. At $c=2$, the RR candidates for the student dilemma go from about .4970 with the frozen policy to .4859 with the smoothed real max. For Garnet 72 they go from .4051 to .3726. The paired real/frozen simulations shows error ratios that grow when the step gets smaller. These are numerical comparisons; the smoothing and the limits of the optimizer are documented in the repository.
 
-Weight selection is an application rather than the main theorem. In those examples the computed real rate optimum can differ from both RR and the variance optimum. At practical finite steps, prefactors and bias also affect rankings. The historical paired comparison fixes a frozen-rate weight and does not test every later real-max candidate. The present results establish a failure mode of local prediction; they do not establish a generally superior weight-selection algorithm.
+The choice of the weight is an application, not the main theorem. In these examples the computed real-rate optimum can be different from both RR and the variance optimum. At practical finite steps, prefactors and bias also change the ranking. The earlier paired comparison fixes a frozen-rate weight and does not test every later real-max candidate. Our results show one way in which local prediction fails. They do not give a weight-selection algorithm that is better in general.
 
 # 7. Discussion
 
-The counterexample locates a specific boundary of local steady-state analysis. Extremely accurate polynomial moments and a correct Gaussian limit do not determine the exponentially small error of a signed readout. In this Q-learning construction, the internal max is invisible to all algebraic orders locally but changes the decision exponent.
+The counterexample shows a precise limit of local steady-state analysis. Very accurate polynomial moments and a correct Gaussian limit do not determine the exponentially small error of a signed readout. In this Q-learning example, the max inside the learners is invisible locally to all algebraic orders, but it changes the decision exponent.
 
-The mechanism has a concise discrete signature, and its small-discount effect has a quantitative expansion. This combination is stronger than a numerical discrepancy alone. At the same time, the example has deliberately simple additive noise and deterministic transitions. The stationary exponent theorem is restricted to that model; the appendix extension uses a separate finite-control argument. General signs of the correction, global optimal weights, Markov-dependent sampling, and a general switching classification remain outside the present results.
+The mechanism has a simple discrete signature, and for small discount factors its effect has a quantitative expansion. This is more than a numerical discrepancy. On the other hand the example is simple on purpose, the noise is additive and the transitions are deterministic. The stationary exponent theorem holds only for this model; the extension in the appendix uses a separate finite-control argument. General signs of the correction, globally optimal weights, Markov-dependent sampling and a general classification of switching are not covered by this paper.
 
-The source code, fixed rational control, certificate outputs, and existing simulation data are supplied with the manuscript. The probability proofs are written arguments supported by independent review; exact arithmetic certifies the stated numerical inequalities, not the entire probability theory. Targeted external human review of the stationary sandwich and window limit remains pending for this working draft.
+The source code, the fixed rational control, the certificate outputs and the simulation data come with the manuscript. The probability proofs are written arguments, supported by an independent review; exact arithmetic certifies the stated numerical inequalities, not the whole probability theory. A targeted external review of the stationary sandwich and of the window limit is still pending for this working draft.
 
 # References {.unnumbered}
 
@@ -273,79 +273,79 @@ $$
 \qquad \mathbb E(g-1)^2\le\frac{s}{r^2(2a-a^2s)}.
 $$
 
-Consequently the stationary mass of $K=[0,2]^2$ tends to one at rate $1-O(\alpha)$. Both recursions are increasing, and the real map dominates the frozen map. Their common-past difference satisfies
+So the stationary mass of $K=[0,2]^2$ goes to one at rate $1-O(\alpha)$. Both recursions are increasing, and the real map is above the frozen map. In the common-past coupling, their difference satisfies
 
 $$
 d^+=(1-as)d+\gamma s(-g_R)_+,\qquad
 d=\frac\gamma a\sum_{j\ge0}as(1-as)^j(-g_{R,-1-j})_+.
 $$
 
-The frozen stationary filter is sub-Gaussian about one with proxy $s/[r^2(2a-a^2s)]$. Thus $\mathbb P(g_R<0)\le\mathbb P(g_F<0)\le e^{-\kappa/s}$ for a fixed positive constant and sufficiently small steps. The displayed weights sum to one. Bounded support and Jensen imply $\mathbb E d^p\le C_p e^{-\kappa/s}$. A polynomial is Lipschitz on the common compact support, proving the moment statement.
+The frozen stationary filter is sub-Gaussian around one, with proxy $s/[r^2(2a-a^2s)]$. So $\mathbb P(g_R<0)\le\mathbb P(g_F<0)\le e^{-\kappa/s}$ for some fixed positive constant and all small enough steps. The weights in the display sum to one. Bounded support and Jensen give $\mathbb E d^p\le C_p e^{-\kappa/s}$. A polynomial is Lipschitz on the common compact support, and this proves the moment statement.
 
-For the frozen pair, the centered and scaled stationary vector is a sum of independent centered innovations with largest coefficient $O(\sqrt\alpha)$. Its covariance entries are
+For the frozen pair, the centered and scaled stationary vector is a sum of independent centered terms, and the largest coefficient is $O(\sqrt\alpha)$. Its covariance entries are
 
 $$
 \frac{\alpha b_i b_j}{r^2[1-(1-ab_i\alpha)(1-ab_j\alpha)]}
 \longrightarrow\frac{b_i b_j}{ar^2(b_i+b_j)}.
 $$
 
-Truncating the infinite series at $\lceil\alpha^{-1}\log(1/\alpha)\rceil$ leaves an $L^2$ tail tending to zero. Bounded noise gives the triangular-array Lindeberg condition. The exponentially small coupling difference divided by $\sqrt\alpha$ tends to zero in probability, transferring the CLT. At $c=2$, RR and plain at $2\alpha/3$ have the stated common leading variance.
+If we cut the infinite series at $\lceil\alpha^{-1}\log(1/\alpha)\rceil$, the $L^2$ tail goes to zero. Bounded noise gives the Lindeberg condition for the triangular array. The coupling difference is exponentially small, so divided by $\sqrt\alpha$ it goes to zero in probability, and the CLT transfers to the real pair. At $c=2$, RR and plain at $2\alpha/3$ have the same leading variance, as stated.
 
-**Finite-control lower bound.** Fix a horizon, compact initial set, and strictly positive shared innovation law $q(t)$ with finitely many fixed jumps. Suppose every controlled ODE endpoint from $K$ has $h\le-m<0$. Under the controlled product law, the recursion's centered increments form a martingale with scaled variance $O(\alpha)$. A maximal inequality and Gronwall give tracking uniformly over $K$. The log likelihood is
+**Finite-control lower bound.** Fix a horizon, a compact initial set, and a strictly positive shared innovation law $q(t)$ with finitely many fixed jumps. Assume that every controlled ODE end point from $K$ has $h\le-m<0$. Under the controlled product law, the centered increments of the recursion form a martingale with scaled variance $O(\alpha)$. A maximal inequality and Gronwall give tracking, uniformly over $K$. The log-likelihood is
 
 $$
 L_N=\sum_{k<N}\log\frac{q_{Z_k}(k\alpha)}{p_{Z_k}},\qquad
 \alpha L_N\longrightarrow U=\int_0^T D(q(t)\Vert p)dt
 $$
 
-in probability under the controlled law. Its scaled variance is $O(\alpha)$. Fixed jumps contribute $O(\alpha)$ Riemann errors. On the event of tracking and $\alpha L_N\le U+\eta$, the exact innovation-space likelihood identity bounds the baseline probability below by $e^{-(U+\eta)/\alpha}(1-o(1))$, uniformly over $K$. Integration against the baseline invariant law gives $\liminf\alpha\log p_R\ge-U$. No state density or injectivity of the innovation-to-state map is needed.
+in probability under the controlled law, and its scaled variance is $O(\alpha)$. The fixed jumps only add $O(\alpha)$ Riemann errors. On the event where the path tracks the ODE and $\alpha L_N\le U+\eta$, the exact likelihood identity in innovation space bounds the baseline probability from below by $e^{-(U+\eta)/\alpha}(1-o(1))$, uniformly over $K$. Integrating against the baseline invariant law gives $\liminf\alpha\log p_R\ge-U$. We need no density for the state, and no injectivity of the map from innovations to states.
 
-**Arithmetic certificate.** The binary mean values are rational with denominator $10^{12}$. For a constant forcing, the scalar clipped ODE has at most one zero crossing. At $a=1/5$, eliminating its crossing time requires only exponentials and a fifth root. Alternating Taylor bounds and integer root inequalities enclose the flow; each endpoint is rounded outward on a $10^{-24}$ grid. Monotonicity propagates the initial endpoints 0 and 2 separately. The final RR upper endpoint is less than $-0.0000327418$.
+**Arithmetic certificate.** The binary means are rationals with denominator $10^{12}$. For a constant forcing, the clipped scalar ODE crosses zero at most once. With $a=1/5$, eliminating the crossing time needs only exponentials and a fifth root. Alternating Taylor bounds and integer root inequalities enclose the flow, and each end point is rounded outward on a grid of step $10^{-24}$. By monotonicity, the initial end points 0 and 2 can be propagated separately. The final upper end point for RR is less than $-0.0000327418$.
 
-The binary entropy has positive series
+The binary entropy has the positive series
 
 $$
 D(m)=\sum_{j\ge1}\frac{m^{2j}}{2j(2j-1)}.
 $$
 
-After term $N$, the tail is at most $m^{2N+2}/[(2N+2)(2N+1)(1-m^2)]$. Ten terms give $U\le.22999785855319478$.
+After term $N$, the tail is at most $m^{2N+2}/[(2N+2)(2N+1)(1-m^2)]$. With ten terms, $U\le.22999785855319478$.
 
 For the reference upper bounds, the global inequality
 $\log\cosh x\le x^2/2-x^4/12+x^6/45$
-gives a rational Chernoff certificate. To verify it, set $T(x)=x-x^3/3+2x^5/15$. Then $z=T-\tanh$ satisfies
+gives a rational Chernoff certificate. To check it, set $T(x)=x-x^3/3+2x^5/15$. Then $z=T-\tanh$ satisfies
 
 $$
 z'+(T+\tanh)z=\frac{x^6(85-20x^2+4x^4)}{225}\ge0,
 \qquad z(0)=0.
 $$
 
-Integrate for $x\ge0$ and use evenness. The limiting RR and plain kernels are $2(e^{-t/5}-e^{-2t/5})$ and $(2/3)e^{-2t/15}$. Their second, fourth, and sixth power integrals are respectively $(5/3,2/7,40/693)$ and $(5/3,10/27,80/729)$. Rational tilts $6127/10000$ and $3083/5000$ give the reference bounds in Section 3. The exact common ratio bound is
+Integrate for $x\ge0$ and use that the functions are even. The limiting RR and plain kernels are $2(e^{-t/5}-e^{-2t/5})$ and $(2/3)e^{-2t/15}$. The integrals of their second, fourth and sixth powers are $(5/3,2/7,40/693)$ and $(5/3,10/27,80/729)$. The rational tilts $6127/10000$ and $3083/5000$ give the reference bounds of Section 3. The exact common ratio bound is
 
 $$
 \frac{2073951594147288206127542209}{28350000000000000000000000000}>.07315.
 $$
 
-The committed control and fraction output are sufficient to reproduce these arithmetic inequalities. Independent logarithmic crossing-time replay checks the enclosure by a different formula.
+The saved control and the fraction output are enough to reproduce these inequalities. An independent replay with logarithmic crossing times checks the enclosure with a different formula.
 
 # Appendix B. Proof of the stationary exponent theorem
 
-The integral solution map obeys
+The solution map of the integral equation satisfies
 
 $$
 \|\Psi_x(\zeta)-\Psi_{x'}(\zeta')\|_\infty
 \le e^{cT}(\|x-x'\|_\infty+c\|\zeta-\zeta'\|_\infty).
 $$
 
-For fixed driver its endpoint map in the initial state is a homeomorphism, with inverse Lipschitz constant at most $e^{cT}$. These facts follow by solving forward and backward and applying Gronwall. For the polygonal partial-sum driver, the Euler interpolation differs from this solution by at most $C_T\alpha\max_{k\le T/\alpha}|\xi_k|$. Every exponential moment gives, for arbitrary fixed $\theta>0$,
+For a fixed driver, its end point map is a homeomorphism of the initial state, with inverse Lipschitz constant at most $e^{cT}$. This follows by solving forward and backward and using Gronwall. For the polygonal partial-sum driver, the Euler interpolation differs from this solution by at most $C_T\alpha\max_{k\le T/\alpha}|\xi_k|$. Since every exponential moment is finite, for every fixed $\theta>0$,
 
 $$
 \limsup_{\alpha\downarrow0}\alpha\log
 \mathbb P(\alpha\max|\xi_k|>\eta)\le-\theta\eta.
 $$
 
-Letting $\theta$ increase proves exponential equivalence. Mogulskii's theorem, the contraction principle, and this equivalence yield the good fixed-window rate $I_T(\varphi)=\inf_{\Psi_{q^*}(\zeta)=\varphi}A_T(\zeta)$ [@dembo2010, Theorem 5.1.2, Lemma 5.1.4, Theorems 4.2.1 and 4.2.13]. Theorem 5.1.19 and a time rescaling cover arbitrary steps and fixed horizons. The terminal discrete iterate has the same endpoint LDP.
+Letting $\theta$ grow gives exponential equivalence. Mogulskii's theorem, the contraction principle and this equivalence give the good fixed-window rate $I_T(\varphi)=\inf_{\Psi_{q^*}(\zeta)=\varphi}A_T(\zeta)$ [@dembo2010, Theorem 5.1.2, Lemma 5.1.4, Theorems 4.2.1 and 4.2.13]. Theorem 5.1.19 and a time rescaling cover arbitrary steps and fixed horizons. The last discrete iterate has the same end point LDP.
 
-**Stationarity and tails.** The update is contractive with factor $1-ab\alpha$ and has an integrable innovation. Backward iterates from $q^*$ construct the unique stationary pair. With $\Lambda_+(s)=\log\mathbb E e^{s|\xi|}$, the scalar past bound and convexity give
+**Stationarity and tails.** The update contracts with factor $1-ab\alpha$, and the innovation is integrable. Iterating backward from $q^*$ gives the unique stationary pair. With $\Lambda_+(s)=\log\mathbb E e^{s|\xi|}$, the scalar bound on the past and convexity give
 
 $$
 \limsup\alpha\log\pi_m^\alpha(\|X-q^*\|_\infty>R)
@@ -353,9 +353,9 @@ $$
 \kappa(R)=\sup_{\theta>0}\left[\theta R-\frac{\Lambda_+(c\theta)}a\right]\to\infty.
 $$
 
-Indeed the stationary scalar deviation is bounded by $\sum_{j\ge0}b\alpha(1-ab\alpha)^j|\xi_j|$. Its exponential moment at scale $1/\alpha$ is bounded using $\Lambda_+(s)\le s\Lambda_+(S)/S$ for $s\le S$. A union over the two coordinates has no exponent cost.
+Indeed, the stationary scalar deviation is bounded by $\sum_{j\ge0}b\alpha(1-ab\alpha)^j|\xi_j|$. Its exponential moment at scale $1/\alpha$ is bounded with $\Lambda_+(s)\le s\Lambda_+(S)/S$ for $s\le S$. A union bound over the two coordinates costs nothing in the exponent.
 
-Let $N=\lfloor T/\alpha\rfloor$ and $\delta_{T,R}=\ell e^a e^{-aT}R$, where $\ell=|1+w|+|w|$. Couple an initial state with law $\pi_m^\alpha$ to $q^*$ using the same future noise. Exact stationarity and independence of the initial state give
+Let $N=\lfloor T/\alpha\rfloor$ and $\delta_{T,R}=\ell e^a e^{-aT}R$, where $\ell=|1+w|+|w|$. Couple an initial state with law $\pi_m^\alpha$ to $q^*$, with the same future noise. Since the law is exactly stationary and the initial state is independent of the future noise,
 
 $$
 \mathbb P_{q^*}(h(X_N)<-\delta_{T,R})\,
@@ -366,33 +366,33 @@ $$
 +\pi_m^\alpha(\|X-q^*\|>R).
 $$
 
-**Window limit.** Put $V_T(d)=\inf_{h(\varphi(T))\le d}I_T(\varphi)$ and define $V_T^o$ with a strict inequality. Bounded-action controls have uniformly bounded trajectories. Moreover their terminal excursion outside a fixed neighborhood of $q^*$ has bounded duration. To see this without a quadratic-cost assumption, put
+**Window limit.** Put $V_T(d)=\inf_{h(\varphi(T))\le d}I_T(\varphi)$, and define $V_T^o$ in the same way with a strict inequality. Controls with bounded action have uniformly bounded trajectories. Also, their last excursion outside a fixed neighborhood of $q^*$ has a bounded duration. To see this without assuming a quadratic cost, put
 
 $$
 \kappa_1(\rho)=\inf_{|v|\ge\rho}\frac{\Lambda^*(v)}{|v|}>0,
 \qquad W=\sum_{b\in\{1,c\}}|\varphi_b-1|/b.
 $$
 
-The drift gives $d|\varphi_b-1|/dt\le-ab|\varphi_b-1|+b|v|$. Splitting $|v|$ at $\rho$ bounds its large part by $\Lambda^*(v)/\kappa_1(\rho)$. This bounds the trajectory uniformly for fixed action. On an interval outside radius $\eta$, choose $\rho=a\eta/4$ and integrate
+The drift gives $d|\varphi_b-1|/dt\le-ab|\varphi_b-1|+b|v|$. If we cut $|v|$ at $\rho$, its large part is bounded by $\Lambda^*(v)/\kappa_1(\rho)$. This bounds the trajectory uniformly for a fixed action. On an interval outside radius $\eta$, take $\rho=a\eta/4$ and integrate
 $\dot W\le-a\eta/2+2|v|\mathbf1_{|v|\ge\rho}$.
-The interval length is bounded in terms of $\eta$, initial $W$, and the action bound.
+The length of the interval is bounded in terms of $\eta$, the initial $W$ and the action bound.
 
-Near $q^*$ the real and frozen dynamics are exactly linear, with $A=-a\operatorname{diag}(1,c)$ and $B=(1,c)^T$. Since $\det[B,AB]=ac(1-c)\ne0$, the unit-time Gramian is invertible. Its steering control stays small for a small endpoint displacement. Local smoothness of $\Lambda^*$ at zero then gives a cost at most $C\|y-q^*\|^2$.
+Near $q^*$ the real and frozen dynamics are exactly linear, with $A=-a\operatorname{diag}(1,c)$ and $B=(1,c)^T$. Since $\det[B,AB]=ac(1-c)\ne0$, the Gramian on unit time is invertible. The steering control stays small when the end point moves a little. Since $\Lambda^*$ is smooth at zero, the cost is at most $C\|y-q^*\|^2$.
 
-For a bounded-action sequence of increasingly long paths with terminal readout tending to a nonpositive value, cut each path at its last visit to a radius-$\eta$ ball about $q^*$. Replace the prefix by this unit-time local steering control, and pad with zero control. The remaining duration is uniformly bounded by the excursion estimate. All resulting drivers live on one fixed window and cost at most the original action plus $C\eta^2$. Goodness of the fixed-window rate and continuity of the solution map yield a limiting path in the closed error set. Letting $\eta$ decrease proves
+Take a sequence of longer and longer paths with bounded action, whose terminal readout tends to a nonpositive value. Cut each path at its last visit to the ball of radius $\eta$ around $q^*$. Replace the part before the cut by the local steering control on unit time, and pad with zero control. By the excursion estimate, the remaining duration is uniformly bounded. So all the new drivers live on one fixed window, and they cost at most the original action plus $C\eta^2$. Since the fixed-window rate is good and the solution map is continuous, we get a limit path in the closed error set. Letting $\eta$ go to zero proves
 
 $$
 \liminf_{n\to\infty}V_{T_n}(d_n)\ge V_m
 \quad\text{for }T_n\to\infty,\ d_n\to0.
 $$
 
-**Open and closed values.** Take any finite-cost path ending on $h=0$. Move its endpoint slightly into $h<0$. The inverse endpoint flow maps this change to a small change of the initial state near $q^*$. Prepend a unit-time local steering control to that changed initial state, at cost tending to zero, and then replay the original driver. Thus the open and closed infima agree. A strictly feasible finite path can be padded at $q^*$ to any longer horizon, giving the matching open-window upper limit.
+**Open and closed values.** Take a path with finite cost that ends on $h=0$. Move its end point a little into $h<0$. The inverse end point flow turns this into a small change of the initial state near $q^*$. Put in front a local steering control on unit time, from $q^*$ to this new initial state (its cost goes to zero), and then replay the original driver. So the open and closed infima are equal. A strictly feasible finite path can be padded at $q^*$ to any longer horizon, which gives the matching upper limit for open windows.
 
-Apply the finite-window upper and lower LDP bounds in the probability sandwich. First let $\alpha\downarrow0$, then $T\to\infty$ at fixed $R$, and finally $R\to\infty$. The two window limits give $-V_m$, while the stationary tail is removed by $\kappa(R)\to\infty$. This also covers $V_m=\infty$. Subtracting the two individual limits is legitimate when both values are finite, as stipulated in Theorem 2.
+Use the upper and lower finite-window LDP bounds in the probability sandwich. First let $\alpha\downarrow0$, then $T\to\infty$ with $R$ fixed, and at last $R\to\infty$. The two window limits give $-V_m$, and the stationary tail goes away because $\kappa(R)\to\infty$. This covers also the case $V_m=\infty$. Subtracting the two limits is allowed when both values are finite, as said in Theorem 2.
 
 # Appendix C. The first-order expansion and the RR sign
 
-A finite-action infinite-past control has a unique controlled path tending to $q^*$ in its past. Truncation, contraction, and the window argument identify its infimum with $V_m$. Convergence to $q^*$ follows by applying the preceding small/large-control bound to the vanishing past action and then decreasing its small-control threshold.
+A control on the infinite past with finite action has a unique controlled path that tends to $q^*$ in the past. Truncation, contraction and the window argument show that the infimum over these controls is $V_m$. The convergence to $q^*$ comes from the small/large control bound above, applied to the past action, which vanishes, and then letting the small-control threshold go down.
 
 On an $L^2$ ball $\|v\|\le\beta$, write $g_b^{\varepsilon,v}=g_b^{0,v}+d_b$. For $\varepsilon<1$,
 
@@ -401,17 +401,17 @@ d_b(\tau)=\varepsilon\int_{-\infty}^\tau
 b e^{-b(\tau-s)}(-g_b^{0,v}(s)-d_b(s))_+ds
 $$
 
-is a contraction equation in the supremum norm. Its fixed point is nonnegative and satisfies $\|d_b\|_\infty\le\varepsilon\sup(-g_b^{0,v})_+$. Cauchy-Schwarz bounds the latter by $\sqrt{b/2}\,\beta$. The positive-part Lipschitz property gives
+is a contraction equation in the sup norm. Its fixed point is nonnegative and satisfies $\|d_b\|_\infty\le\varepsilon\sup(-g_b^{0,v})_+$. By Cauchy-Schwarz, the last term is at most $\sqrt{b/2}\,\beta$. Since the positive part is 1-Lipschitz,
 
 $$
 |D_b(v)-D_b(v')|\le\sqrt{b/2}\|v-v'\|_2,
 \quad |d_b(0)-\varepsilon D_b(v)|\le C\varepsilon^2.
 $$
 
-Hence the endpoint expansion in Section 5 holds uniformly on the ball. A scaled frozen optimizer $(1+\varepsilon\Delta(v^*)+M\varepsilon^2)v^*$ is strictly feasible for small positive $\varepsilon$ if $M$ is sufficiently large. It gives
+So the end point expansion of Section 5 holds uniformly on the ball. For small positive $\varepsilon$ and $M$ large enough, the scaled frozen optimizer $(1+\varepsilon\Delta(v^*)+M\varepsilon^2)v^*$ is strictly feasible, and it gives
 $K_R\le K_F+\varepsilon\Delta(v^*)/W_w+O(\varepsilon^2)$.
 
-For the lower bound write any feasible control in the ball as $v^*+z$. Then
+For the lower bound, write a feasible control in the ball as $v^*+z$. Then
 
 $$
 \tfrac12\|v^*+z\|^2
@@ -426,7 +426,7 @@ $$
 -\varepsilon^2\left(\frac{L^2}{2W_w^2}+\frac{C_R}{W_w}\right).
 $$
 
-The constructed upper bound restricts near-minimizers to a fixed energy ball. All displayed constants are bounded on compact parameter sets with $c>1$, proving the uniform statement. No transverse-zero assumption is used.
+The upper bound above keeps the near-minimizers in a fixed energy ball. All the constants are bounded on compact parameter sets with $c>1$, which proves the uniform statement. We do not use any transversality assumption.
 
 **RR sign.** For $w=1/(c-1)$ and $z=e^s$, the frozen optimal gaps are
 
@@ -435,20 +435,20 @@ P_1=1-\frac{c+1}{c-1}z+\frac2{c-1}z^c,
 \quad P_c=1-\frac{2c}{c-1}z+\frac{c+1}{c-1}z^c.
 $$
 
-They obey
+They satisfy
 
 $$
 P_1-z^{c-1}P_c=(1-z^{c-1})
 \left[1-\frac{c+1}{c-1}(z-z^c)\right]>0\quad(0<z<1).
 $$
 
-The maximum subtracted term is $Q_c=((c+1)/c)c^{-1/(c-1)}<1$, as follows from $\log(1+1/c)<1/c$ and $\log c>1-1/c$. Wherever $P_1<0$, the identity gives $z^{c-1}(-P_c)>-P_1$. This region has positive length because $P_1(1)=0$ and $P_1'(1)=1$. Elsewhere the corresponding positive-part inequality is nonstrict. Integration yields $D_c/c>D_1$, hence $J=(D_c-cD_1)/(c-1)>0$.
+The largest subtracted term is $Q_c=((c+1)/c)c^{-1/(c-1)}<1$, because $\log(1+1/c)<1/c$ and $\log c>1-1/c$. Where $P_1<0$, the identity gives $z^{c-1}(-P_c)>-P_1$. This region has positive length, since $P_1(1)=0$ and $P_1'(1)=1$. Elsewhere the inequality between the positive parts holds with $\le$. Integrating gives $D_c/c>D_1$, so $J=(D_c-cD_1)/(c-1)>0$.
 
-The extension to a strongly convex non-Gaussian cost also needs a finite frozen KKT multiplier and a neighborhood of its optimizer on which the cost has bounded second derivative. For binary noise, uniformity must stay a positive distance inside the feasibility region. We do not claim uniformity up to its boundary.
+The extension to a strongly convex non-Gaussian cost also needs a finite frozen KKT multiplier, and a neighborhood of the optimizer where the second derivative of the cost is bounded. For binary noise, uniformity has to stay at a positive distance inside the feasibility region. We do not claim uniformity up to its boundary.
 
-# Appendix D. An existing exact-covariance-matched extension
+# Appendix D. An extension with exactly matched covariances
 
-Two nonterminal states alternate under A, with independent rewards $.06375\pm.01$, discount $7/8$, and terminal B reward $.5$. Select one state-action pair IID and uniformly. Omitting identity B updates leaves a uniform A-state selector. Two learners share its selected state and reward. Their normalized state gaps have equilibrium one.
+Two nonterminal states alternate under A, with independent rewards $.06375\pm.01$, discount $7/8$, and reward $.5$ for the terminal action B. One state-action pair is selected IID and uniformly. If we omit the B updates, which change nothing, the selector of the A state is uniform. The two learners share the selected state and the reward. Their normalized state gaps have equilibrium one.
 
 For the frozen pair let $A=\left(\begin{smallmatrix}1&-\gamma\\-\gamma&1\end{smallmatrix}\right)$ and steps $s_1,s_2$. With $E_i=e_ie_i^T$,
 
@@ -457,14 +457,14 @@ K_{\ell m}=\frac{s_\ell s_m}{s_\ell+s_m-s_\ell s_m},\qquad
 \Sigma=K\otimes A^{-1},\qquad B_i(s)=I-sE_iA.
 $$
 
-Direct multiplication gives $B_i(s)A^{-1}B_i(t)^T=A^{-1}-(s+t-st)E_i$. Thus each selected-coordinate kernel preserves the same paired covariance and sub-Gaussian proxy. At $s_1=\alpha,s_2=2\alpha$, the plain step
+A direct multiplication gives $B_i(s)A^{-1}B_i(t)^T=A^{-1}-(s+t-st)E_i$. So each selected-coordinate kernel keeps the same paired covariance and the same sub-Gaussian proxy. With $s_1=\alpha,s_2=2\alpha$, the plain step
 
 $$
 \beta(\alpha)=\frac{2\alpha(2-3\alpha+2\alpha^2)}{6-11\alpha+6\alpha^2}
 $$
 
-matches the whole frozen RR state-gap covariance exactly. Common-past coupling and the frozen tail bound make the real/frozen moment corrections exponentially small. In the random-filter Jensen step, expand over fixed state coordinates and condition on current/future IID selectors; the pre-update state is independent of those selectors. This establishes beyond-all-orders agreement of the two real algorithms' means and covariance matrices, without claiming agreement of their higher moments.
+matches exactly the whole covariance of the frozen RR state gaps. The common-past coupling and the frozen tail bound make the real/frozen corrections of the moments exponentially small. In the Jensen step for the random filter, we expand over fixed state coordinates and condition on the current and future IID selectors; the state before the update is independent of these selectors. This shows that the means and the covariance matrices of the two real algorithms agree beyond all orders. We do not claim that their higher moments agree.
 
-A symmetric mean control with $\eta=24/25$ and $u(t)=-6a\eta(e^{at}-e^{2at})$, $a=1/8$, is run for 192 A-clock units after the asynchronous time change. It tilts only the selected reward. A rational endpoint certificate gives each final RR state gap below $-.001154083$, uniformly over the initial unit box, at total entropy at most $.3475287308805292$. The frozen full-policy Chernoff lower exponent is $45/128=.3515625$. The shared-control probability argument therefore gives a ratio liminf at least $.0040337691194708$ against frozen RR and against the covariance-matched real plain learner. The stored certificate encloses the scalar entry/return roots; it does not assume that independently noisy stochastic state values stay symmetric.
+A symmetric mean control with $\eta=24/25$ and $u(t)=-6a\eta(e^{at}-e^{2at})$, $a=1/8$, is run for 192 A-clock units after the asynchronous time change. It tilts only the selected reward. A rational end point certificate gives each final RR state gap below $-.001154083$, uniformly over the initial unit box, with total entropy at most $.3475287308805292$. The frozen Chernoff lower exponent for the full policy is $45/128=.3515625$. The shared-control probability argument then gives a ratio liminf at least $.0040337691194708$, against frozen RR and against the covariance-matched real plain learner. The stored certificate encloses the scalar entry and return roots; it does not assume that the state values, which have independent noise, stay symmetric.
 
-This appendix records an existing transfer result. It uses finite-control bounds, and does not assert the stationary variational theorem of Section 4 for asynchronous sampling.
+This appendix uses finite-control bounds only. It does not claim the stationary variational theorem of Section 4 for asynchronous sampling.
