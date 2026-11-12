@@ -257,9 +257,9 @@ The next extension is [GENERAL_C.md](GENERAL_C.md): an analytic signed-memory id
 [STATIONARY.md](STATIONARY.md), proof draft, not reviewed yet. For the one-state model with any weight and any IID additive noise with a finite log-MGF (binary, 65 atoms, Gaussian):
 
 - **Theorem A.** α log p → −V, where V is the cost of the cheapest controlled path from the equilibrium to the error set, for the real and for the frozen algorithm. So the probability-ratio exponent exists and equals V_F − V_R. The proof is a fixed-window LDP (Mogulskii and the contraction principle), an exact sandwich of the stationary probability between two window probabilities that holds for every α (the contraction does the job of the return times), and a lemma for the limit of the window values. Two different step sizes are what make the system locally controllable (Kalman determinant ac(1 − c)), and this is used both for the limit and for the boundary.
-- **Theorem B** (Gaussian noise; other strongly convex noise under two stated conditions). K_real = K_frozen (1 − 2εJ(c, w)) + O(ε²), ε = γ/(1 − γ), with matching upper and lower bounds and constants uniform on compact sets of (c, w) with c > 1. So the first-order law of Part 6 is now a theorem about probabilities. Above u_c the loss is O(ε²). Numerically the remainder divided by ε² goes to a limit (0.248 for RR at c = 2).
+- **Theorem B** (Gaussian noise; other strongly convex noise under two stated conditions, at a fixed a: the binary example with r = 1 is not covered when γ → 0). K_real = K_frozen (1 − 2εJ(c, w)) + O(ε²), ε = γ/(1 − γ), with matching upper and lower bounds and constants uniform on compact sets of (c, w) with c > 1. So the first-order law of Part 6 is now a theorem about probabilities. Above u_c the loss is O(ε²). Numerically the remainder divided by ε² goes to a limit (0.248 for RR at c = 2).
 
-Still open: the sign of J for weights other than RR, a certified example between u_c and u*, independent review.
+Reviewed once by an independent reader (one error in the uniformity of Remark B.2 and three gaps, all corrected). Still open: a probabilist's reading, the sign of J for weights other than RR.
 
 ## What's next
 

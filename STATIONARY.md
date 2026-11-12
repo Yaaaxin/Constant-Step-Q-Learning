@@ -4,7 +4,7 @@ Proof draft, 12 November 2026, evening. Same one-state model as [SEPARATION.md](
 
 Until now every theorem in this repository was one-sided on the real model: a lower bound on the real error probability by a change of measure (SEPARATION.md section 4), and Chernoff upper bounds on the frozen one. Here I prove the two-sided statement: the limit of α log p exists and is minus the value of the control problem (Theorem A). Then the first-order expansion of PHASE.md section 5 becomes a statement about probabilities, with a matching lower bound and an O(ε²) remainder (Theorem B).
 
-**Status.** Paper proof, not reviewed by anybody else yet. The finite-window part uses three standard theorems that I cite and do not prove again; the numbers of these theorems are from my copy of Dembo–Zeitouni (2nd edition) and I still have to check them. The numerical checks of section 6 only test the lemmas, they prove nothing.
+**Status.** Paper proof. One independent review (a reader who did not see how it was written, 12 Nov night): it found one error (Remark B.2 claimed too much uniformity in a, corrected below) and three gaps (non-integer number of steps in Mogulskii, the limit at −∞ in Lemma 3.5, the duality claim of section 5), all filled now. Not yet read by a probabilist. The finite-window part uses three standard theorems that I cite and do not prove again; the numbers of these theorems are from my copy of Dembo–Zeitouni (2nd edition) and I still have to check them. The numerical checks of section 6 only test the lemmas, they prove nothing.
 
 ## 0. Model and assumptions
 
@@ -23,7 +23,7 @@ Read-out h(g) = (1 + w)g_1 − w g_c with w ∈ ℝ fixed, ℓ = |1 + w| + |w| i
 
 **Assumptions.**
 - (A1) The ξ_k are IID, E ξ = 0, Var ξ > 0, and Λ(θ) = log E e^{θξ} is finite for **all** real θ.
-- (A2) c > 1 and cα ≤ 1.
+- (A2) c > 1. (The proofs also use cα ≤ 1; this is a condition on α, true for all small α, not on the model.)
 
 (A1) holds for the bounded noises of SEPARATION.md (binary, 65 atoms) and for Gaussian rewards. Λ* is the Legendre transform of Λ.
 
@@ -69,7 +69,7 @@ $$
 |X^\alpha(t) - \Psi_{q^*}(\zeta^\alpha)(t)|_\infty \le C_T\,\alpha\,\max_{k\le T/\alpha}|\xi_k|,\qquad C_T = c^2\,\big(c(T+1)+1\big)\,T\,e^{cT}.
 $$
 
-*Proof.* On [t_k, t_{k+1}] both have the same slope of noise ξ_k, so e = X^α − φ satisfies ė_b = b[F(X_k) − F(φ_b)], hence |ė| ≤ c|e| + c|X^α(t) − X_k| ≤ c|e| + c²α(|F(X_k)| + |ξ_k|). The contraction of section 2 gives |X_k − q*| ≤ cα Σ_{j<k} |ξ_j| ≤ c(T + 1) max|ξ|, and |F(g)| ≤ |g − 1|. Gronwall. ∎
+*Proof.* On [t_k, t_{k+1}] both have the same slope of noise ξ_k, so e = X^α − φ satisfies ė_b = b[F(X_k) − F(φ_b)], hence |ė| ≤ c|e| + c|X^α(t) − X_k| ≤ c|e| + c²α(|F(X_k)| + |ξ_k|). The one-step inequality |g′ − 1| ≤ (1 − bαa)|g − 1| + bα|ξ| of the proof of Lemma 2.2 (it uses cα ≤ 1) gives |X_k − q*| ≤ cα Σ_{j<k} |ξ_j| ≤ c(T + 1) max|ξ|, and |F(g)| ≤ |g − 1|. Gronwall. ∎
 
 **Lemma 1.3 (finite-window LDP).** For fixed T, the paths X^α on [0, T] started at q* satisfy the LDP in C([0, T]; ℝ²) with the sup norm, speed 1/α and good rate function
 
@@ -77,7 +77,7 @@ $$
 I_T(\varphi) = \inf\{J_T(\zeta) : \Psi_{q^*}(\zeta) = \varphi\}.
 $$
 
-*Proof.* (i) Mogulskii's theorem for the polygonal partial sums ζ^α, in the sup norm, which needs exactly Λ finite everywhere (Dembo–Zeitouni, Theorem 5.1.2 and Lemma 5.1.4; the window [0, T] instead of [0, 1] is a change of time scale). The rate is J_T. (ii) The contraction principle (Theorem 4.2.1) with the continuous map Ψ_{q*} of Lemma 1.1. (iii) Exponential equivalence (Theorem 4.2.13): by Lemma 1.2 it is enough that α max_{k≤T/α}|ξ_k| is super-exponentially small, and for every θ > 0
+*Proof.* (i) Mogulskii's theorem for the polygonal partial sums ζ^α, in the sup norm, which needs exactly Λ finite everywhere (Dembo–Zeitouni, Theorem 5.1.2 and Lemma 5.1.4). The theorem is for an integer number n of steps on [0, 1], and here α runs over a continuum. Take n = ⌊T/α⌋ + 1 and T_α = nα ∈ (T, T + α]. Then ζ^α(t) = T_α Z̃_n(t/T_α) with Z̃_n the polygonal process of Dembo–Zeitouni, and on [0, T] the difference between T_α Z̃_n(·/T_α) and T Z̃_n(·/T) is at most α‖Z̃_n‖_∞ + T max|ξ|/n, which is super-exponentially small as in (iii). Since nα → T, the speed n and the speed 1/α differ by a factor that goes to T. The rate is J_T. (ii) The contraction principle (Theorem 4.2.1) with the continuous map Ψ_{q*} of Lemma 1.1. (iii) Exponential equivalence (Theorem 4.2.13): by Lemma 1.2 it is enough that α max_{k≤T/α}|ξ_k| is super-exponentially small, and for every θ > 0
 
 $$
 \alpha\log P\big(\alpha\max_{k\le T/\alpha}|\xi_k|>\eta\big)\le \alpha\log\big[(T/\alpha+1)(e^{\Lambda(\theta)}+e^{\Lambda(-\theta)})\big]-\theta\eta\ \longrightarrow\ -\theta\eta. \qquad ∎
@@ -89,7 +89,7 @@ $$
 V_T(\delta) = \inf\{I_T(\varphi): h(\varphi(T))\le\delta\},\qquad V^o_T(\delta) = \inf\{I_T(\varphi): h(\varphi(T))<\delta\}.
 $$
 
-Then for every fixed T and δ (for the first one, h(X_N) ≤ δ forces h(X^α(T)) ≤ 2δ unless the two end points are more than δ/ℓ apart; the second one is the same with 3δ/2):
+Then for every fixed T, for δ > 0 in the first one and δ < 0 in the second one (for the first one, h(X_N) ≤ δ forces h(X^α(T)) ≤ 2δ unless the two end points are more than δ/ℓ apart; the second one is the same with 3δ/2):
 
 $$
 \limsup_{\alpha\downarrow0}\alpha\log P_{q^*}(h(X_N)\le\delta)\le -V_T(2\delta),\qquad
@@ -100,7 +100,7 @@ $$
 
 **Lemma 2.1 (contraction).** With the same input, |g′ − g̃′| ≤ (1 − bαa)|g − g̃| for each learner, real or frozen. So two chains started at x and y and driven by the same inputs satisfy |X_N(x) − X_N(y)|_∞ ≤ (1 − αa)^N |x − y|_∞ ≤ e^{a} e^{−aT}|x − y|_∞.
 
-*Proof.* The map g ↦ g + bα[F(g) + ξ] has slopes 1 − bαλ with λ ∈ [a, 1], so they are in [0, 1 − bαa] when bα ≤ 1. ∎
+*Proof.* The difference quotients of F_m are in [−1, −a] (F_R has slope −a above 0 and −1 below 0). So the difference quotients of g ↦ g + bα[F(g) + ξ] are in [1 − bα, 1 − bαa] ⊂ [0, 1 − bαa] when bα ≤ 1. ∎
 
 **Lemma 2.2 (tail of the stationary law).** Let Λ_+(s) = log E e^{s|ξ|} (finite by (A1)). Then
 
@@ -155,7 +155,7 @@ This bound uses only the L¹ size of the large part of the control, so it works 
 
 **Lemma 3.2 (exact local controllability; here c ≠ 1 is used).** There are r_1, C_1 > 0 such that every y with |y − q*|_∞ ≤ r_1 is the end point at time 1 of a path Ψ_{q*}(ζ) (real or frozen) with J_1(ζ) ≤ C_1|y − q*|².
 
-*Proof.* While both gaps stay in (0, 2), F_R = F_F = a(1 − g), so z = φ − q* follows the linear system ż = Az + Bv, A = −a diag(1, c), B = (1, c)ᵀ. det[B, AB] = ac(1 − c) ≠ 0, so the Gramian 𝒢 = ∫_0^1 e^{As}BBᵀe^{Aᵀs} ds is invertible. The control v(s) = Bᵀe^{Aᵀ(1−s)}𝒢^{−1}(y − q*) gives sup|v| ≤ C_2|y − q*| and sup|z| ≤ C_3|y − q*|. For r_1 small the path stays in the linear region, and since Λ is smooth with Λ″(0) = Var ξ, Λ*(v) ≤ v²/Var ξ for |v| small. ∎
+*Proof.* While both gaps stay ≥ 0, F_R = F_F = a(1 − g), so z = φ − q* follows the linear system ż = Az + Bv, A = −a diag(1, c), B = (1, c)ᵀ. det[B, AB] = ac(1 − c) ≠ 0, so the Gramian 𝒢 = ∫_0^1 e^{As}BBᵀe^{Aᵀs} ds is invertible. The control v(s) = Bᵀe^{Aᵀ(1−s)}𝒢^{−1}(y − q*) gives sup|v| ≤ C_2|y − q*| and sup|z| ≤ C_3|y − q*|. Since Λ is smooth with Λ″(0) = Var ξ, there is v_0 > 0 with Λ*(v) ≤ v²/Var ξ for |v| ≤ v_0. Take r_1 = min(1/C_3, v_0/C_2): the path stays where both gaps are ≥ 0 and the cost is at most C_2²|y − q*|²/Var ξ, so C_1 = C_2²/Var ξ. ∎
 
 For c = 1 the two learners are the same and the reachable set near q* is the diagonal. So this is the exact place where two different step sizes give back local reachability, even though the noise has only one dimension.
 
@@ -187,7 +187,7 @@ $$
 V_m = \inf\Big\{\int_{-\infty}^0\Lambda^*(v(t))\,dt:\ h(g^{m,v}(0))\le0\Big\}.
 $$
 
-*Proof.* Two solutions with the same v get closer at rate a (same computation as Lemma 2.1), and by Lemma 3.1 (1) the solutions started at q* at time −n stay in a fixed ball; so they form a Cauchy sequence, and the limit is the solution. A finite path is a control that is 0 before its start, so "≥" holds. Conversely, cut a control v at −n (put 0 before). The end point moves by at most e^{−an} times a fixed bound, the cost does not increase, and Proposition 3.4 (a) with δ_n = ℓe^{−an}·const gives "≤". ∎
+*Proof.* Two solutions with the same v get closer at rate a (same computation as Lemma 2.1), and by Lemma 3.1 (1) the solutions started at q* at time −n stay in a fixed ball; so they form a Cauchy sequence, and the limit is a solution. It tends to q* at −∞: the bound of Lemma 3.1 (1) applied from time −∞ gives |g_b(t) − 1| ≤ ρ/a + c∫_{−∞}^t Λ*(v)/κ_1(ρ), which goes to ρ/a when t → −∞, and ρ > 0 is arbitrary. Uniqueness: two such solutions get closer at rate a and are equal at −∞. A finite path is a control that is 0 before its start, so "≥" holds. Conversely, cut a control v at −n (put 0 before). The end point moves by at most e^{−an} times a fixed bound, the cost does not increase, and Proposition 3.4 (a) with δ_n = ℓe^{−an}·const gives "≤". ∎
 
 ## 4. First order in γ (Gaussian noise)
 
@@ -269,7 +269,7 @@ The quadratic term absorbs εL‖v‖ into ε²: no transversality and no differ
 
 Steps 3 and 4 give K_R = K_F + εΔ(u*)/V + O(ε²) = K_F(1 − 2εJ) + O(ε²). V, ‖u*‖ = V^{−1/2}, Δ(u*), L and C_R are continuous in (c, w) and V > 0 on 𝒦, so ε_0 and C are uniform on 𝒦. ∎
 
-**Remark B.1 (what it says about u_c < u\*).** For u = w(c − 1) ≥ u_c the frozen optimal path never makes a gap negative, so D_b(u*) = 0, J = 0 and |K_F − K_R| ≤ Cε². So at small γ, the gap between u_c and u* of PHASE.md is a second-order effect. A loss of size O(ε²) and a threshold that moves by O(ε) do not contradict each other. Below u_c the first-order term has the sign of J; this sign is proved only at u = 1 (GENERAL_C.md).
+**Remark B.1 (what it says about u_c < u\*).** Here u = w(c − 1) > 0. That the weights for which the frozen optimal path makes a gap negative form an interval (0, u_c) is only checked numerically (c = 1.2, 1.5, 2, 3, 10); for w < 0 the frozen path also goes below 0. For u ≥ u_c the frozen optimal path never makes a gap negative, so D_b(u*) = 0, J = 0 and |K_F − K_R| ≤ Cε². So at small γ, the gap between u_c and u* of PHASE.md is a second-order effect. A loss of size O(ε²) and a threshold that moves by O(ε) do not contradict each other. Below u_c the first-order term has the sign of J; this sign is proved only at u = 1 (GENERAL_C.md).
 
 **Remark B.2 (other noise laws).** The same proof works when ½u² is replaced by a cost ℓ(u) with ℓ(0) = ℓ′(0) = 0 and ℓ″ ≥ μ > 0 on its domain, if two things hold for the frozen problem:
 
@@ -278,14 +278,16 @@ Steps 3 and 4 give K_R = K_F + εΔ(u*)/V + O(ε²) = K_F(1 − 2εJ) + O(ε²).
 
 Strong convexity gives the lower bound: ∫ℓ(u* + v) ≥ K_F − θ*⟨k, v⟩ + (μ/2)‖v‖², and the same completion of the square works with 1/V replaced by θ*. (H2) gives the upper bound: ∫ℓ(tu*) = K_F + (t − 1)θ* + O((t − 1)²), because ∫ℓ′(u*)u* = −θ*⟨k, u*⟩ = θ*. The result is K_R = K_F + εθ*Δ(u*) + O(ε²).
 
-*Scaling for the binary noise.* ξ = ±1/r, so v ∈ (−1/r, 1/r) and Λ*(v) = D(rv), with D(m) the Bernoulli entropy of SEPARATION.md. In the time τ with u = v/a, the cost is ∫ℓ(u) dτ with ℓ(u) = D(ρu)/a and ρ = ar. Its domain is |u| < 1/ρ, and ℓ″(u) = ρ²/(a(1 − ρ²u²)) ≥ ρ²/a. The frozen problem is feasible with a finite value iff ∫|k| > ρ. In that case u*(s) = −tanh(θ′k(s))/ρ for some finite θ′ > 0, so sup|u*| = tanh(θ′‖k‖_∞)/ρ < 1/ρ, and (H1)–(H2) hold. Here the frozen problem depends on a (through ℓ), so the statement is about K_F − K_R at the same a. All constants are uniform for a in a compact subset of (0, 1], so it can be used along the physical relation ε = (1 − a)/a.
+*Scaling for the binary noise.* ξ = ±1/r, so v ∈ [−1/r, 1/r] and Λ*(v) = D(rv), with D(m) the Bernoulli entropy of SEPARATION.md (D(±1) = log 2 is finite, so the domain is closed). In the time τ with u = v/a, the cost is ∫ℓ(u) dτ with ℓ(u) = D(ρu)/a and ρ = ar. Its domain is |u| ≤ 1/ρ, and ℓ″(u) = ρ²/(a(1 − ρ²u²)) ≥ ρ²/a inside. A control that stays at the edge for an infinite time has infinite cost, so the frozen problem has a finite value iff ∫|k| > ρ (strict). In that case u*(s) = −tanh(θ′k(s))/ρ for some finite θ′ > 0, so sup|u*| = tanh(θ′‖k‖_∞)/ρ < 1/ρ, and (H1)–(H2) hold.
+
+Here the frozen problem depends on a (through ℓ), so the statement is about K_F − K_R **at a fixed a**. The constants are uniform for a in a compact subset of {a ∈ (0, 1] : ar < ∫|k|}, and not beyond: when ar ↑ ∫|k|, θ′ → ∞, u* goes to the edge of the domain, (H2) fails and K_F → ∞. For 0 ≤ u ≤ 1 and w ≥ 0, k ≥ 0 and ∫|k| = 1, so the condition is ar < 1. So the statement can be used along the physical relation ε = (1 − a)/a, a → 1, only when r < ∫|k| (r < 1 for these weights). **The binary example of SEPARATION.md and PHASE.md has r = 1 and is not covered when γ → 0**: there the frozen exponent itself blows up (RR, c = 2: K_F = 0.303, 1.53, 1.98, 2.42 for a = 0.2, 0.8, 0.9, 0.95). For this example Remark B.2 only gives the expansion at a fixed a, with ε as a free parameter of the control problem.
 
 ## 5. Scope and what changes in the other files
 
 - **Covered:** one state, two learners with steps α and cα (c > 1), any fixed weight, real and frozen, IID additive noise with Λ finite everywhere: the binary and 65-atom examples of SEPARATION.md and PHASE.md, and Gaussian rewards.
 - **Not covered:** the asynchronous model (the noise selects a coordinate, it is not one additive input), random transitions, and the two-state model of TWO_STATE.md. For the synchronous two-state model the same plan should work (two inputs, Mogulskii in ℝ², contraction in the sup norm across states, a Kalman rank condition for four coordinates), but I did not write it. For these models the one-sided lemma of SEPARATION.md section 4 is still what we have.
 - **PHASE.md:** the rate curves are now numerical values of a proved formula. They are still not certified, because the path search could miss a branch. In the binary example, 0.07315 < V_F − V_R, and the computed value is 0.0732.
-- **Frozen value in closed form:** for the frozen model V_F = sup_{θ≥0}[θ − ∫_0^∞Λ(−θk(t)) dt] (convex duality for a convex cost with one linear constraint), with k(t) = (1 + w)e^{−at} − wc e^{−act} the frozen kernel in the time t. For the binary example this is 0.3031547, and the certified Chernoff bound 0.3031531 is just below it.
+- **Frozen value in closed form:** for the frozen model V_F = sup_{θ≥0}[θ − ∫_0^∞Λ(−θk(t)) dt], with k(t) = (1 + w)e^{−at} − wc e^{−act} the frozen kernel in the time t. By Lemma 3.5 the frozen problem is to minimise the convex functional ∫Λ*(v) under the one linear constraint 1 + ∫k v ≤ 0. Weak duality is the pointwise inequality Λ*(v) + θkv ≥ −Λ(−θk); there is no duality gap because Lemma 3.3 gives a strictly feasible control with finite cost (Slater's condition), and the infimum of the Lagrangian is taken pointwise, v(t) = Λ′(−θk(t)), which is continuous in t (no measurable selection problem). For the binary example this is 0.3031547, and the certified Chernoff bound 0.3031531 is just below it.
 
 ## 6. Numerical checks
 
@@ -307,7 +309,7 @@ So the remainder is really of order ε² and it seems to have a limit (a second-
 
 ## 7. What is left
 
-- Check the theorem numbers in Dembo–Zeitouni, and check that the sup-norm version of Mogulskii there is stated for the polygonal process.
-- Independent review of sections 2 and 3 (the sandwich and the window limit) and of the boundary lemma.
+- Dembo–Zeitouni: Theorems 5.1.2, 4.2.1 and 4.2.13 are confirmed by papers that cite them by number; what Lemma 5.1.4 says exactly (step against polygonal process) is not confirmed yet. I have to check it in the book.
+- A probabilist reads sections 2 and 3 (the sandwich and the window limit) and the boundary lemma.
 - Sign of J(c, w) for u ≠ 1, 0 < u < u_c.
 - One certified example between u_c and u* (c = 1.5, γ = 0.8, u = 2), and the small-ε numbers that compare the two branches.
