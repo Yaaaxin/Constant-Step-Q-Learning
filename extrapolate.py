@@ -121,6 +121,50 @@ def sim(alphas=(0.2, 0.1, 0.07, 0.05), runs=400, T=2_500_000, burn=100_000, seed
     save("sim", {"w": WGRID, "runs": runs, "T": T, "res": out})
 
 
+def sim2(alphas=(0.15, 0.1, 0.07, 0.05), ratios=(1.2, 1.5, 2.0), runs=400, T=2_500_000, burn=100_000, seed=8):
+    """same as sim, but with several second learners (steps c * alpha) on the same trajectory,
+    and the weights on the grid u = w (c - 1)"""
+    rng = np.random.default_rng(seed)
+    al = np.repeat(np.asarray(alphas, float), runs)
+    nr = len(al)
+    rows = np.arange(nr)
+    Q0 = np.tile(P.q_star, (nr, 1))
+    Qc = [Q0.copy() for _ in ratios]
+    U = np.array(UGRID)
+    wrong = np.zeros((len(ratios), nr, len(U)))
+    s = rng.integers(1, 5, size=nr)
+    cnt = 0
+    t0 = time.time()
+    learners = [(Q0, al)] + [(Q, c * al) for Q, c in zip(Qc, ratios)]
+    for t in range(T):
+        x = (s - 1) * 2 + rng.integers(2, size=nr)
+        k = (rng.random(nr) >= P.P1[x]).astype(int)
+        s2 = P.NEXT[x, k]
+        r = P.REW[x, k]
+        base = np.clip((s2 - 1) * 2, 0, 6)
+        ab = P.ABS[s2]
+        for Q, step in learners:
+            vmax = np.where(ab, 0.0, np.maximum(Q[rows, base], Q[rows, base + 1]))
+            Q[rows, x] += step * (r + P.GAMMA * vmax - Q[rows, x])
+        s = np.where(ab, rng.integers(1, 5, size=nr), s2)
+        if t >= burn and t % 10 == 0:
+            g0 = Q0[:, I1W] - Q0[:, I1R]
+            for i, (Q, c) in enumerate(zip(Qc, ratios)):
+                gc = Q[:, I1W] - Q[:, I1R]
+                wrong[i] += (g0[:, None] + (U / (c - 1))[None, :] * (g0 - gc)[:, None]) < 0
+            cnt += 1
+        if t % 500_000 == 0:
+            print(t, f"{time.time() - t0:.0f}s", flush=True)
+    out = {}
+    for i, c in enumerate(ratios):
+        out[str(c)] = {}
+        for j, a in enumerate(alphas):
+            p = wrong[i, j * runs:(j + 1) * runs] / cnt
+            out[str(c)][str(a)] = {"p_wrong": p.mean(axis=0).tolist(), "se": (p.std(axis=0, ddof=1) / np.sqrt(runs)).tolist()}
+            print(c, a, [f"{v:.2e}" for v in out[str(c)][str(a)]["p_wrong"]], flush=True)
+    save("sim2", {"u": UGRID, "runs": runs, "T": T, "res": out})
+
+
 def pred(ws=(0.0, 0.5, 1.0, 1.5), alphas=(0.2, 0.1, 0.07, 0.05, 0.03)):
     """finite alpha: exact mean and variance of the combined gap + exact rate (hybrid2 of rate_markov.py)"""
     jm = RR.JointModel()
@@ -152,4 +196,4 @@ def pred(ws=(0.0, 0.5, 1.0, 1.5), alphas=(0.2, 0.1, 0.07, 0.05, 0.03)):
 
 
 if __name__ == "__main__":
-    {"rate": rate, "sim": sim, "pred": pred}[sys.argv[1]]()
+    {"rate": rate, "sim": sim, "sim2": sim2, "pred": pred}[sys.argv[1]]()
