@@ -16,14 +16,19 @@ SCHEMES = ["real_u0", "frozen_u0", "real_u0.5", "frozen_u0.5", "RR_real", "RR_fr
            "plain_2a/3_real", "plain_2a/3_frozen"]
 
 
-def build_native(destination):
-    source = ROOT / "separation_sim.cpp"
+def build_native(destination, source=None):
+    source = ROOT / "separation_sim.cpp" if source is None else Path(source)
     subprocess.run([os.environ.get("CXX", "g++"), "-O3", "-std=c++17", "-fopenmp",
                     str(source), "-o", str(destination)], check=True)
     return Path(destination)
 
 
-def summarize(raw, bootstrap=3000, bootstrap_seed=71):
+def summarize(raw, bootstrap=3000, bootstrap_seed=71, *, schemes=None, ratios=None,
+              theory=None, frozen_variance=None):
+    names=SCHEMES if schemes is None else schemes
+    comparisons=ratios if ratios is not None else [
+        ("real/frozen_u0",0,1),("real/frozen_u0.5",2,3),
+        ("RR_real/RR_frozen",4,5),("RR_real/plain_2a/3_real",4,6)]
     n = raw["samples_per_run"]
     counts = np.array([[r["counts"] for r in run] for run in raw["records"]], float)
     sums = np.array([[r["sum"] for r in run] for run in raw["records"]], float)
@@ -37,15 +42,17 @@ def summarize(raw, bootstrap=3000, bootstrap_seed=71):
     index = rng.integers(runs, size=(bootstrap, runs))
     # Resample whole runs, jointly over alphas and schemes.
     bp = np.stack([p[idx].mean(axis=0) for idx in index])
-    out = {"config": {k:v for k,v in raw.items() if k != "records"}, "schemes": SCHEMES,
+    if p.shape[2]!=len(names):
+        raise ValueError("scheme labels do not match simulation records")
+    out = {"config": {k:v for k,v in raw.items() if k != "records"}, "schemes": names,
            "uncertainty": {"unit": "independent run", "probability_ci": "Student t, 95%",
                            "ratio_ci": "paired percentile bootstrap, 95%; omitted if any resample has a zero probability", "bootstrap": bootstrap,
                            "bootstrap_seed": bootstrap_seed},
-           "theory": "0.02925 (binomial64) / 0.025 (binary) are asymptotic liminf bounds for alpha*log(ratio), not finite-alpha slopes",
+           "theory": theory if theory is not None else "0.02925 (binomial64) / 0.025 (binary) are asymptotic liminf bounds for alpha*log(ratio), not finite-alpha slopes",
            "rows": [], "per_run": raw["records"]}
     for j, alpha in enumerate(raw["alphas"]):
         row = {"alpha": alpha, "probabilities": {}, "ratios": {}, "moments": {}}
-        for k,name in enumerate(SCHEMES):
+        for k,name in enumerate(names):
             mean = float(p[:,j,k].mean()); se = float(p[:,j,k].std(ddof=1)/np.sqrt(runs))
             boundary=bool(mean==0 or mean==1)
             row["probabilities"][name] = {"mean": mean, "se": se,
@@ -55,8 +62,7 @@ def summarize(raw, bootstrap=3000, bootstrap_seed=71):
             second = float(squares[:,j,k].mean()/n)
             row["moments"][name] = {"mean_gap": gm, "second_moment": second,
                                     "variance": second-gm*gm}
-        for name,num,den in [("real/frozen_u0",0,1),("real/frozen_u0.5",2,3),
-                             ("RR_real/RR_frozen",4,5),("RR_real/plain_2a/3_real",4,6)]:
+        for name,num,den in comparisons:
             pn,pd = p[:,j,num].mean(), p[:,j,den].mean()
             valid = (bp[:,j,num]>0) & (bp[:,j,den]>0)
             ratio = bp[valid,j,num]/bp[valid,j,den]
@@ -70,10 +76,13 @@ def summarize(raw, bootstrap=3000, bootstrap_seed=71):
                      "alpha_log_ratio": float(alpha*np.log(pn/pd)) if pn>0 and pd>0 else None,
                      "alpha_log_ratio_ci95": (alpha*np.quantile(np.log(ratio),[.025,.975])).tolist() if reliable else None}
             row["ratios"][name] = entry
-        r1,r2 = 1-.2*alpha,1-.4*alpha
-        beta=2*alpha/3
-        row["exact_frozen_variance"] = {"RR": 4*alpha**2*(1/(1-r1*r1)+1/(1-r2*r2)-2/(1-r1*r2)),
-                                         "plain_2a/3": beta/(.4-.04*beta)}
+        if frozen_variance is None:
+            r1,r2 = 1-.2*alpha,1-.4*alpha
+            beta=2*alpha/3
+            row["exact_frozen_variance"] = {"RR": 4*alpha**2*(1/(1-r1*r1)+1/(1-r2*r2)-2/(1-r1*r2)),
+                                             "plain_2a/3": beta/(.4-.04*beta)}
+        else:
+            row["exact_frozen_variance"]=frozen_variance(alpha)
         out["rows"].append(row)
     return out
 

@@ -1,0 +1,431 @@
+{
+ "general_c_certificates": [
+  {
+   "c": "6/5",
+   "arithmetic": "rational root brackets; exact fractions except displayed intervals",
+   "entry_z_slow": [
+    0.3401146292954933,
+    0.3401146292954933
+   ],
+   "entry_z_fast": [
+    0.29622082050945175,
+    0.29622082050945175
+   ],
+   "D_slow": [
+    0.08222354453986366,
+    0.08222354453986366
+   ],
+   "D_fast": [
+    0.12405067200366482,
+    0.12405067200366482
+   ],
+   "J_interval": [
+    0.12691209277914212,
+    0.12691209277914212
+   ],
+   "J_lower": "12691209/100000000",
+   "k": "12691209/200000000",
+   "gamma_max": 0.002552995866921447,
+   "gamma_max_exact": "12691209/4971104405",
+   "r_squared_cap": "1/16",
+   "r_squared_over_gamma_max": 0.0949874062035124,
+   "r_squared_over_gamma_max_exact": "18389561841/193600000000",
+   "exponent_gain_over_gamma_r_squared": 0.05816804125,
+   "exponent_gain_over_gamma_r_squared_exact": "46534433/800000000",
+   "fourth_control_integral_upper_coefficient": "2662/483",
+   "matched_plain_step_over_alpha": "6/11",
+   "claim": "for fixed parameters in the stated region, liminf alpha*log(p_RR_real/p_reference) >= gain*gamma*r^2",
+   "reference": [
+    "RR_frozen",
+    "real_plain_step_calpha/(c+1)"
+   ],
+   "scope": "algebraic constants; analytic all-real-c sign proof in GENERAL_C.md"
+  },
+  {
+   "c": "3/2",
+   "arithmetic": "rational root brackets; exact fractions except displayed intervals",
+   "entry_z_slow": [
+    0.41009705080055187,
+    0.41009705080055187
+   ],
+   "entry_z_fast": [
+    0.3116515138991168,
+    0.3116515138991168
+   ],
+   "D_slow": [
+    0.06196843494267591,
+    0.06196843494267591
+   ],
+   "D_fast": [
+    0.1544578904041239,
+    0.1544578904041239
+   ],
+   "J_interval": [
+    0.12301047598022004,
+    0.12301047598022004
+   ],
+   "J_lower": "12301047/100000000",
+   "k": "12301047/200000000",
+   "gamma_max": 0.005446985447961279,
+   "gamma_max_exact": "12301047/2258321987",
+   "r_squared_cap": "1/16",
+   "r_squared_over_gamma_max": 0.091335273975,
+   "r_squared_over_gamma_max_exact": "3653410959/40000000000",
+   "exponent_gain_over_gamma_r_squared": 0.0512543625,
+   "exponent_gain_over_gamma_r_squared_exact": "4100349/80000000",
+   "fourth_control_integral_upper_coefficient": "500/99",
+   "matched_plain_step_over_alpha": "3/5",
+   "claim": "for fixed parameters in the stated region, liminf alpha*log(p_RR_real/p_reference) >= gain*gamma*r^2",
+   "reference": [
+    "RR_frozen",
+    "real_plain_step_calpha/(c+1)"
+   ],
+   "scope": "algebraic constants; analytic all-real-c sign proof in GENERAL_C.md"
+  },
+  {
+   "c": "2",
+   "arithmetic": "rational root brackets; exact fractions except displayed intervals",
+   "entry_z_slow": [
+    0.5,
+    0.5
+   ],
+   "entry_z_fast": [
+    0.3333333333333333,
+    0.3333333333333333
+   ],
+   "D_slow": [
+    0.041666666666666664,
+    0.041666666666666664
+   ],
+   "D_fast": [
+    0.19753086419753085,
+    0.19753086419753085
+   ],
+   "J_interval": [
+    0.11419753086419752,
+    0.11419753086419752
+   ],
+   "J_lower": "11419753/100000000",
+   "k": "11419753/200000000",
+   "gamma_max": 0.008468757095634305,
+   "gamma_max_exact": "11419753/1348456789",
+   "r_squared_cap": "1/16",
+   "r_squared_over_gamma_max": 0.08326903229166667,
+   "r_squared_over_gamma_max_exact": "79938271/960000000",
+   "exponent_gain_over_gamma_r_squared": 0.04282407375,
+   "exponent_gain_over_gamma_r_squared_exact": "34259259/800000000",
+   "fourth_control_integral_upper_coefficient": "162/35",
+   "matched_plain_step_over_alpha": "2/3",
+   "claim": "for fixed parameters in the stated region, liminf alpha*log(p_RR_real/p_reference) >= gain*gamma*r^2",
+   "reference": [
+    "RR_frozen",
+    "real_plain_step_calpha/(c+1)"
+   ],
+   "scope": "algebraic constants; analytic all-real-c sign proof in GENERAL_C.md"
+  },
+  {
+   "c": "3",
+   "arithmetic": "rational root brackets; exact fractions except displayed intervals",
+   "entry_z_slow": [
+    0.6180339887498949,
+    0.6180339887498949
+   ],
+   "entry_z_fast": [
+    0.36602540378443865,
+    0.36602540378443865
+   ],
+   "D_slow": [
+    0.02254248593736856,
+    0.02254248593736856
+   ],
+   "D_fast": [
+    0.26105715851498695,
+    0.26105715851498695
+   ],
+   "J_interval": [
+    0.09671485035144063,
+    0.09671485035144063
+   ],
+   "J_lower": "1934297/20000000",
+   "k": "1934297/40000000",
+   "gamma_max": 0.010903057710149267,
+   "gamma_max_exact": "1934297/177408673",
+   "r_squared_cap": "1/16",
+   "r_squared_over_gamma_max": 0.06800262890625,
+   "r_squared_over_gamma_max_exact": "17408673/256000000",
+   "exponent_gain_over_gamma_r_squared": 0.03223828333333333,
+   "exponent_gain_over_gamma_r_squared_exact": "1934297/60000000",
+   "fourth_control_integral_upper_coefficient": "64/15",
+   "matched_plain_step_over_alpha": "3/4",
+   "claim": "for fixed parameters in the stated region, liminf alpha*log(p_RR_real/p_reference) >= gain*gamma*r^2",
+   "reference": [
+    "RR_frozen",
+    "real_plain_step_calpha/(c+1)"
+   ],
+   "scope": "algebraic constants; analytic all-real-c sign proof in GENERAL_C.md"
+  },
+  {
+   "c": "5",
+   "arithmetic": "rational root brackets; exact fractions except displayed intervals",
+   "entry_z_slow": [
+    0.741270910566002,
+    0.741270910566002
+   ],
+   "entry_z_fast": [
+    0.4066739512028216,
+    0.4066739512028216
+   ],
+   "D_slow": [
+    0.00965114404599347,
+    0.00965114404599347
+   ],
+   "D_fast": [
+    0.33512534529987037,
+    0.33512534529987037
+   ],
+   "J_interval": [
+    0.07171740626747576,
+    0.07171740626747576
+   ],
+   "J_lower": "358587/5000000",
+   "k": "358587/10000000",
+   "gamma_max": 0.011030015310007113,
+   "gamma_max_exact": "119529/10836703",
+   "r_squared_cap": "1/16",
+   "r_squared_over_gamma_max": 0.0478116,
+   "r_squared_over_gamma_max_exact": "119529/2500000",
+   "exponent_gain_over_gamma_r_squared": 0.02151522,
+   "exponent_gain_over_gamma_r_squared_exact": "1075761/50000000",
+   "fourth_control_integral_upper_coefficient": "81/20",
+   "matched_plain_step_over_alpha": "5/6",
+   "claim": "for fixed parameters in the stated region, liminf alpha*log(p_RR_real/p_reference) >= gain*gamma*r^2",
+   "reference": [
+    "RR_frozen",
+    "real_plain_step_calpha/(c+1)"
+   ],
+   "scope": "algebraic constants; analytic all-real-c sign proof in GENERAL_C.md"
+  }
+ ],
+ "general_c_ode_checks": [
+  {
+   "c": 1.2,
+   "gamma": 0.002042396693537158,
+   "r": 0.009848907664246951,
+   "eta": 0.9998701323422322,
+   "ode": {
+    "g_slow": 0.0002977958860822494,
+    "g_fast": 0.000383217510938778,
+    "RR": -0.00012931223820039344,
+    "tau_horizon": 24.0,
+    "max_step_tau": 0.02,
+    "rtol": 2e-12
+   },
+   "analytic_endpoint_upper": -7.79471730718017e-05,
+   "frozen_exponent_lower": 0.00017747192410491573,
+   "control_cost_upper": 0.0001774315933376574,
+   "guaranteed_ratio_liminf": 1.152393155152219e-08
+  },
+  {
+   "c": 1.5,
+   "gamma": 0.004357588358369024,
+   "r": 0.014106763033770457,
+   "eta": 0.9997308124956501,
+   "ode": {
+    "g_slow": 0.0005391929042732531,
+    "g_fast": 0.0009421365227795051,
+    "RR": -0.0002666943327392507,
+    "tau_horizon": 24.0,
+    "max_step_tau": 0.02,
+    "rtol": 2e-12
+   },
+   "analytic_endpoint_upper": -0.00016163031682934294,
+   "frozen_exponent_lower": 0.0003302226664692157,
+   "control_cost_upper": 0.0003300671297207151,
+   "guaranteed_ratio_liminf": 4.4445907733312865e-08
+  },
+  {
+   "c": 2.0,
+   "gamma": 0.006775005676507444,
+   "r": 0.016795061274870706,
+   "eta": 0.9996105167920587,
+   "ode": {
+    "g_slow": 0.0006716876067598787,
+    "g_fast": 0.0017270621749312133,
+    "RR": -0.0003836869614114559,
+    "tau_horizon": 24.0,
+    "max_step_tau": 0.02,
+    "rtol": 2e-12
+   },
+   "analytic_endpoint_upper": -0.0002339555998091672,
+   "frozen_exponent_lower": 0.00042024454456740805,
+   "control_cost_upper": 0.00041995817147897447,
+   "guaranteed_ratio_liminf": 8.183909666896627e-08
+  },
+  {
+   "c": 3.0,
+   "gamma": 0.008722446168119414,
+   "r": 0.01722134242626525,
+   "eta": 0.9995744935061216,
+   "ode": {
+    "g_slow": 0.0006219805336106158,
+    "g_fast": 0.0026995886761854984,
+    "RR": -0.00041682353767682546,
+    "tau_horizon": 24.0,
+    "max_step_tau": 0.02,
+    "rtol": 2e-12
+   },
+   "analytic_endpoint_upper": -0.00025567830786019357,
+   "frozen_exponent_lower": 0.0003919837048991891,
+   "control_cost_upper": 0.0003916918905492272,
+   "guaranteed_ratio_liminf": 8.339580596456195e-08
+  },
+  {
+   "c": 5.0,
+   "gamma": 0.00882401224800569,
+   "r": 0.014523948223481603,
+   "eta": 0.9996807654625338,
+   "ode": {
+    "g_slow": 0.0004042898387806186,
+    "g_fast": 0.003269715169834052,
+    "RR": -0.00031206649398273975,
+    "tau_horizon": 24.0,
+    "max_step_tau": 0.02,
+    "rtol": 2e-12
+   },
+   "analytic_endpoint_upper": -0.00019182492321733827,
+   "frozen_exponent_lower": 0.00025090042811928517,
+   "control_cost_upper": 0.0002507602855450096,
+   "guaranteed_ratio_liminf": 4.0048041060359434e-08
+  }
+ ],
+ "two_state_certificate": {
+  "model": "two states, A swaps states, B terminates at .5, independent binary A rewards, synchronous Q-learning",
+  "gamma": 0.875,
+  "eta": 0.96,
+  "A_reward_mean": 0.06375,
+  "A_rewards": [
+   0.05375,
+   0.07375
+  ],
+  "optimal_Q_A": 0.51,
+  "B_value": 0.5,
+  "paths": [
+   {
+    "speed": 1,
+    "entry_z": [
+     0.5458758547680685,
+     0.5458758547680685
+    ],
+    "return_z": [
+     0.8540143514248116,
+     0.8540143514248116
+    ],
+    "terminal_gap": [
+     0.09058117617919008,
+     0.09058117617919008
+    ]
+   },
+   {
+    "speed": 2,
+    "entry_z": [
+     0.35486188443550487,
+     0.35486188443550487
+    ],
+    "return_z": [
+     0.8208980175040944,
+     0.8208980175040944
+    ],
+    "terminal_gap": [
+     0.1825192354806429,
+     0.1825192354806429
+    ]
+   }
+  ],
+  "infinite_control_RR_endpoint": [
+   -0.001356883122262731,
+   -0.0013568831222627283
+  ],
+  "T": 96,
+  "finite_start_output_error_upper": 0.0001728,
+  "initial_ball_output_error_upper": 3e-05,
+  "certified_terminal_RR_upper": -0.0011540831222627281,
+  "control_cost_upper": 0.34752873088052916,
+  "control_cost_upper_exact": "105084/302375",
+  "frozen_full_policy_exponent_lower": 0.3515625,
+  "frozen_full_policy_exponent_lower_exact": "45/128",
+  "stationary_full_policy_ratio_liminf_lower": 0.0040337691194708555,
+  "stationary_full_policy_ratio_liminf_lower_exact": "156123/38704000",
+  "scope": "rational endpoint and entropy certificate; stationary proof in TWO_STATE.md"
+ },
+ "two_state_ode": {
+  "true_binary_entropy_cost_two_streams": 0.34689331346563607,
+  "paths": [
+   {
+    "initial": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "terminal_states": [
+     [
+      0.09058117618345568,
+      0.09058117618345568
+     ],
+     [
+      0.18251923548115656,
+      0.18251923548115656
+     ]
+    ],
+    "RR_gaps": [
+     -0.0013568831142451998,
+     -0.0013568831142451998
+    ]
+   },
+   {
+    "initial": [
+     0.0,
+     2.0,
+     2.0,
+     0.0
+    ],
+    "terminal_states": [
+     [
+      0.09058117618392393,
+      0.09058117618392393
+     ],
+     [
+      0.1825192354806641,
+      0.1825192354806641
+     ]
+    ],
+    "RR_gaps": [
+     -0.0013568831128162318,
+     -0.0013568831128162318
+    ]
+   },
+   {
+    "initial": [
+     2.0,
+     0.0,
+     0.0,
+     2.0
+    ],
+    "terminal_states": [
+     [
+      0.09058117618392393,
+      0.09058117618392393
+     ],
+     [
+      0.1825192354806641,
+      0.1825192354806641
+     ]
+    ],
+    "RR_gaps": [
+     -0.0013568831128162318,
+     -0.0013568831128162318
+    ]
+   }
+  ]
+ }
+}

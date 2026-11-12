@@ -219,6 +219,10 @@ The files retain each run's counts; serial observations are not treated as indep
 
 For `toy2d.py`, the old RR control missed the error set when replayed from exact q*. Truncating the grazing path and strengthening its log tilt by 0.5% now reaches a strict gap -.005 at actual entropy cost .4401724, confirmed by independent RK4 replay. The frozen lower bound is still a grid check, so that toy's separation remains numerical.
 
+The next extension is [GENERAL_C.md](GENERAL_C.md): an analytic signed-memory identity proves the relevant coefficient is positive for **every fixed real c>1**. It yields computable sufficient regions for gamma and gap/noise ratio, with frozen RR and a variance-matched real plain learner as references. The leading-variance-optimal extrapolation weight is exactly the RR weight in this additive model; the theorem applies to that weight. The constants are conservative and depend on c.
+
+[TWO_STATE.md](TWO_STATE.md) gives a structural extension with independent binary reward noise at two states, deterministic A transitions between them, and synchronous generative-model updates. The paired stochastic system has four coordinates. A rational witness proves a **full-policy** error probability-ratio exponent at least .0040337691 (real RR against frozen RR or the real plain learner at 2alpha/3). At alpha=.05, paired simulation gives ratios 8.304 [7.388,9.363] and 10.046 [9.235,10.948], respectively. The actual random process does not remain on the symmetric subspace used for the controlled mean witness.
+
 ## What's next
 
 - **Independent proof review and structural transfer.** Check the probability argument and explicit remainder in SEPARATION.md, then test the recovery mechanism on additional MDP structures. The general tabular stationary LDP remains a separate objective; it is not needed for the new concrete separation theorem.
@@ -258,6 +262,10 @@ paired_separation.py, separation_sim.cpp   paired stationary simulation with run
 replay_controls.py    exact-q* open-loop replay and independent fixed-step verification for toy2d
 result_io.py     atomic JSON saving and closed-stdout handling
 test_separation.py    focused proof, simulation, replay and output regressions
+GENERAL_C.md, TWO_STATE.md   all-c sign theorem and independent-noise two-state full-policy proof
+switching_theory.py   rational certificates and controlled-path checks for these extensions
+paired_two_state.py, two_state_sim.cpp   paired four-dimensional synchronous simulation
+test_switching_theory.py    independent quadrature, full-matrix covariance and original-Q replay checks
 RELATED_WORK.md  what is new and what is not, claim by claim
 summary_fig.py, fig_onetraj.py   figures, they only read the json
 results/         all the numbers (json)

@@ -5,6 +5,8 @@ The fraction computations certify the endpoint and cost inequalities, not the pr
 lemmas. Those lemmas are proved below. The ODE integrations and simulations are independent
 checks. This is a different MDP from the random-transition model in `toy2d.py`; its grid-based
 subsolution and shooting rates are not used in this proof.
+The extensions [GENERAL_C.md](GENERAL_C.md) and [TWO_STATE.md](TWO_STATE.md) establish an
+all-real-c sign criterion and a four-coordinate, independently noisy full-policy example.
 
 ## 1. Model and statements
 
@@ -38,7 +40,7 @@ $$
 |\mathbb E P(g_{R,1},g_{R,2})-\mathbb E P(g_{F,1},g_{F,2})|=o(\alpha^m).
 $$
 
-Both centered pairs, divided by $\sqrt\alpha$, have the same Gaussian limit with
+Both pairs centered at the equilibrium $(1,1)$, divided by $\sqrt\alpha$, have the same Gaussian limit with
 $\Sigma_{ij}=b_i b_j/[a r^2(b_i+b_j)]$, $(b_1,b_2)=(1,2)$.
 Real RR and the real single learner at $2\alpha/3$ have the same leading variance
 $\alpha/(3ar^2)$. This last comparison matches leading variance, not all moments.
@@ -154,27 +156,42 @@ These probability upper bounds do not assert that L is the exact frozen rate.
 
 ## 4. A shared-control probability lemma
 
-Suppose a bounded continuous family of common innovation laws $\nu_t$, on [-T,0],
-has the following properties. Its controlled ODE, started at any x in K, ends with
+For this lemma, let the innovation alphabet be finite, with baseline probabilities p0>0.
+Let the common innovation laws $\nu_t$, on [-T,0], be Lipschitz in time and uniformly
+positive on that alphabet. Suppose their controlled ODE, started at any x in K, ends with
 $h<-m<0$; its entropy cost is $U=\int_{-T}^0D(\nu_t\Vert p_0)dt$; and its
-log likelihood ratios are bounded. The examples below have strictly positive atom
-probabilities, so the last condition holds. Then
+log likelihood ratios are bounded. The controls below satisfy these sufficient hypotheses.
+Vector innovations on a finite product alphabet are allowed. Then
 
 $$
 \liminf_{\alpha\downarrow0}\alpha\log p_R^\alpha\ge-U.
 $$
 
-Proof: take N=floor(T/alpha), $t_k=-T+k\alpha$, and change only the common sample law at
+Proof: fix T,m and the control before sending alpha to zero. Take N=floor(T/alpha),
+$t_k=-T+k\alpha$, and change only the common sample law at
 step k to $\nu_{t_k}$. The two learners do not receive independent controls. Under this
-product measure Q, the centered cumulative increments multiplied by alpha form a bounded
-martingale whose maximal squared norm has expectation O(alpha), uniformly on K. Discrete
-Gronwall, the global Lipschitz drift, and convergence of Euler/Riemann sums imply uniform
-in-probability tracking of the controlled ODE. The terminal time differs from zero by at most
-alpha, which does not affect its strict margin. Thus $\inf_{x\in K}Q_x(E)\to1$.
+product measure Q write the joint increment as F(x,Z), and its controlled expectation as
+$\bar F_t(x)$. On a compact invariant region containing K, F is bounded and Lipschitz in x.
+For the additive-noise constructions, bounded controls preserve such a region. Define
+
+$$
+M_n=\alpha\sum_{k<n}[F(X_k,Z_k)-\bar F_{t_k}(X_k)].
+$$
+
+Doob's inequality gives $\mathbb E_Q\max_{n\le N}\|M_n\|^2\le C_M T\alpha$, uniformly
+over K. Comparing the recursion and the ODE at mesh times, discrete Gronwall bounds their
+maximum distance by $e^{L_xT}(\max\|M_n\|+C_E\alpha)$. The constant C_E includes the
+Euler quadrature error and the last interval of length at most alpha; time Lipschitzness
+supplies this O(alpha) deterministic error. The readout is Lipschitz, so for sufficiently
+small alpha, $\sup_{x\in K}Q_x(E^c)\le C_1\alpha/m^2$. All constants may depend on the
+fixed model, control and T, but not on x or alpha. This proves the required uniform tracking.
 
 For $\ell_\alpha=\sum_{k<N}\log[\nu_{t_k}(Z_k)/p_0(Z_k)]$, bounded independent summands
-give $\alpha\mathbb E_Q\ell_\alpha\to U$ and
-$\operatorname{Var}_Q(\alpha\ell_\alpha)=O(\alpha)$. Therefore, uniformly on K,
+give $\alpha\mathbb E_Q\ell_\alpha=U+O(\alpha)$ and
+$\operatorname{Var}_Q(\alpha\ell_\alpha)\le C_L T\alpha$. For every fixed epsilon>0,
+Chebyshev then bounds $Q(\alpha\ell_\alpha>U+\varepsilon)$ by
+$C_2\alpha/\varepsilon^2$ for sufficiently small alpha. This likelihood depends only on
+the innovation sequence, so the same estimate holds for every initial point in K. Therefore,
 
 $$
 P_x(E)\ge e^{-(U+\varepsilon)/\alpha}
@@ -183,7 +200,17 @@ Q_x(E\cap\{\alpha\ell_\alpha\le U+\varepsilon\})
 $$
 
 Stationarity gives $p_R^\alpha=\int P_x(E)\pi_R^\alpha(dx)$; restrict this integral to K,
-whose probability tends to one by Section 2, then let epsilon go to zero. No stationary
+whose probability is at least $1-C_0\alpha$ by Section 2. More explicitly, for sufficiently
+small alpha depending on the fixed T,m,epsilon,
+
+$$
+p_R^\alpha\ge(1-C_0\alpha)e^{-(U+\varepsilon)/\alpha}
+\left[1-C_1\alpha/m^2-C_2\alpha/\varepsilon^2\right].
+$$
+
+The factors in brackets are positive eventually and contribute zero to the alpha-scaled
+logarithm. Take liminf and then let epsilon go to zero. This also makes explicit that the
+initial stationary mass has not been assigned a free exponential cost. No stationary
 LDP, optimal-path uniqueness, ellipticity, or soft-max limit is used.
 
 Combining this lemma with Section 3 gives both ratio bounds with constant L-U.
@@ -317,6 +344,12 @@ is then at least k epsilon/4, the finite cost is <=U_infinity, and control proba
 bounded away from zero. Section 4 applies without a limiting control or an uncharged initial
 offset. Combining it with Section 3 proves Theorem 3, for each fixed parameter pair.
 
+The all-c extension uses the identity
+$P_1-z^{c-1}P_c=(1-z^{c-1})[1-(c+1)(z-z^c)/(c-1)]>0$ to establish a signed memory
+coefficient for every fixed c>1; see GENERAL_C.md. TWO_STATE.md then supplies a different
+MDP with independent noise at two states, where the full-policy probability ratio has an
+algebraically certified positive liminf lower bound. Its synchronous sampling is stated explicitly.
+
 ## 7. Numerical checks and reproduction
 
 ```bash
@@ -381,8 +414,8 @@ monotone coupling instead gives real error <= frozen error. The opposite RR beha
 the signed combination. The weak-feedback region is sufficient, not a phase boundary; the
 gamma=.8 example shows it is not necessary.
 
-Before turning this into a submission: independently review the probability proof and the
-weak-feedback remainder; test the same recovery mechanism on MDPs not used to design the
-control; and finish related-work positioning. The original toy's global frozen certificate,
+Before turning this into a submission: independently review the probability proof, all-c sign
+argument and parameter-region remainder; examine asynchronous multi-state sampling and
+finish related-work positioning. The original toy's global frozen certificate,
 exact optimal rates, optimal-weight theory, Markov sampling and time averaging are separate
 unfinished claims. None is silently assumed in Theorems 1--3.
