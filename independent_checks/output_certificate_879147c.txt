@@ -1,0 +1,24 @@
+control: 4000 cells of length 0.02, means in [-0.329803, -6.024e-08]
+
+1. discrete recursion of the algorithm with the tilted mean, real max, steps alpha and 2 alpha
+   alpha = 0.02: end g = [-0.00032878  0.00123078], 2 g1 - g2 = -1.8883e-03
+   alpha = 0.005: end g = [-0.00014534  0.00020265], 2 g1 - g2 = -4.9332e-04
+   alpha = 0.001: end g = [-9.53794803e-05 -6.59980497e-05], 2 g1 - g2 = -1.2476e-04
+   alpha = 0.0002: end g = [-8.53383356e-05 -1.19453410e-04], 2 g1 - g2 = -5.1223e-05
+   certificate boxes: g1 in [-8.28789708e-05 -8.27724530e-05], g2 in [-0.0001328 -0.0001328]; read-out <= -3.2742e-05
+
+2. exact cell-by-cell flow in mpmath (30 digits) from 300 random points of K, the 4 corners and (1, 1)
+   largest 2 g1 - g2 at the end over 305 starts: -3.27418235908e-5 (certified < -3.27418e-5)
+
+3. cost with logarithms
+   int D = 0.2299978585531937; certified enclosure [0.2299978585531392, 0.2299978585531948]
+
+4. log cosh x <= x^2/2 - x^4/12 + x^6/45
+   smallest difference on [0.2, 50] (floating point, 400001 points): 1.705e-08
+   on (0, 0.2] (60 digits, 2000 points): smallest difference / x^8 = 0.0066597194 (Taylor: 17/2520 = 0.00674603)
+
+5. moments and Chernoff bounds, numerical integration
+   RR: M = ['1.66666666667', '0.285714285714', '0.0577200577201'] vs [1.6666666666666667, 0.2857142857142857, 0.05772005772005772]; bound L = 0.303153117606009; exact Chernoff exponent of the limit filter 0.303154742206 at theta 0.61276098
+   plain 2a/3: M = ['1.66666666667', '0.37037037037', '0.109739368999'] vs [1.6666666666666667, 0.37037037037037035, 0.10973936899862825]; bound L = 0.304097724731778; exact Chernoff exponent of the limit filter 0.304102665452 at theta 0.61662243
+
+   certified ratio bound 0.073155259053 = 0.303153117606 - 0.229997858553
