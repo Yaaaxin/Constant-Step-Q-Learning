@@ -33,7 +33,7 @@ Main line since 12 Nov (morning): **freezing the policy is exact for the rate of
 
 What is done for it (all in `results/extrapolate_results.json` unless said):
 - `corner`: cost J(0,0) of the two gaps at zero together + weight from the multipliers. Frozen: 0.53829, u = 0.7235. Real max: 0.50574, u = 0.796 (tau = 0.01).
-- `tau_check`: the same temperatures (0.3, 0.1, 0.03, 0.01) for every weight, c = 2. Done for u = 0.8, 0.725, 0.638 (all temperatures) and RR at tau = 0.01 (0.48587). u = 0.9 and 0.5 failed with the mesh limit of 15000 nodes, I only have them at tau = 0.1 (key `maxpath_scan`: 0.5013 and 0.4819).
+- `tau_check`: the same target temperatures (0.3, 0.1, 0.03, 0.01) for every weight, c = 2. Low-temperature results are saved for u = 0.8, 0.725, 0.638 and RR (u = 1). **RR at tau = 0.01 is done: I = 0.4858736105657127**, a numerical estimate with the real max smoothed at this temperature; source: `tau_check["2.0"]["1.0"]["tau0.01"]` in `results/extrapolate_results.json`. This does not mean that every intermediate temperature is solved: the RR entries at tau = 0.3, 0.1 and 0.03 in `tau_check` are null. u = 0.9 and 0.5 failed with the mesh limit of 15000 nodes; I only have them at tau = 0.1 (key `maxpath_scan`: 0.5013 and 0.4819).
 - `sim2_frozen`: frozen algorithm on the same trajectories as `sim2`. P(real)/P(frozen) = 1.00 for u = 0 and grows with 1/alpha for 0 < u <= 1, slopes equal to the rate differences.
 - `results/maxpath_tabular_results.json`: Garnet 72, iid. Rates done (plain unchanged, RR 0.4051 -> 0.3726, corner 0.4076 -> 0.3735). Paired simulation done and in the README (ratio 0.97 for plain, slopes 0.033-0.035 for u in 0.8-1, like the rate differences).
 
@@ -45,7 +45,7 @@ Corrections asked by the review of 12 Nov, done in the README:
 THEORY.md (12 Nov): first exit (Prop. 1), decomposition (Prop. 2), quasi-concavity (Prop. 3), corner bound + sufficient condition + counter-example (Prop. 4). Checks in `theory_checks.py`. `toy2d.py` is the 2-D model of THEORY section 5 (global computation with the fan of optimal paths + paired simulation): see the json `results/toy2d_results.json` if it exists, otherwise it was not run yet.
 
 To do next:
-- finish tau_check for RR (maybe a geometric mesh or a homotopy in u from 0.9).
+- complete the missing `tau_check` entries (RR intermediate temperatures, and the low-temperature u = 0.9 and 0.5 points), if needed, using a geometric mesh or a homotopy in u. The RR endpoint at tau = 0.01 is already saved; it is not an unfinished run.
 - a second MDP with a simulation that is clean enough to read the slope; then c = 1.2 with the real max.
 - write the statement of item 18 as a proposition with its assumptions, and look for a counter-example (two local minimisers) to know if the assumptions matter.
 - prediction at finite alpha with the real-max rate curve (the `pred` key uses the frozen rate and is too low).
