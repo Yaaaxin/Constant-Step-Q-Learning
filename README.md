@@ -5,7 +5,9 @@ Distribution à l'état stationnaire de l'apprentissage Q à pas constant
 
 This is a small research project I do on the side of my M2 (Mathematics & Statistical Learning, UVSQ / Paris-Saclay). It's a work in progress, so the numbers and the text can still change.
 
-**Short version of what I have now:** the Gaussian approximation gets the variance of Q-learning exactly right and can still be wrong on the probability of a wrong decision by a factor 17 (student dilemma) or more. The reason is that this probability is a large deviation, and its exponential rate is not the Gaussian one. On 200 random MDPs the true rate is more than 10% away from the Gaussian rate in two thirds of the cases, sometimes below (errors much more frequent than predicted), sometimes above. What decides is mostly the correlation between the noise of the target and the random bootstrap term: a greedy action that can come back to its own state has a heavy tail on the side of "staying". With the exact rate (optimal paths of a Hamiltonian system) plus a few exact moments, I predict the decision error of real Q-learning within a few % with iid sampling, on the student dilemma and on 4 random MDPs, and within ~20% with one trajectory (40% at the smallest α), without simulating anything. The same tools explain why Richardson-Romberg extrapolation makes decisions worse for big α and much better for small α, and they give an extrapolation designed for decisions: with a second learner on the same trajectory and a weight between one half and three quarters of Richardson-Romberg, real Q-learning makes up to 17 times less wrong decisions than plain Q-learning and 3 times less than Richardson-Romberg in my simulations (Part 4). In the limit α → 0 the gain over Richardson-Romberg is smaller (a factor 1.5 at α = 0.05), and there the max of Q-learning changes the rate, which it does not for one learner.
+**Short version of what I have now:** the Gaussian approximation gets the variance of Q-learning exactly right and can still be wrong on the probability of a wrong decision by a factor 17 (student dilemma) or more. The reason is that this probability is a large deviation, and its exponential rate is not the Gaussian one. On 200 random MDPs the true rate is more than 10% away from the Gaussian rate in two thirds of the cases, sometimes below (errors much more frequent than predicted), sometimes above. What decides is mostly the correlation between the noise of the target and the random bootstrap term: a greedy action that can come back to its own state has a heavy tail on the side of "staying". With the exact rate (optimal paths of a Hamiltonian system) plus a few exact moments, I predict the decision error of real Q-learning within a few % with iid sampling, on the student dilemma and on 4 random MDPs, and within ~20% with one trajectory (40% at the smallest α), without simulating anything. The same tools explain why Richardson-Romberg extrapolation makes decisions worse for big α and much better for small α.
+
+**What I think is the main result (Part 4):** when two learners with different steps are combined, one of them crosses its own policy boundary before the combined estimate makes a wrong decision. The usual linearisation with a frozen policy is exact for the rate of one learner, but for the combination it gets the exponent itself wrong (0.534 instead of 0.498 for the smallest-variance weight, 0.497 instead of 0.486 for Richardson-Romberg). Simulations of the real and of the frozen algorithm on the same trajectories show the same differences, and so does a second MDP. As an application: the best weight for decisions is the one where the two gaps reach zero together, it can be read from one optimal path, and it is neither the Richardson-Romberg weight nor the smallest-variance one.
 
 ## How it started
 
@@ -108,39 +110,81 @@ One thing I did not expect: in these MDPs the skewness of the target noise itsel
 
 **Where this leaves the claim.** It is not "Q-learning has heavy tails". It is: the probability of a wrong decision is governed by a rate that the Gaussian gets wrong in both directions, the sign and the size can be read on the MDP (skewness of the targets + who bootstraps on whom), and the exact rate can be computed and checked.
 
-## Part 4: an extrapolation made for decisions
+## Part 4: when freezing the policy gets the exponent wrong
 
-Richardson-Romberg takes 2Q_α − Q_2α because it cancels the bias of the *values*. But a wrong decision is a large deviation, so the weight should be chosen for the tail, not for the bias. I look at the family
+This is now the main line of the project. Everything before used the linearised recursion, where the bootstrap term always uses π*(s') ("frozen policy"). For one learner this is harmless. For a combination of learners it is not, and the error is in the exponent.
 
-    Q_w = Q_α + w (Q_α − Q_cα),        u = w (c − 1)        (u = 0: plain, u = 1: Richardson-Romberg)
+The setting: a second learner Q_cα with the step cα on the *same* trajectory (no extra sample), and the combined estimate
 
-where Q_cα learns with the step cα on the *same* trajectory (no extra sample). Three ways to choose u: cancel the bias (u = 1), minimise the variance of the combined gap (Gaussian criterion), maximise the exact rate. Student dilemma, one trajectory, uniform actions.
+    Q_w = Q_α + w (Q_α − Q_cα),        u = w (c − 1)        (u = 0: plain Q-learning, u = 1: Richardson-Romberg)
+
+Student dilemma, one trajectory, uniform actions, decisions in state 1.
 
 ![extrapolate](figures/extrapolate.png)
 
-**14. The three criteria, in the limit α → 0** (exact rates, P ≈ exp(−I/α)). First for the linearised recursion, like everywhere above:
+**14. The mechanism.** For one learner, before its gap reaches 0 the greedy action is π*, so the max does nothing on the way to the wrong decision, and the frozen model has the right rate. For Q_w the wrong decision is "the *combined* gap reaches 0", and nothing prevents one learner from crossing its own policy boundary earlier. It does: on the cheapest path (item 18) the gap of Q_α goes 0.38 below zero and the gap of Q_2α 1.42 below zero, before both come back to zero at the end. On that part of the path the real algorithm bootstraps on the other action, so the frozen model does not have the right dynamics exactly where it matters.
 
-| linearised | c = 2 | c = 1.5 | c = 1.2 |
+**15. Numerical estimates of the rate with the real max.** In `maxpath.py` the Hamiltonian keeps the max, smoothed with a temperature τ, and the path is followed down to τ = 0.01 (the rates change by less than 10⁻⁴ between τ = 0.03 and 0.01, the same temperatures for every weight now). These are numerical estimates, not a theorem. c = 2:
+
+| u | frozen policy | real max (τ = 0.01) | difference |
 |---|---|---|---|
-| plain Q_α | 0.382 | 0.382 | 0.382 |
-| Richardson-Romberg (u = 1) | 0.497 | 0.543 | 0.592 |
-| smallest variance (u = 0.64, 0.67, 0.70) | 0.5345 | 0.5896 | 0.6465 |
-| best rate (u = 0.72, 0.75, 0.77) | 0.5383 | 0.5938 | 0.6510 |
+| 0 (plain) | 0.38187 | 0.38188 | 0 |
+| 0.64 (smallest variance) | 0.5345 | 0.4979 | 0.037 |
+| 0.725 | 0.5383 | 0.5040 | 0.034 |
+| 0.8 | 0.5350 | 0.5057 | 0.029 |
+| 1 (Richardson-Romberg) | 0.4970 | 0.486 (τ = 0.03) | 0.011 |
 
-But with two learners the linearisation is not exact anymore (item 18), so here are the rates with the real max, for c = 2:
+Nothing changes for one learner, and every combination I tried has a smaller rate than the frozen model says.
 
-| real max, c = 2 | u | rate |
+**16. The simulations see the same thing.** I ran the real algorithm and the frozen one with exactly the same random numbers (400 runs × 2.5·10⁶ steps for each α) and looked at the ratio of the two error probabilities:
+
+| P(real) / P(frozen), c = 2 | α = 0.15 | 0.1 | 0.07 | 0.05 |
+|---|---|---|---|---|
+| u = 0 (plain) | 1.00 | 1.00 | 1.00 | 1.00 |
+| u = 0.5 | 1.17 | 1.30 | 1.50 | 1.62 |
+| u = 0.7 | 1.08 | 1.21 | 1.40 | 1.53 |
+| u = 1 (Richardson-Romberg) | 0.96 | 0.99 | 1.04 | 1.08 |
+
+If the two models differ in the exponent, the log of this ratio is a line in 1/α and its slope is the difference of the rates. Between α = 0.15 and 0.07 the slopes are 0.033 (u = 0.5), 0.034 (u = 0.7) and 0.011 (Richardson-Romberg), and the differences of the computed rates are 0.033, 0.034 and 0.011. (Between α = 0.1 and 0.05 the slopes are smaller, 0.022, 0.024 and 0.009; at 0.05 the events are rare and the measured ratios have 15 to 20% of noise.)
+
+**17. Another MDP.** Same computation on a random MDP (Garnet 72 of Part 3, iid sampling, `maxpath_tabular.py`, temperature down to 0.002 × gap):
+
+| | frozen policy | real max |
 |---|---|---|
-| plain Q_α | 0 | 0.382 |
-| Richardson-Romberg | 1 | 0.486 |
-| smallest variance | 0.64 | 0.498 |
-| best rate | ≈ 0.8 | 0.506 |
+| plain | 0.28184 | 0.28184 |
+| Richardson-Romberg | 0.4051 | 0.3726 |
+| smallest variance (u = 0.88) | 0.4075 | 0.3731 |
+| two gaps at zero together | 0.4076 (u = 0.89) | 0.3735 (u = 0.93) |
 
-Reading, with the real numbers: any extrapolation on the same trajectory is far better than plain Q-learning (0.49–0.51 against 0.38: a factor 8 to 12 at α = 0.05). Between the weights the differences are smaller. Richardson-Romberg is 0.020 below the best rate (a factor 1.5 at α = 0.05). The smallest-variance weight is 0.008 below (17% at α = 0.05), so the Gaussian criterion takes about 60% of the gain over Richardson-Romberg and the large deviation computation the rest. It is a real difference but not a big one, and I prefer to say it like this. The second step closer to the first one is better (linearised: 0.65 for c = 1.2; real max not computed yet for c ≠ 2).
+Again nothing for one learner, and 8% less for the combinations (a factor 1.9 on the error at α = 0.05). (The paired simulation on this MDP is still running, see NOTES.md.)
 
-**15. Real Q-learning** (400 runs × 2.5·10⁶ steps for each α, all the weights measured on the same runs). With c = 1.2 and α = 0.07: plain 2.9·10⁻⁴, Richardson-Romberg 5.5·10⁻⁵, u = 0.7 gives 1.7·10⁻⁵. So 17 times better than plain and 3.2 times better than Richardson-Romberg (at α = 0.05: 60 times better than plain, but with 45% of noise on this number, the event becomes too rare for my runs). For the three ratios c and the four α I tried, Richardson-Romberg is between 2.6 and 4 times worse than the best weight.
+**18. A bound for every weight, and the best weight.** Let g₁, g₂ be the full gaps of the two learners and J(g₁, g₂) the cost of reaching them. J does not depend on the weight, and
 
-**16. Where the Gaussian criterion goes wrong: at finite α.** The best weight is not the same for every α, because the bias (which helps here) counts more when α is big. Measured best u, against the weight chosen by a Gaussian with the exact mean and the exact variance:
+    I(w) = min { J(g₁, g₂) : (1 + w) g₁ − w g₂ ≤ 0 }.
+
+All these lines go through the point (0, 0), so I(w) ≤ J(0, 0) for every w: no linear combination of the two learners can do better than the cost of bringing the two gaps to zero at the same time. And if the minimiser is unique and moves smoothly with w, the envelope formula gives I′(w) = λ (g₁* − g₂*) with λ > 0, so at an interior best weight g₁* = g₂*, which with the constraint means g₁* = g₂* = 0: the bound is reached. Nothing here needs the dynamics to be linear. (Careful: "the two gaps are at zero together" is not "both learners are wrong". With g₁ = −1 and g₂ = −10, Richardson-Romberg still decides right.)
+
+So the best weight does not need a scan: one path to the point (0, 0), and the two multipliers at the end give the direction of the line. Results:
+
+- frozen policy: J(0, 0) = 0.53829 with u = 0.7235. The scan had found 0.5383 at u = 0.725.
+- real max: J(0, 0) = 0.50574 with u = 0.796, and the rate computed separately at u = 0.8 is 0.50574.
+
+I did not prove the conditions (uniqueness, smoothness), I only see that the numbers agree.
+
+**19. Application: which weight for decisions?** Three criteria: cancel the bias (u = 1, Richardson-Romberg), smallest variance of the combined gap (Gaussian criterion, u = 0.64), best rate (u ≈ 0.8). With the real max the rates are 0.486, 0.498 and 0.506, against 0.382 for plain Q-learning. The exponent is only one part of the probability, P ≈ C(α) exp(−I/α), so here are the exponential factors and the measured ratios side by side (c = 2):
+
+| | | α = 0.1 | 0.07 | 0.05 |
+|---|---|---|---|---|
+| Richardson-Romberg vs plain | exponential factor | 2.8 | 4.4 | 8.0 |
+| | measured | 0.76 | 1.26 | 2.4 |
+| u = 0.8 vs plain | exponential factor | 3.5 | 5.9 | 11.9 |
+| | measured | 1.5 | 2.8 | 5.7 |
+| u = 0.8 vs Richardson-Romberg | exponential factor | 1.22 | 1.32 | 1.48 |
+| | measured | 2.0 | 2.2 | 2.4 |
+
+The prefactors are not small: plain Q-learning has a bias that helps (item 2), so the measured gains over plain are 2 to 4 times smaller than the exponential factor, and for the same reason the gain over Richardson-Romberg is bigger than its exponential factor. In the limit, the smallest-variance weight is 0.008 below the best rate (a factor 1.17 at α = 0.05), so the Gaussian criterion takes about 60% of the gain over Richardson-Romberg. With the weights I tested (u between 0.5 and 0.8), the combination was always better than Richardson-Romberg (by 1.7 to 3 at these α), and with a closer second step, c = 1.2 and u = 0.7 at α = 0.07, the measured error is 17 times smaller than plain and 3.2 times smaller than Richardson-Romberg.
+
+**20. At finite α the Gaussian criterion chooses a weight too small.** The best weight is not the same for every α, because the bias counts more when α is big. Measured best u, against the weight chosen by a Gaussian with the exact mean and the exact variance:
 
 | α | 0.15 | 0.1 | 0.07 | 0.05 | α → 0 |
 |---|---|---|---|---|---|
@@ -148,21 +192,11 @@ Reading, with the real numbers: any extrapolation on the same trajectory is far 
 | Gaussian, exact mean and variance (c = 2) | 0.26 | 0.35 | 0.42 | 0.48 | 0.64 |
 | measured best u (c = 1.2) | 0.57 | 0.64 | 0.69 | 0.78 | |
 | Gaussian, exact mean and variance (c = 1.2) | 0.46 | 0.52 | 0.57 | 0.60 | 0.70 |
-| best rate | | | | | 0.72 (c = 2), 0.77 (c = 1.2) |
+| best rate, real max (c = 2) | | | | | 0.80 |
 
-The Gaussian always chooses a weight too small, by 0.12 to 0.18. The reason is in the tails: for small u the tail is heavier (rate / Gaussian rate = 0.75 at u = 0, 0.87 at u = 0.7), so the Gaussian trusts the plain learner and its bias too much. The measured best weight goes toward the best-rate weight when α goes down. The price of using the Gaussian weight is not dramatic (10 to 25% more errors), the curve is flat near its minimum.
+The Gaussian weight is too small by 0.12 to 0.18. For small u the tail is heavier, so the Gaussian trusts the plain learner and its bias too much. The price is 10 to 25% more errors, the curve is flat near its minimum.
 
-**17. What the best weight means (in the linearised model).** At the best-rate weight, the cheapest path to a wrong decision ends at a point where *both* learners are wrong at the same time (gap of Q_α at −5.55 and gap of Q_2α at −5.55, for a threshold of −5.56). I think this is general: all the lines (1 + w)g₁ − w g₂ = −gap go through the point "both gaps at −gap", so by a min-max argument the best a linear combination can do is the cost of making the two learners fail together, and the best weight is the one for which no cheaper failure exists. For Richardson-Romberg the cheapest failure is different: at the end Q_α is at −3.8 and Q_2α at −2.0, but Q_2α went below the threshold before. The fast learner has already recovered from the streak of bad luck, the slow one not yet, and 2Q_α − Q_2α overshoots.
-
-**18. A hole in the theory, and what fills it.** All my rates used the linearised recursion (the bootstrap uses π*). For one learner this is exact for the rate: before its gap reaches 0 the greedy action is π*, the max does nothing on the way. With two learners it is not true: on the optimal paths above, one learner (or both) is already wrong in state 1 before the combination is, and there the real algorithm bootstraps on the other action. So I recomputed the rates with the real max inside the Hamiltonian (`maxpath.py`; the max is smoothed with a temperature τ and I let τ go to 0).
-
-- For plain Q_α nothing moves (0.38188 against 0.38187), as it should.
-- For the combinations the rate goes *down*: 0.497 → 0.486 for Richardson-Romberg, 0.5345 → 0.498 for the smallest-variance weight, and the best weight moves from 0.72 to about 0.8 (0.506). Once a learner is wrong in state 1 it bootstraps on the overestimated action, which keeps it wrong more easily, so the failure is cheaper than what the linearised model says.
-- The simulations agree with this. The prediction with the linearised rate is too low by a factor 1.4 at α = 0.1 and 2.3 at α = 0.05 for u = 0.6. If I correct it with the difference of the two rates, exp(0.0365/α), I get 8.2·10⁻⁴ and 3.9·10⁻⁶, and the measured errors are 8.2·10⁻⁴ and 4.5·10⁻⁶ (16% of noise on the last one).
-
-So for combinations of learners the max matters already in the exponent. This is a difference with the one-learner case that I did not see coming, and the smoothing trick gives a way to compute it.
-
-**19. Other MDPs (Gaussian level only for now).** On the 200 Garnets, sharing the trajectory makes the variance of the Richardson-Romberg gap *smaller* than the plain one in 85% of the MDPs for c = 2 (median ratio 0.74) and 91% for c = 1.2 (median 0.62). For one coordinate there is a formula: the ratio is c/(1 + c), and Richardson-Romberg is exactly the smallest-variance weight. With several coordinates the smallest-variance u is below 1 (median 0.85, between 0.38 and 0.98 for 80% of the MDPs). That correlated chains reduce the variance of an extrapolation is known for discretised SDEs and MCMC (Pagès 2007; Durmus, Şimşekli, Moulines et al. 2016). What is new here is the question (which weight for decisions), the exact rates, and the "both fail together" reading.
+**21. What is known and what is not.** That correlated chains reduce the variance of an extrapolation is known: Pagès (2007) studies how consistent Brownian increments control the variance of multi-step Richardson-Romberg, and Durmus, Şimşekli, Moulines et al. (2016) use correlated Brownian increments for stochastic gradient MCMC and show which coupling minimises the variance of the CLT. On the 200 Garnets I see the same thing at the Gaussian level: sharing the samples makes the variance of the Richardson-Romberg gap smaller than the plain one in 85% of the MDPs for c = 2 (for one coordinate the ratio is c/(1 + c) and Richardson-Romberg is exactly the smallest-variance weight). What I did not find: the decision error of the combination, the fact that freezing the policy is exact for one learner and wrong in the exponent for a combination, the bound J(0, 0) and the weight read from the multipliers.
 
 ## What's next
 
@@ -190,9 +224,10 @@ rate_markov.py   rate and predictions with one trajectory
 rr.py            the same for Richardson-Romberg (Q_alpha and Q_2alpha together)
 tabular.py       the same tools for any tabular MDP (iid), Garnet and FrozenLake
 generality.py    part 3: random MDPs, self-loop experiment, FrozenLake, simulations
-extrapolate.py   part 4: extrapolation weights for decisions (rates, simulations, predictions)
-compare_weights.py   part 4: RR vs smallest variance vs best rate, and the optimal paths
-maxpath.py       part 4: rates with the real max on the two-learner paths
+extrapolate.py   part 4: two learners on one trajectory (rates, real and frozen simulations, predictions)
+compare_weights.py   part 4: RR vs smallest variance vs best rate, and the optimal paths (frozen policy)
+maxpath.py       part 4: rates with the real max, cost of the two gaps at zero together, temperature check
+maxpath_tabular.py   part 4: the same on any tabular MDP (iid), with a paired simulation
 NOTES.md         my notes: what is done, what is running, what failed
 RELATED_WORK.md  what is new and what is not, claim by claim
 summary_fig.py, fig_onetraj.py   figures, they only read the json
@@ -220,7 +255,10 @@ python generality.py lake        # ~8 min, needs memory
 python generality.py sim garnet39 garnet72 garnet58 garnet85    # ~15 min each
 python generality.py plot
 python extrapolate.py rate ; python extrapolate.py sim2    # part 4, ~10 and ~15 min
+python extrapolate.py sim2_frozen                           # same trajectories with the frozen policy, ~15 min
 python compare_weights.py ; python maxpath.py 2.0           # ~10 and ~25 min
+python maxpath.py corner 2.0 ; python maxpath.py tau_check 2.0    # ~10 and ~40 min
+python maxpath_tabular.py rates garnet72 ; python maxpath_tabular.py sim garnet72    # ~5 and ~25 min
 python fig_extrapolate.py
 ```
 

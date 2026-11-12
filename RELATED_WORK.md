@@ -25,12 +25,15 @@ So I must not present the large deviation principle as mine. What I do is use it
 
 **Decisions vs values, in general.** Farahmand, *Action-gap phenomenon in reinforcement learning* (NeurIPS 2011): with an action gap the loss of the greedy policy goes to zero faster than the error on the values. Glynn & Juneja (2004): probability of false selection for iid sample means, with a large deviation rate. Schaul et al., *The phenomenon of policy churn* (NeurIPS 2022): in deep RL the greedy policy changes in a large fraction of the states after a few updates (empirical).
 
+**Correlated chains reduce the variance of an extrapolation.** Known for discretised SDEs and MCMC: Pagès, *Multi-step Richardson-Romberg extrapolation: remarks on variance control and complexity* (2007), on consistent Brownian increments and the optimal coupling for two levels; Durmus, Şimşekli, Moulines, Badeau, Richard, *Stochastic gradient Richardson-Romberg MCMC* (NeurIPS 2016), with correlated Brownian increments and the coupling that minimises the variance of the CLT. So "run the second learner on the same data" is not new as a variance trick.
+
 ## Not found anywhere (so, new as far as I can tell)
 
 1. **The question itself for Q-learning**: the stationary probability that the greedy action is wrong for a constant step, treated as a large deviation, with its exact rate, and the comparison with the Gaussian rate. All the steady-state papers above measure the error on the values.
 2. **Numbers that can be checked**: exact rates computed from the optimal paths (boundary value problem), cross-checked with exact moment equations, and predictions of the error of real Q-learning within a few % on 5 MDPs. Azizian et al. say the energies are hard to compute in general; here the structure (linear recursion, finite noise) makes it possible.
 3. **The reading of the skewness for Q-learning**: the exact split of the third cumulant (noise skewness / correlation between the target noise and the bootstrap direction), the closed form γ q ρ_loop σ²/(1 − γq)² for a self-loop, the rule "heavy on the side of staying", and the fact that on random MDPs the Gaussian rate is wrong in both directions (two thirds of 200 Garnets by more than 10%).
 4. **Richardson-Romberg for decisions**: worse for big α because the bias was helping, much better for small α because the pair (Q_α, Q_2α) has a better rate (0.497 vs 0.382). Zhang & Xie 2024 study RR for the bias of the values only.
+6. **Frozen policy and combinations of learners** (now the main claim): the linearisation with a frozen policy gives the right rate for one learner and a wrong rate for a combination, because an internal learner crosses its policy boundary before the combination fails; the bound I(w) ≤ J(0,0) and the best weight read from the multipliers. Zhang & Xie 2024 use the fact that the greedy action is fixed near q* to linearise, for one learner.
 5. **ε-greedy**: the extra bias follows the probability of a wrong greedy action (empirical, not explained by a theorem).
 
 ## How I should present it

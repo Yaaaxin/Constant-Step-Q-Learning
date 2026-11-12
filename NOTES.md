@@ -29,22 +29,24 @@ Simulations: Garnets 39, 72, 58, 85 of S6_A2_b3_g0.9, results under `sim_garnetX
 
 Novelty check done on 12 Nov, see RELATED_WORK.md. arXiv:2610.27179 is a tutorial (lecture notes), no overlap. Still to read in full: Farahmand 2011 and Chen-Maguluri-Zubeldia 2023 in full.
 
-Goal fixed on 12 Nov: go for novelty, not only a clean analysis. Claim to defend: "design of the extrapolation weight for decision errors, and when it differs from the bias criterion and from the Gaussian criterion". Part 4 of the README has the results so far (all in `results/extrapolate_results.json`):
-- `rate`: exact I(u) for c = 2, 1.5, 1.2. `compare`: RR / smallest variance / best rate with the end points of the optimal paths. `sim`, `sim2`: real Q-learning. `finite_alpha_weights`: best u measured vs Gaussian criteria.
-- Honest point: in the limit the Gaussian criterion takes ~90% of the gain; the difference shows at finite alpha (Gaussian weight too small by 0.12-0.18).
+Main line since 12 Nov (morning): **freezing the policy is exact for the rate of one learner and wrong in the exponent for a combination of learners**, because an internal learner crosses its own policy boundary before the combined estimate fails. The weight design is the application. README Part 4 is rewritten like this (items 14 to 21).
 
-Real max (maxpath.py), c = 2, done: plain 0.3819 (unchanged), RR 0.486, u = 0.5: 0.482, 0.64: 0.498, 0.725: 0.504, 0.8: 0.506, 0.9: 0.501. So the max lowers every two-learner rate and moves the best weight to ~0.8. The simulations confirm it (linear prediction too low by x1.4 at alpha 0.1 and x2.3 at 0.05 for u = 0.6; corrected by exp(dI/alpha) it matches). README items 14 and 18 are updated with this.
+What is done for it (all in `results/extrapolate_results.json` unless said):
+- `corner`: cost J(0,0) of the two gaps at zero together + weight from the multipliers. Frozen: 0.53829, u = 0.7235. Real max: 0.50574, u = 0.796 (tau = 0.01).
+- `tau_check`: the same temperatures (0.3, 0.1, 0.03, 0.01) for every weight, c = 2. Done for u = 0.8, 0.725, 0.638; u = 0.9, 0.5, 1.0 may be missing (RR is the hard one: the mesh explodes at tau = 0.1; earlier value 0.48605 at tau = 0.03 is in `maxpath`).
+- `sim2_frozen`: frozen algorithm on the same trajectories as `sim2`. P(real)/P(frozen) = 1.00 for u = 0 and grows with 1/alpha for 0 < u <= 1, slopes equal to the rate differences.
+- `results/maxpath_tabular_results.json`: Garnet 72, iid. Rates done (plain unchanged, RR 0.4051 -> 0.3726, corner 0.4076 -> 0.3735). Paired simulation `python maxpath_tabular.py sim garnet72`: was running when I wrote this. When it is there, replace the sentence "(The paired simulation on this MDP is still running...)" in README item 17.
 
-Possibly still running: `extrapolate.pred(...)` for c = 2 (key `pred` in the json; u = 0.25, 0.5, 0.6 done, they use the LINEARISED rate so they are too low, see above).
+Corrections asked by the review of 12 Nov, done in the README:
+1. exponential factor and measured improvement are reported separately (item 19); no more "any extrapolation".
+2. the real-max rates are called numerical estimates, with one temperature for all the weights.
+3. the "both at zero" statement is now the bound I(w) <= J(0,0) + envelope formula, not limited to the linear model, and "two gaps at zero" is not "both wrong".
 
-When I stopped (12 Nov, ~01:50): `python maxpath.py 1.2` and the `pred` job were still running, their partial results are in the json (keys `maxpath` -> "1.2" and `pred`). If the entries are missing or incomplete, just run them again, they skip nothing but they are safe to repeat.
-
-To do for Part 4:
-- min-max statement of item 17: write it properly (needs convexity of the 2-D rate function), check it numerically by computing the cost of "both wrong" directly. It is for the linearised model; with the real max the end point at the best weight is not exactly "both at the threshold".
-- real-max rates for c = 1.5 and 1.2 (`python maxpath.py 1.2`, slow: ~10 min per point), and predictions at finite alpha with the real-max rate curve.
-- a figure for Part 4.
-- exact rates on a few Garnets (iid joint model in tabular.py, not written).
-- c closer to 1 (1.05) and three learners.
+To do next:
+- finish tau_check for RR (maybe a geometric mesh or a homotopy in u from 0.9).
+- a second MDP with a simulation that is clean enough to read the slope; then c = 1.2 with the real max.
+- write the statement of item 18 as a proposition with its assumptions, and look for a counter-example (two local minimisers) to know if the assumptions matter.
+- prediction at finite alpha with the real-max rate curve (the `pred` key uses the frozen rate and is too low).
 
 After that, in this order:
 1. Try to prove the large deviation principle for iid sampling, tabular case (write the statement first, see what is missing).
