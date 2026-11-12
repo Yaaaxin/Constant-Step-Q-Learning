@@ -103,3 +103,24 @@ if __name__ == "__main__":
         d = json.load(open(os.path.join(HERE, "results", "phase_results.json")))
         d["direct"] = out
         json.dump(d, open(os.path.join(HERE, "results", "phase_results.json"), "w"), indent=1)
+
+
+def replay(eps, c, w, dt=0.001, T=16.0):
+    """the control of the best path found by phase.py, applied from exactly (1, 1) with the integrator of this file.
+    Before the first point of the path the control is known in closed form (linear region): u = q_1 e^tau + c q_c e^(c tau)."""
+    import phase
+    m = phase.OneState(eps, c, w)
+    v, sign, k = m.rate()
+    cost, s = m.path(sign, k)
+    th = s.t[-1]
+    q = s.y[2:4, 0]
+    n = int(T / dt)
+    tau = th - T + (np.arange(n) + 0.5) * dt                     # time of phase.py: 0 = first point of the path, th = hit
+    u = np.empty(n)
+    early = tau < 0
+    u[early] = q[0] * np.exp(tau[early]) + c * q[1] * np.exp(c * tau[early])
+    P = s.sol(tau[~early])
+    u[~early] = P[2] + c * P[3]
+    g = forward(u, eps, c, dt)[0]
+    hv = np.array([1 + w, -w])
+    return v, 0.5 * dt * u @ u, float(hv @ g[-1]), g[-1], g.min(axis=0)

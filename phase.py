@@ -15,7 +15,7 @@
 # with S_ij = b_i b_j / (b_i + b_j). Up to a time shift the paths are numbered by the sign of q_1 and
 # kappa = q_c / |q_1|^c. I scan kappa, integrate each path until its first h = 0, keep the cheapest.
 #
-# python phase.py check | example | first | diagram [c ...] | binary_rates | sim
+# python phase.py check | example | first | diagram [c ...] | threshold [c] | binary_rates | sim
 
 import json
 import math
@@ -291,8 +291,36 @@ def binary_rates(us=(0.25, 0.5, 1.0, 1.5, 2.5, 3.0)):
         save("binary_rates", out)
 
 
+def threshold(c=2.0, gams=(0.2, 0.5, 0.8, 0.95)):
+    """largest weight (in units of the RR weight) where the real exponent is below the frozen one, by bisection"""
+    zs = np.linspace(0, 1, 20001)
+
+    def dips(u):                                            # does the frozen optimal path leave the region ?
+        return min(D_first(c, u / (c - 1))[3:]) < 0
+    lo, hi = 1.0, 8.0
+    for _ in range(50):
+        mid = 0.5 * (lo + hi)
+        lo, hi = (mid, hi) if dips(mid) else (lo, mid)
+    out = {"u_c": 0.5 * (lo + hi)}
+    print(f"c = {c}: u_c = {out['u_c']:.6f} (first order)", flush=True)
+    for gam in gams:
+        lo, hi = out["u_c"], out["u_c"] + 1.5
+        for _ in range(13):
+            mid = 0.5 * (lo + hi)
+            m = OneState(gam / (1 - gam), c, mid / (c - 1))
+            if m.frozen_gauss() - m.rate()[0] > 1e-7:
+                lo = mid
+            else:
+                hi = mid
+        out[str(gam)] = [lo, hi]
+        print(f"   gamma = {gam}: the difference stops between u = {lo:.4f} and {hi:.4f}", flush=True)
+        save(f"threshold_c{c}", out)
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "diagram" and len(sys.argv) > 2:
         diagram([float(x) for x in sys.argv[2:]])
+    elif sys.argv[1] == "threshold":
+        threshold(*[float(x) for x in sys.argv[2:3]])
     else:
         {"check": check, "example": example, "first": first, "diagram": diagram, "sim": sim, "binary_rates": binary_rates}[sys.argv[1]]()
