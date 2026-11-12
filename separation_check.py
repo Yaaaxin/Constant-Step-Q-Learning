@@ -11,15 +11,17 @@
 #     frozen : g' = g + s (a + Z - a g)
 # Two learners with steps alpha and 2 alpha, same Z. Richardson-Romberg is wrong when 2 g1 - g2 < 0.
 #
-# python separation_check.py cert | ode | sim
+# python separation_check.py cert --output results/certificate.json
+# python separation_check.py ode --noise binary --output results/ode_binary.json
+# python separation_check.py sim --runs 256 --steps 600000 --output results/paired.json
 
 from fractions import Fraction as F
 import json
 import math
 import os
-import sys
 
 import numpy as np
+from result_io import atomic_json, display_safely
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "results", "separation_results.json")
@@ -30,8 +32,7 @@ ETA = 0.95
 def save(key, val):
     d = json.load(open(OUT)) if os.path.exists(OUT) else {}
     d[key] = val
-    with open(OUT, "w") as fh:
-        json.dump(d, fh, indent=1)
+    atomic_json(OUT,d)
 
 
 
@@ -83,7 +84,9 @@ class Interval:
         return [float(self.lo), float(self.hi)]
 
 
-def certify():
+def certify(noise="binomial64"):
+    if noise not in ("binomial64","binary"):
+        raise ValueError("unknown noise law")
     eta = F(19, 20)
     kappa = 5
     end_gaps = []
@@ -115,6 +118,8 @@ def certify():
             else:
                 right = mid
         entry = Interval(left, right)
+        forcing=1-6*eta*entry+6*eta*entry**2
+        assert forcing.hi<0  # first entry lies inside the negative-forcing interval
         coefficient = -negative_particular(entry) * entry**(b*kappa)
         assert coefficient.lo > 0
 
@@ -152,7 +157,7 @@ def certify():
     # Its tilted mean is 8*tanh(theta/8). For |theta|<=.285,
     # |Lambda'(theta)-theta| <= |theta|^3/(3*64).
     # Each scalar response gain is 1/a=5; the RR output has coefficient norm 3.
-    binomial_mean_error = 15*F(285,1000)**3/F(3*64)
+    binomial_mean_error = 15*F(285,1000)**3/F(3*64) if noise=="binomial64" else F(0)
     # Initial deviations <= 1 contract by exp(-a*T) < 1e-5.
     initial_ball_error = F(3, 10**5)
     terminal_upper = output.hi + finite_start_error + binomial_mean_error + initial_ball_error
@@ -162,19 +167,24 @@ def certify():
     gaussian_cost = F(3,10)*eta**2
     # D(theta)=theta*Lambda'(theta)-Lambda(theta) <= theta^2/2,
     # since D'(theta)=theta*sech^2(theta/8) <= theta for theta>=0.
-    bounded_noise_cost_upper = gaussian_cost
+    d=F(285,1000)
+    # Binary control uses mean theta, not natural tilt theta. Its natural tilt is atanh(theta).
+    # For |u|<=d: D_Ber(u)<=u^2/2+u^4/[12(1-d^2)].
+    bounded_noise_cost_upper = (gaussian_cost if noise=="binomial64" else
+                               gaussian_cost*(1+d*d/(6*(1-d*d))))
     assert gaussian_cost == F(1083,4000)
-    assert bounded_noise_cost_upper < F(271,1000)
+    assert bounded_noise_cost_upper < (F(271,1000) if noise=="binomial64" else F(275,1000))
 
     return {
         "arithmetic": "exact fractions; decimals below are display only",
+        "noise":noise,
         "eta": float(eta), "paths": rows,
         "infinite_gaussian_control_terminal_output": output.approx(),
         "finite_T": 60,
         "finite_start_output_error_bound": float(finite_start_error),
         "initial_ball_radius": 1.0,
-        "reward_atoms": 65,
-        "action_A_reward_range": [.022,.182],
+        "reward_atoms": 65 if noise=="binomial64" else 2,
+        "action_A_reward_range": [.022,.182] if noise=="binomial64" else [.092,.112],
         "action_B_reward": .5,
         "reward_mean_A": .102,
         "reward_noise_scale": .01,
@@ -184,86 +194,131 @@ def certify():
         "certified_terminal_upper_with_all_perturbations": float(terminal_upper),
         "gaussian_control_cost": float(gaussian_cost),
         "bounded_noise_control_cost_upper": float(bounded_noise_cost_upper),
-        "real_probability_exponent_upper": float(gaussian_cost),
+        "real_probability_exponent_upper": float(bounded_noise_cost_upper),
         "frozen_probability_exponent_lower": .3,
-        "stationary_log_probability_ratio_liminf_lower": float(F(3,10)-gaussian_cost),
-        "scope": "algebraic certificate; probabilistic lemmas are in the proof note"
+        "stationary_log_probability_ratio_liminf_lower": float(F(3,10)-bounded_noise_cost_upper),
+        "scope": "algebraic certificate; probabilistic lemmas are in SEPARATION.md"
     }
+
+
+def family_certificate():
+    """Exact constants for the explicit weak-feedback theorem in SEPARATION.md.
+
+    This checks the algebra, not the probabilistic change-of-measure argument.
+    """
+    def integral(coefficients,lo,hi):
+        return sum((F(c)*(hi**(j+1)-lo**(j+1))/F(j+1)
+                    for j,c in enumerate(coefficients)),F(0))
+    d1=integral([-1,3,-2],F(1,2),F(1))
+    d2=2*integral([0,-1,4,-3],F(1,3),F(1))
+    k=F(37,648);epsilon_max=F(1,49)
+    assert d1==F(1,24) and d2==F(16,81) and 2*d1-d2==-2*k
+    endpoint_slack=k/2-(4*k+1)*epsilon_max
+    assert endpoint_slack>0
+    # Integral of [6*a*eta*z*(1-z)]^4 dt <= 162/35 for a,eta<=1.
+    fourth_integral=6**4*integral([0,0,0,1,-4,6,-4,1],F(0),F(1))
+    assert fourth_integral==F(162,35)
+    extra_cost=fourth_integral/(12*F(3,4))
+    assert extra_cost==F(18,35)
+    # r^2<=gamma/16, gamma<=1/50: |r*u|^2<1/4, and eta is positive.
+    assert F(9,4)*F(1,800)<F(1,4)
+    assert 0<1-k*epsilon_max<1
+    gain=F(3,2)*k-extra_cost/16
+    assert gain==F(37,432)-F(9,280)
+    assert gain>F(1,20)
+    return {"arithmetic":"exact fractions; probabilistic proof in SEPARATION.md",
+            "conditions":{"gamma":"0 < gamma <= 1/50","r_squared":"0 < r^2 <= gamma/16",
+                          "order_of_limits":"fix gamma,r, then alpha -> 0"},
+            "D1":str(d1),"D2":str(d2),"k":str(k),
+            "endpoint_slack_after_dividing_by_epsilon":str(endpoint_slack),
+            "cost_extra_coefficient":str(extra_cost),
+            "gain_coefficient":str(gain),"claimed_gain_coefficient":"1/20",
+            "claim":"liminf alpha*log(p_RR_real/p_reference) >= gamma*r^2/20",
+            "references":["RR_frozen","plain_real_step_2alpha/3"]}
 
 
 def theta(t):
     return -6 * A * ETA * (np.exp(A * t) - np.exp(2 * A * t))
 
 
-def ode(T=60.0):
-    """controlled path with the true tilted mean m = 8 tanh(theta / 8) and the true max, from (1, 1)"""
+def ode(T=60.0,noise="binomial64"):
+    """Independent floating-point check: binomial natural tilt, or prescribed binary mean."""
+    if noise not in ("binomial64","binary") or T<=0:
+        raise ValueError("unknown noise or nonpositive horizon")
     res = {}
     for dt in (0.004, 0.002, 0.001):
         g = np.array([1.0, 1.0])
         b = np.array([1.0, 2.0])
         cost = 0.0
-        f = lambda g, t: b * (A + 8 * np.tanh(theta(t) / 8) - g + 0.8 * np.maximum(g, 0))
-        D = lambda t: theta(t) * 8 * np.tanh(theta(t) / 8) - 64 * np.log(np.cosh(theta(t) / 8))
+        mean = (lambda t: 8*np.tanh(theta(t)/8)) if noise=="binomial64" else theta
+        f = lambda g, t: b * (A + mean(t) - g + 0.8 * np.maximum(g, 0))
+        D = ((lambda t: theta(t)*8*np.tanh(theta(t)/8)-64*np.log(np.cosh(theta(t)/8)))
+             if noise=="binomial64" else
+             (lambda t: ((1+theta(t))*np.log1p(theta(t))+(1-theta(t))*np.log1p(-theta(t)))/2))
         lowest = g.copy()
-        for k in range(int(T / dt)):
-            t = -T + k * dt
+        n=int(np.ceil(T/dt));h=T/n
+        for k in range(n):
+            t = -T + k * h
             k1 = f(g, t)
-            k2 = f(g + 0.5 * dt * k1, t + 0.5 * dt)
-            k3 = f(g + 0.5 * dt * k2, t + 0.5 * dt)
-            k4 = f(g + dt * k3, t + dt)
-            g = g + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
-            cost += dt / 6 * (D(t) + 4 * D(t + 0.5 * dt) + D(t + dt))
+            k2 = f(g + 0.5 * h * k1, t + 0.5 * h)
+            k3 = f(g + 0.5 * h * k2, t + 0.5 * h)
+            k4 = f(g + h * k3, t + h)
+            g = g + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+            cost += h / 6 * (D(t) + 4 * D(t + 0.5 * h) + D(t + h))
             lowest = np.minimum(lowest, g)
         res[str(dt)] = {"g1": float(g[0]), "g2": float(g[1]), "RR": float(2 * g[0] - g[1]), "cost": float(cost),
                         "lowest_g1": float(lowest[0]), "lowest_g2": float(lowest[1])}
-        print(f"dt = {dt}: end g1 = {g[0]:.6f}, g2 = {g[1]:.6f}, 2 g1 - g2 = {2 * g[0] - g[1]:.6f}, cost = {cost:.6f}, "
-              f"lowest values on the way {lowest.round(3)}")
-    save("ode", res)
+    return res
 
 
-def sim(alphas=(0.2, 0.15, 0.1, 0.07, 0.05, 0.04), runs=20000, T=300_000, seed=11):
-    """stationary error probabilities, same noise for everybody:
-    RR real, RR frozen, plain real learner with the step 2 alpha / 3 (same leading variance as RR)"""
-    out = {}
-    for al in alphas:
-        rng = np.random.default_rng(seed)
-        s = np.array([al, 2 * al])[:, None]
-        gr = np.ones((2, runs))
-        gf = np.ones((2, runs))
-        gp = np.ones(runs)
-        gpf = np.ones(runs)
-        be = 2 * al / 3
-        cnt = np.zeros(6)
-        n = 0
-        for t in range(T):
-            Z = (2.0 * rng.binomial(64, 0.5, size=runs) - 64.0) / 8.0
-            gr += s * (A + Z - gr + 0.8 * np.maximum(gr, 0))
-            gf += s * (A + Z - A * gf)
-            gp += be * (A + Z - gp + 0.8 * np.maximum(gp, 0))
-            gpf += be * (A + Z - A * gpf)
-            if t >= 5000 and t % 5 == 0:
-                cnt += [np.sum(2 * gr[0] - gr[1] < 0), np.sum(2 * gf[0] - gf[1] < 0), np.sum(gp < 0), np.sum(gpf < 0),
-                        np.sum(gr[0] < 0), np.sum(gf[0] < 0)]
-                n += runs
-        p = cnt / n
-        out[str(al)] = dict(zip(["RR_real", "RR_frozen", "plain_2a/3_real", "plain_2a/3_frozen", "plain_real", "plain_frozen"], p.tolist()))
-        print(f"alpha = {al}: RR real {p[0]:.3e}  RR frozen {p[1]:.3e}  (ratio {p[0] / max(p[1], 1e-300):.2f}) | plain with 2a/3: real "
-              f"{p[2]:.3e} frozen {p[3]:.3e} | RR real / plain 2a/3 real = {p[0] / max(p[2], 1e-300):.2f} | plain alpha: real {p[4]:.3e} "
-              f"frozen {p[5]:.3e}", flush=True)
-        save("sim", out)
-    al = [a for a in alphas]
-    lr = [np.log(out[str(a)]["RR_real"] / out[str(a)]["RR_frozen"]) for a in al]
-    lp = [np.log(out[str(a)]["RR_real"] / out[str(a)]["plain_2a/3_real"]) for a in al]
-    for i in range(len(al) - 1):
-        d = 1 / al[i + 1] - 1 / al[i]
-        print(f"between alpha {al[i]} and {al[i + 1]}: slope of log(RR real / RR frozen) = {(lr[i + 1] - lr[i]) / d:.4f}, "
-              f"of log(RR real / plain 2a/3) = {(lp[i + 1] - lp[i]) / d:.4f}   (proved: at least 0.02925 in the limit)")
+def sim(alphas=(.15,.1,.07,.05),runs=256,T=600000,seed=20261112,**kw):
+    """Paired Monte Carlo, with run-level uncertainty and saved per-run sufficient statistics."""
+    from paired_separation import run_simulation
+    return run_simulation(alphas=alphas,runs=runs,steps=T,seed=seed,**kw)
+
+
+def main():
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    commands=parser.add_subparsers(dest="command",required=True)
+    for command in ("cert","ode","sim","family"):
+        sub=commands.add_parser(command)
+        if command!="family":
+            sub.add_argument("--noise",choices=["binomial64","binary"],default="binomial64")
+        sub.add_argument("--output",help="write standalone JSON before displaying any output")
+        if command=="ode":
+            sub.add_argument("--T",type=float,default=60.)
+        if command=="sim":
+            sub.add_argument("--alphas",type=float,nargs="+",default=[.15,.1,.07,.05])
+            for name,default in (("runs",256),("steps",600000),("burn",10000),("thin",5),
+                                 ("seed",20261112),("threads",4),("bootstrap",3000)):
+                sub.add_argument("--"+name,type=int,default=default)
+    args=vars(parser.parse_args());command=args.pop("command");output=args.pop("output")
+    if command=="family":
+        result=family_certificate()
+    elif command=="cert":
+        result=certify(**args)
+    elif command=="ode":
+        result=ode(**args)
+    else:
+        from paired_separation import run_simulation
+        result=run_simulation(**args)
+        if output is None:
+            output=os.path.join(HERE,"results",f"separation_paired_{args['noise']}.json")
+    if output is not None:
+        atomic_json(output,result)
+    else:
+        save(command+("_binary" if args.get("noise")=="binary" else ""),result)
+    # All computation and saving finish BEFORE stdout can fail (e.g. a consumer closes its pipe).
+    if command=="sim":
+        for row in result["rows"]:
+            ratio=row["ratios"]["RR_real/RR_frozen"]
+            print(f"alpha={row['alpha']}: real/frozen={ratio['point']}, paired CI={ratio['ci95']}, "
+                  f"alpha*log(ratio)={ratio['alpha_log_ratio']}")
+    else:
+        print(json.dumps(result,indent=1,allow_nan=False))
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "cert":
-        r = certify()
-        save("cert", r)
-        print(json.dumps(r, indent=1))
-    else:
-        {"ode": ode, "sim": sim}[sys.argv[1]]()
+    display_safely(main)
+

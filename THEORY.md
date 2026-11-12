@@ -1,6 +1,6 @@
 # Theory notes: when the frozen policy gives the right exponent, and when it does not
 
-Status of this file: statements with short proofs, all of them **conditional on a large deviation principle for the stationary law** (Assumption A below, not proved yet, see section 7). The numerical checks are in `theory_checks.py`, `maxpath.py`, `maxpath_tabular.py` and in the README (Part 4).
+Status of this file: statements with short proofs, all of them **conditional on a large deviation principle for the stationary law** (Assumption A below, not proved yet, see section 7). The numerical checks are in `theory_checks.py`, `maxpath.py`, `maxpath_tabular.py` and in the README (Part 4). The separate [SEPARATION.md](SEPARATION.md) now gives unconditional probability-ratio bounds for a bounded additive-reward class, including moment agreement and an explicit parameter region; it does not prove Assumption A for these general propositions.
 
 ## 0. Setting and assumption
 
@@ -80,11 +80,13 @@ At w = 1 there are two end points with the same cost, (1/2, 1) and (−1/2, −1
 The self-loop model of README item 9, with a second action of known value. Action A: stays with probability q (reward r_L) or stops (reward r_E). Action B: stops at once with reward b, so Q_B = b. Real update of Q_A on a loop: r_L + γ max(Q_A, b) − Q_A. Frozen: r_L + γ Q_A − Q_A. Choose Q_A* = (q r_L + (1 − q) r_E) / (1 − γq) > b and "staying is bad". With two learners the system has 2 dimensions, the internal boundaries are Q₁ = b and Q₂ = b, the error set is (1 + w)(Q₁ − b) − w (Q₂ − b) ≤ 0.
 
 Plan for a proof of I_real(w) < I_frozen(w):
-- upper bound for the real model: one explicit controlled path (the loop probability is tilted to ν_t, the same for the two learners), cost U = ∫ [ ν log(ν/q) + (1 − ν) log((1 − ν)/(1 − q)) ] dt;
+- upper bound for the real model: one explicit common controlled path. With the actual IID clock of `toy2d.py`, the three outcomes are loop, exit, and B sampled, of baseline probabilities p0 = (q/2,(1-q)/2,1/2); the entropy cost is U = ∫ sum_j ν_j log(ν_j/p0_j) dt. A conditional binary entropy formula applies only after explicitly changing to the A-update clock;
 - lower bound for the frozen model: a function W with W(q*, q*) = 0 and H_frozen(x, ∇W(x)) ≤ 0, then L_frozen(x, v) ≥ ∇W(x) · v and I_frozen(w) ≥ inf over E_w of W;
 - if inf W > U the gap is strict, and it stays strict on a range of parameters.
 
-This is stronger than the difference of two numerical solutions, because it excludes a cheaper frozen path that the solver did not find. Not done.
+This is stronger than the difference of two numerical solutions, because it excludes a cheaper frozen path that the solver did not find. The global frozen inequality is not done: `lower_bound_frozen` checks a grid, not the entire region. The exact-q* upper-path replay is now numerically feasible: `python toy2d.py replay` strengthens the log tilt and charges its full KL cost; the saved RR path reaches gap -.005 at cost .4401724. This is still a numerical candidate, not an interval certificate.
+
+For a proof that does not require this random-transition subsolution, see [SEPARATION.md](SEPARATION.md). It uses additive finite-support rewards and proves stationary probability bounds directly by contraction, a Chernoff upper bound and a common finite-time change of measure. Its binary example gives a ratio exponent greater than .025 against frozen RR and a real single learner with matched leading variance. An explicit region, 0 < gamma <= 1/50 and 0 < (gap/noise-scale)^2 <= gamma/16, gives the lower bound gamma*(gap/noise-scale)^2/20. These are bounds on liminf alpha*log(probability ratio), not exact rate values.
 
 ## 6. What is only numerical for now
 
@@ -95,3 +97,4 @@ This is stronger than the difference of two numerical solutions, because it excl
 ## 7. To do: Assumption A
 
 For the iid model: (1) invariant region, stationary law and global stability of the mean ODE from the discount, bounded rewards and positive sampling probabilities; (2) finite-time path large deviations for the joint recursion with the shared noise (the Hamiltonian is the log of Σ_z p_z exp(p · F(x, z)) with the joint increment F); (3) from finite time to the stationary law with return times to a neighbourhood of q* (Freidlin-Wentzell); (4) same infimum on the interior and on the closure of the error half-spaces. The real max is continuous and Lipschitz, so (2) does not need it to be differentiable. The temperature in my code is only a numerical tool. The closest existing results are Azizian et al. 2024 for SGD and the classical theory (Freidlin-Wentzell, Dupuis-Kushner); their assumptions have to be checked one by one for this recursion.
+

@@ -198,9 +198,36 @@ The Gaussian weight is too small by 0.12 to 0.18. For small u the tail is heavie
 
 **21. What is known and what is not.** That correlated chains reduce the variance of an extrapolation is known: Pagès (2007) studies how consistent Brownian increments control the variance of multi-step Richardson-Romberg, and Durmus, Şimşekli, Moulines et al. (2016) use correlated Brownian increments for stochastic gradient MCMC and show which coupling minimises the variance of the CLT. On the 200 Garnets I see the same thing at the Gaussian level: sharing the samples makes the variance of the Richardson-Romberg gap smaller than the plain one in 85% of the MDPs for c = 2 (for one coordinate the ratio is c/(1 + c) and Richardson-Romberg is exactly the smallest-variance weight). What I did not find: the decision error of the combination, the fact that freezing the policy is exact for one learner and wrong in the exponent for a combination, the bound J(0, 0) and the weight read from the multipliers.
 
+## Part 5 — Local moments can agree while decisions separate exponentially
+
+[SEPARATION.md](SEPARATION.md) contains a self-contained proof draft for a bounded additive-reward MDP. It is separate from the random-transition toy and from the conditional LDP statements in THEORY.md. Three results now connect the research line:
+
+- Every fixed polynomial stationary moment of the real and frozen learner pairs agrees beyond every power of alpha; their local Gaussian limits are the same.
+- Their RR decision probabilities can nevertheless separate exponentially. With just two A rewards (.092 and .112), gamma=.8 and B value .5, liminf alpha*log(P(real RR wrong)/P(frozen RR wrong)) > .025. The same bound holds against a real single learner at step 2alpha/3 with matched leading variance. The 65-atom construction retains the .02925 guarantee.
+- There is an explicit sufficient parameter region for binary noise: 0 < gamma <= 1/50 and 0 < r^2 <= gamma/16, where r is gap/noise scale, imply a probability-ratio exponent at least gamma*r^2/20. Parameters are fixed before alpha tends to zero; this is not the full phase boundary.
+
+The proof uses contraction, a frozen Chernoff bound, and a shared finite-time change of measure. No full stationary LDP or globally optimal numerical path is assumed. Section 4 of SEPARATION.md gives the finite-product likelihood identity, a uniform martingale/Gronwall tracking bound, the stationary initialization and a hypothesis checklist for every construction. Fraction arithmetic checks endpoint/cost inequalities. Algebra, ODEs and simulations have separate [independent checks](https://github.com/Yaaaxin/Constant-Step-Q-Learning/tree/review/independent-checks-20261112); the written probability proof is not claimed to have external specialist or machine-formal verification.
+
+Paired simulation (256 independent runs, 600000 updates each, burn 10000, thin 5) at alpha=.05:
+
+| Noise | Real RR / frozen RR, paired 95% CI | Real RR / matched real plain, paired 95% CI |
+|---|---|---|
+| Binary | 5.524 [5.152,5.923] | 6.766 [6.476,7.094] |
+| 65 atoms | 5.341 [4.962,5.762] | 6.680 [6.361,7.005] |
+
+The files retain each run's counts; serial observations are not treated as independent. These finite-alpha ratios illustrate the phenomenon, rather than estimate its exact asymptotic exponent. Reproduction commands and evidence limits are in SEPARATION.md.
+
+For `toy2d.py`, the old RR control missed the error set when replayed from exact q*. Truncating the grazing path and strengthening its log tilt by 0.5% now reaches a strict gap -.005 at actual entropy cost .4401724, confirmed by independent RK4 replay. The frozen lower bound is still a grid check, so that toy's separation remains numerical.
+
+The next extension is [GENERAL_C.md](GENERAL_C.md): an analytic signed-memory identity proves the relevant coefficient is positive for **every fixed real c>1**. It yields computable sufficient regions for gamma and gap/noise ratio, with frozen RR and a variance-matched real plain learner as references. The leading-variance-optimal extrapolation weight is exactly the RR weight in this additive model; the theorem applies to that weight. The constants are conservative and depend on c.
+
+[TWO_STATE.md](TWO_STATE.md) gives a structural extension with independent binary reward noise at two states, deterministic A transitions between them, and synchronous generative-model updates. The paired stochastic system has four coordinates. A rational witness proves a **full-policy** error probability-ratio exponent at least .0040337691 (real RR against frozen RR or the real plain learner at 2alpha/3). At alpha=.05, paired simulation gives ratios 8.304 [7.388,9.363] and 10.046 [9.235,10.948], respectively. The actual random process does not remain on the symmetric subspace used for the controlled mean witness.
+
+[ASYNCHRONOUS.md](ASYNCHRONOUS.md) closes the IID single-pair version for this MDP. Each selected-coordinate kernel preserves a common paired covariance, giving an exact finite-alpha frozen covariance and a sub-Gaussian bound. This also supplies a plain step beta(alpha) that matches the entire frozen state-gap covariance exactly; real RR and real plain then have mean/covariance differences smaller than every alpha power, while their full-policy errors still separate exponentially. The same .0040337691 guarantee holds. At alpha=.05, asynchronous real RR/frozen RR = 7.008 [6.456,7.629], and real RR/covariance-matched real plain = 8.659 [8.138,9.218]. The two real covariances are not claimed to be exactly equal at finite alpha.
+
 ## What's next
 
-- **A theorem.** For now the large deviation principle is assumed and then checked by simulation. For iid sampling in the tabular case it should be provable (the recursion is a small-step Markov chain with bounded jumps, and the max does nothing before the gap reaches 0).
+- **Single-state rate diagram and switching criterion.** Pause additional models; compute real/frozen actions over (gamma,c,w), test where recovery overshoot occurs and where it disappears, and sharpen the certified control. Converged path calculations are distinguished from global rate certificates. Related-work comparison follows this sharper claim. The general tabular stationary LDP is a separate objective and is not assumed in the concrete separation proof.
 - **One trajectory on other MDPs**, and ε-greedy for real (behaviour depending on Q).
 - **A more robust solver** for the optimal paths: deep events and MDPs with 40+ pairs fail too often with solve_bvp.
 - **What to report in practice (RQ4).** For example, with iid sampling on the student dilemma: if you choose α with the Gaussian to get P(wrong) = 10⁻⁵ in state 1, you get α ≈ 0.05 and the real error is ~7 times bigger. On a light-tailed MDP you would choose α too small for nothing.
@@ -231,6 +258,20 @@ maxpath_tabular.py   part 4: the same on any tabular MDP (iid), with a paired si
 NOTES.md         my notes: what is done, what is running, what failed
 THEORY.md        statements and short proofs (first exit, decomposition, quasi-concavity, corner), what is still assumed
 theory_checks.py small checks for THEORY.md
+SEPARATION.md    proof draft: moment agreement, bounded-reward separation, explicit parameter region
+separation_check.py   rational certificates and independent controlled ODE checks
+paired_separation.py, separation_sim.cpp   paired stationary simulation with run-level uncertainty
+replay_controls.py    exact-q* open-loop replay and independent fixed-step verification for toy2d
+result_io.py     atomic JSON saving and closed-stdout handling
+test_separation.py    focused proof, simulation, replay and output regressions
+GENERAL_C.md, TWO_STATE.md   all-c sign theorem and independent-noise two-state full-policy proof
+switching_theory.py   rational certificates and controlled-path checks for these extensions
+paired_two_state.py, two_state_sim.cpp   paired four-dimensional synchronous simulation
+test_switching_theory.py    independent quadrature, full-matrix covariance and original-Q replay checks
+ASYNCHRONOUS.md   IID single-pair proof and beyond-all-orders mean/covariance matching for real algorithms
+asynchronous_theory.py    rational covariance preservation and asynchronous control certificate
+paired_asynchronous.py, asynchronous_sim.cpp   paired IID single-state Q-learning simulation
+test_asynchronous.py     random-scan covariance, exact matching and selected-coordinate replay checks
 RELATED_WORK.md  what is new and what is not, claim by claim
 summary_fig.py, fig_onetraj.py   figures, they only read the json
 results/         all the numbers (json)
@@ -271,3 +312,4 @@ The simulations are vectorised with numpy (150 runs of 10⁶ steps for each α i
 If you see a mistake, or if this is already done in a paper I missed, please open an issue, I would really like to know. I searched quite a lot but the literature on this moves fast.
 
 Yaxin Zheng
+
