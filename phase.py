@@ -107,15 +107,21 @@ class OneState:
             return float(s.y_events[0][0][4]), s
         return np.inf, s
 
-    def rate(self, n=36, full=False):
-        """cheapest first hit over the whole family: kappa = +-10^x on a grid (and 0), both signs of q_1, then the best
-        local minima are refined. The set of kappa whose path reaches h = 0 can stop at a path that only touches h = 0
-        (this is what happens for the Richardson-Romberg read-out), so when a local minimum is at the edge of this set
-        the edge is located by bisection first."""
+    def kappa_frozen(self):
+        """kappa of the optimal path of the frozen model with Gaussian noise (used as one more starting point)"""
+        mu = self.a * self.r ** 2 / (self.hv @ self.S @ self.hv)
+        return mu * self.w / (mu * (1 + self.w)) ** self.c
+
+    def rate(self, n=40, full=False):
+        """cheapest first hit over the whole family: kappa = +-10^x on a grid (and 0), both signs of q_1, then refined.
+        The cost is not a continuous function of kappa: the first hit can jump when a path only touches h = 0, and the
+        best path can be at the edge of the set of kappa that hit at all (Richardson-Romberg read-out). So each good
+        grid point is first zoomed with small grids (no assumption of smoothness), then bisection if the best is at an
+        edge, then a 1-D minimisation. The frozen kappa is always one of the starting points."""
         scale = (self.a * self.r ** 2) ** (1 - self.c)              # kappa of a given path changes like this with a r^2
         best = (np.inf, None, None)
         scan = []
-        for sign, m in ((-1.0, n), (1.0, n // 2)):
+        for sign, m, keep in ((-1.0, n, 3), (1.0, n // 2, 1)):
             xs = np.linspace(-4.5, 2.5, m)
             ks = scale * np.concatenate([-10 ** xs[::-1], [0.0], 10 ** xs])
             f = lambda k: self.path(sign, k)[0]
@@ -124,30 +130,41 @@ class OneState:
             N = len(ks)
             mins = [i for i in np.where(np.isfinite(vals))[0]
                     if vals[i] <= (vals[i - 1] if i > 0 else np.inf) and vals[i] <= (vals[i + 1] if i < N - 1 else np.inf)]
-            for i in sorted(mins, key=lambda i: vals[i])[:2]:
-                lo, hi = ks[max(i - 1, 0)], ks[min(i + 1, N - 1)]
-                cands = [(vals[i], ks[i])]
-                for side, edge in ((0, lo), (1, hi)):
-                    if edge != ks[i] and not np.isfinite(vals[max(i - 1, 0)] if side == 0 else vals[min(i + 1, N - 1)]):
-                        bad, good = edge, ks[i]                      # bisection: bad = no hit, good = hit
-                        for _ in range(40):
-                            mid = 0.5 * (bad + good)
-                            if np.isfinite(f(mid)):
-                                good = mid
+            windows = [(ks[max(i - 1, 0)], ks[min(i + 1, N - 1)]) for i in sorted(mins, key=lambda i: vals[i])[:keep]]
+            if sign < 0 and self.w > 0:
+                kf = self.kappa_frozen()
+                windows.append((0.6 * kf, 1.6 * kf))
+            for lo, hi in windows:
+                for _ in range(3):                                   # zoom: 17 points, keep 2 intervals around the best
+                    g = np.linspace(lo, hi, 17)
+                    v = np.array([f(k) for k in g])
+                    if not np.isfinite(v).any():
+                        break
+                    j = int(np.argmin(v))
+                    lo, hi = g[max(j - 1, 0)], g[min(j + 1, 16)]
+                else:
+                    cands = [(v[j], g[j])]
+                    for side, edge in ((0, lo), (1, hi)):
+                        if edge != g[j] and not np.isfinite(f(edge)):
+                            bad, good = edge, g[j]                   # bisection: bad = no hit, good = hit
+                            for _ in range(40):
+                                mid = 0.5 * (bad + good)
+                                if np.isfinite(f(mid)):
+                                    good = mid
+                                else:
+                                    bad = mid
+                            cands.append((f(good), good))
+                            if side == 0:
+                                lo = good
                             else:
-                                bad = mid
-                        cands.append((f(good), good))
-                        if side == 0:
-                            lo = good
-                        else:
-                            hi = good
-                if hi > lo:
-                    res = minimize_scalar(f, bounds=(lo, hi), method="bounded", options={"xatol": 1e-12 * max(abs(lo), abs(hi))})
-                    if np.isfinite(res.fun):
-                        cands.append((res.fun, res.x))
-                v, k = min(cands)
-                if v < best[0]:
-                    best = (float(v), float(sign), float(k))
+                                hi = good
+                    if hi > lo:
+                        res = minimize_scalar(f, bounds=(lo, hi), method="bounded", options={"xatol": 1e-12 * max(abs(lo), abs(hi))})
+                        if np.isfinite(res.fun):
+                            cands.append((res.fun, res.x))
+                    vv, kk = min(cands)
+                    if vv < best[0]:
+                        best = (float(vv), float(sign), float(kk))
         return (best, scan) if full else best
 
 
