@@ -146,7 +146,8 @@ class Joint:
         return float(sol.y[2 * N2, -1]), lam, sol
 
 
-def rates(name, c=2.0, taus=(1.0, 0.3, 0.1, 0.03, 0.01)):
+def rates(name, c=2.0, taus=(0.1, 0.04, 0.015, 0.005, 0.002)):
+    """taus are in units of the gap (the smoothing has to be small compared to the gap)"""
     mdp = get_mdp(name)
     fr = Joint(mdp, c)
     IG, s, a, gap = fr.lm.events()[0]
@@ -172,7 +173,7 @@ def rates(name, c=2.0, taus=(1.0, 0.3, 0.1, 0.03, 0.01)):
     print("frozen:", {k: round(v, 5) for k, v in res["frozen"].items()}, f"{time.time() - t0:.0f}s", flush=True)
     save(name, "rates", res)
     for tau in taus:
-        rm = Joint(mdp, c, tau)
+        rm = Joint(mdp, c, tau * gap)
         row = {}
         for k, v in list(dirs.items()) + [("corner", None)]:
             try:
@@ -187,7 +188,7 @@ def rates(name, c=2.0, taus=(1.0, 0.3, 0.1, 0.03, 0.01)):
             except Exception as ex:   # noqa
                 row[k] = None
         res["real"][str(tau)] = row
-        print(f"real max, tau = {tau}:", {k: (round(v, 5) if v is not None else None) for k, v in row.items()},
+        print(f"real max, tau = {tau} x gap:", {k: (round(v, 5) if v is not None else None) for k, v in row.items()},
               f"{time.time() - t0:.0f}s", flush=True)
         save(name, "rates", res)
 
