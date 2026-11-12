@@ -40,3 +40,6 @@ No more routine review/test cycle. General J signs, a new threshold example, thr
 scaling and model extensions are deferred. The frozen paper claims are in THEOREMS.md.
 External human review is still pending and is limited to STATIONARY.md sections 2--3.
 The user separately authorized scoped Lean formalization after the manuscript.
+That first scoped pass now compiles and passes a transitive proof-axiom audit.
+See ../formal/README.md and ../formal/COVERAGE.md; it is not a formalization of the
+entire stationary or finite-control probability theorem.

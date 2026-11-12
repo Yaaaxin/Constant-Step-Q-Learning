@@ -1,0 +1,47 @@
+{
+  "status": "passed",
+  "lean": "Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+  "mathlib_tag": "v4.19.0",
+  "commands": [
+    {
+      "command": [
+        "lake",
+        "build",
+        "--wfail"
+      ],
+      "returncode": 0
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "-DwarningAsError=true",
+        "Audit.lean"
+      ],
+      "returncode": 0
+    }
+  ],
+  "audited_project_theorems": 40,
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "sha256": {
+    "Audit.lean": "dc59c4b93d33425d72dc82b14421b993a0aad6b966340221f32c09611c5764dc",
+    "Check.lean": "96ec5b9995fc239ddb9fcab923ffe8ddf680741ae1d91944f034ac144b0bdee8",
+    "DecisionExponent/Arithmetic.lean": "c34653ed6de4a7961213f27bea72c4e4d087258408dd338cb11617333558d0ba",
+    "DecisionExponent/ChangeOfMeasure.lean": "c0582276bfc5c776d70dedc50dd9b1be220b3666dcdac88c3da591e8c8ed91da",
+    "DecisionExponent/ExactMemory.lean": "ac711e4a151e6a817ddcb3242ea63ecf1e7bdc0ea566f649e20f4c63d241402c",
+    "DecisionExponent/LogCosh.lean": "9e806f69ec69763068cd5b036a7c979ea533e127dc0f78aec8d964005a813399",
+    "DecisionExponent/ODEEstimates.lean": "35998dcd7ef8b1f2d00c580097d5fa440bc8404f32aa0ec94fbb6d0fd8f9670a",
+    "DecisionExponent/Perturbation.lean": "08c21711e165c592402a0d898ea72a92c918d2f7ebd94d1b9535165f8af76cff",
+    "DecisionExponent/RREntry.lean": "cc761d30b78c45f575f3722bd5ad40737f6e77ba6a58818200ed80d09ae1931f",
+    "DecisionExponent.lean": "614ac931e2d2a500c77fa2b30ef7c7ab90b2216c29866524cf54dc47893fc1ea",
+    "lake-manifest.json": "cc71b6cf2c3de2f38144cc683c93ce08f052470fe8b8d28366afa7bff6410c40",
+    "lakefile.lean": "697b7011762947b4a944f18d7f50db7823d775b273fed70466bd8730491c63d7",
+    "lean-toolchain": "55e97be96000b5e9e290c9e74482e5e317861499a5540353ce845471bded8cea",
+    "verify.py": "22417d26700cba6fdc280c99b6f29368f7b5a75298275e901a65f7084cd9c448"
+  }
+}

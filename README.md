@@ -9,6 +9,13 @@ illustrations. The [theorem list is frozen](paper/THEOREMS.md); the
 stationary-proof revision at 2609fe18. The following dated sections retain the research
 history; the manuscript claim list takes priority over their earlier open tasks.
 
+**Scoped Lean check.** [Formal sources and reproduction](formal/README.md) now pass
+Lean 4.19.0 / Mathlib v4.19.0 and a transitive axiom audit (40 project theorem
+declarations, including auxiliary/generated statements). The
+[coverage record](formal/COVERAGE.md) distinguishes the checked arithmetic, RR entry,
+perturbation core, kernel estimates and finite-product identities from the remaining
+model instantiations and full probability arguments.
+
 **Update, 12 Nov 2026 — direct weight comparison and path audit.**
 The [new comparison](WEIGHT_COMPARISON.md) fixes three weights before simulation:
 RR (`w = 1`), leading-variance optimal (`w = 0.637739`), and frozen-policy-rate

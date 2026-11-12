@@ -1,0 +1,26 @@
+$ lake build --wfail
+ℹ [2793/2810] Replayed DecisionExponent.RREntry
+info: ././././DecisionExponent/RREntry.lean:70:0: 'DecisionExponent.rr_entry_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././DecisionExponent/RREntry.lean:71:0: 'DecisionExponent.real_rr_entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [2794/2810] Replayed DecisionExponent.Perturbation
+info: ././././DecisionExponent/Perturbation.lean:79:0: 'DecisionExponent.hilbert_perturbation_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././DecisionExponent/Perturbation.lean:80:0: 'DecisionExponent.scaled_candidate_feasible' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [2804/2810] Replayed DecisionExponent.LogCosh
+info: ././././DecisionExponent/LogCosh.lean:108:0: 'DecisionExponent.log_cosh_le_sixth' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [2805/2810] Replayed DecisionExponent.ODEEstimates
+info: ././././DecisionExponent/ODEEstimates.lean:105:0: 'DecisionExponent.clipping_memory_lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././DecisionExponent/ODEEstimates.lean:106:0: 'DecisionExponent.fixed_point_quadratic_remainder' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [2806/2810] Replayed DecisionExponent.ChangeOfMeasure
+info: ././././DecisionExponent/ChangeOfMeasure.lean:104:0: 'DecisionExponent.product_likelihood_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././DecisionExponent/ChangeOfMeasure.lean:105:0: 'DecisionExponent.finite_product_event_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [2807/2810] Replayed DecisionExponent.ExactMemory
+info: ././././DecisionExponent/ExactMemory.lean:108:0: 'DecisionExponent.j_two_integral_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [2808/2810] Built DecisionExponent.Arithmetic
+info: ././././DecisionExponent/Arithmetic.lean:69:0: 'DecisionExponent.j_two_rational_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././DecisionExponent/Arithmetic.lean:70:0: 'DecisionExponent.rr_factorization' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././DecisionExponent/Arithmetic.lean:71:0: 'DecisionExponent.rr_chernoff_rational_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [2809/2810] Built DecisionExponent
+Build completed successfully.
+
+$ lake env lean -DwarningAsError=true Audit.lean
+Axiom audit passed for 40 project theorems; only propext, Classical.choice, Quot.sound are allowed.

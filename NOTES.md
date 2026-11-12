@@ -18,6 +18,20 @@ and the certified bounded-example separation are unchanged.
   RR entry, and the abstract quadratic perturbation core. Formal checking applies to
   the stated lemmas and assumptions; it does not itself certify the full stationary LDP.
 
+### Scoped Lean result
+
+The formal project now passes `python formal/verify.py`: Lean/Mathlib v4.19.0,
+40 audited project theorem declarations (including auxiliary/generated statements),
+and only propext/Classical.choice/Quot.sound as transitive proof axioms.
+See formal/README.md, formal/verification.json and formal/verification.log.
+The global log-cosh inequality, actual clipping integrals for J(2), real-power RR
+factorization, original-max RR entry, Hilbert-space perturbation algebra, generic
+positive-kernel ODE estimates and finite-product change-of-measure core are checked.
+The exact coverage boundaries are in formal/COVERAGE.md: the entire stationary
+Chernoff passage, exponential-kernel/L2 instantiation, compact-uniform variational
+Theorem B, all-real-c J sign and Section 4's martingale/stationary limit are not
+claimed formalized. No new scientific result, model, simulation or test was added.
+
 ## 12 Nov: direct weight comparison completed
 
 See `WEIGHT_COMPARISON.md`. New scripts and results are additive; existing pilot

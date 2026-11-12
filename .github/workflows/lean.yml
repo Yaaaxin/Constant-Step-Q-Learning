@@ -1,0 +1,26 @@
+name: Lean proof checking
+on:
+  push:
+    branches: ['formal/**']
+    paths: ['formal/**', '.github/workflows/lean.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  formalize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: formal
+          auto-config: 'false'
+          build: 'true'
+          build-args: '--wfail'
+          test: 'false'
+          lint: 'false'
+          use-mathlib-cache: 'true'
+      - name: Audit compiled proof axioms
+        working-directory: formal
+        run: lake env lean -DwarningAsError=true Audit.lean

@@ -1,0 +1,4 @@
+.lake/
+Check.lean
+tmp/
+verification-failed.log
