@@ -1,5 +1,23 @@
 # Notes (where I am, what is running, what is next)
 
+## Current priority, 12 Nov night: manuscript, then scoped Lean formalization
+
+The manuscript baseline is 2609fe18 on research/stationary-ldp-20261112. Its review
+repairs (binary strict feasibility, arbitrary step sizes, infinite-past limit, duality
+and minor corrections) are retained. One additional independent pass adds explicit
+0 ≤ γ < 1 and restricts the ratio formula to finite rates. The Gaussian expansion
+and the certified bounded-example separation are unchanged.
+
+- First English manuscript: paper/MANUSCRIPT.md; PDF: output/pdf/coupled_q_learning_draft.pdf.
+- Frozen theorem list: paper/THEOREMS.md. Review/provenance: paper/REVIEW.md.
+- No new simulations, optimizations, models, constants or scientific tests were added
+  for the manuscript. Existing figures were formatted from saved data.
+- The earlier general-J, threshold-certificate and scaling tasks below are intentionally
+  deferred. External human review remains narrowly focused on STATIONARY.md sections 2–3.
+- New user-authorized task after the manuscript: Lean proofs for exact arithmetic,
+  RR entry, and the abstract quadratic perturbation core. Formal checking applies to
+  the stated lemmas and assumptions; it does not itself certify the full stationary LDP.
+
 ## 12 Nov: direct weight comparison completed
 
 See `WEIGHT_COMPARISON.md`. New scripts and results are additive; existing pilot
@@ -162,4 +180,3 @@ Longer-term objectives (separate from the bounded-reward proof):
 - eps-greedy prediction curve: too slow (see README).
 - FrozenLake: state 6 has two optimal actions (symmetry) so the theory does not apply there, and the gaps are tiny. Only 2 of 4 events solved at gamma = 0.9, none for the full model at gamma = 0.95 (memory).
 - First version of the loop experiment used the actual gap, which changes with q. Not comparable, redone at the standard depth.
-

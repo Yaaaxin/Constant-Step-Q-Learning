@@ -1,6 +1,14 @@
 # Constant-Step-Q-Learning
 Distribution à l'état stationnaire de l'apprentissage Q à pas constant
 
+**Manuscript draft, 12 Nov 2026.** The [full first draft](paper/MANUSCRIPT.md)
+and [PDF](output/pdf/coupled_q_learning_draft.pdf) collect the existing separation
+theorem, RR entry mechanism, stationary exponent, first-order correction and numerical
+illustrations. The [theorem list is frozen](paper/THEOREMS.md); the
+[review record](paper/REVIEW.md) documents minimal repairs, including the latest
+stationary-proof revision at 2609fe18. The following dated sections retain the research
+history; the manuscript claim list takes priority over their earlier open tasks.
+
 **Update, 12 Nov 2026 — direct weight comparison and path audit.**
 The [new comparison](WEIGHT_COMPARISON.md) fixes three weights before simulation:
 RR (`w = 1`), leading-variance optimal (`w = 0.637739`), and frozen-policy-rate
@@ -356,4 +364,3 @@ The simulations are vectorised with numpy (150 runs of 10⁶ steps for each α i
 If you see a mistake, or if this is already done in a paper I missed, please open an issue, I would really like to know. I searched quite a lot but the literature on this moves fast.
 
 Yaxin Zheng
-

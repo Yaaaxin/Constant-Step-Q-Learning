@@ -4,7 +4,7 @@ Proof draft, 12 November 2026, evening. Same one-state model as [SEPARATION.md](
 
 Until now every theorem in this repository was one-sided on the real model: a lower bound on the real error probability by a change of measure (SEPARATION.md section 4), and Chernoff upper bounds on the frozen one. Here I prove the two-sided statement: the limit of α log p exists and is minus the value of the control problem (Theorem A). Then the first-order expansion of PHASE.md section 5 becomes a statement about probabilities, with a matching lower bound and an O(ε²) remainder (Theorem B).
 
-**Status.** Paper proof. One independent review (a reader who did not see how it was written, 12 Nov night): it found one error (Remark B.2 claimed too much uniformity in a, corrected below) and three gaps (non-integer number of steps in Mogulskii, the limit at −∞ in Lemma 3.5, the duality claim of section 5), all filled now. Not yet read by a probabilist. The finite-window part uses three standard theorems that I cite and do not prove again; the numbers of these theorems are from my copy of Dembo–Zeitouni (2nd edition) and I still have to check them. The numerical checks of section 6 only test the lemmas, they prove nothing.
+**Status.** Paper proof. One independent review (a reader who did not see how it was written, 12 Nov night): it found one error (Remark B.2 claimed too much uniformity in a, corrected below) and three gaps (non-integer number of steps in Mogulskii, the limit at −∞ in Lemma 3.5, the duality claim of section 5), all filled now. Not yet read by a probabilist. The finite-window part uses three standard theorems that I cite and do not prove again; the theorem numbers have now been checked against the corrected second-edition text (see paper/REVIEW.md). A separate independent pass makes the discount assumption explicit and restricts the ratio formula to finite rates. The numerical checks of section 6 only test the lemmas, they prove nothing.
 
 ## 0. Model and assumptions
 
@@ -22,6 +22,7 @@ F_R is the real map of SEPARATION.md written in another way: for g ≥ 0 it is a
 Read-out h(g) = (1 + w)g_1 − w g_c with w ∈ ℝ fixed, ℓ = |1 + w| + |w| its Lipschitz constant for the ∞-norm. Error set {h < 0}. p_m^α = π_m^α(h < 0), where π_m^α is the stationary law.
 
 **Assumptions.**
+- (A0) 0 ≤ γ < 1, so a = 1 − γ ∈ (0, 1].
 - (A1) The ξ_k are IID, E ξ = 0, Var ξ > 0, and Λ(θ) = log E e^{θξ} is finite for **all** real θ.
 - (A2) c > 1. (The proofs also use cα ≤ 1; this is a condition on α, true for all small α, not on the model.)
 
@@ -39,13 +40,13 @@ $$
 S_m(y) = \inf\{J_T(\zeta) : T>0,\ \Psi^m_{q^*}(\zeta)(T) = y\},\qquad V_m = \inf\{S_m(y) : h(y)\le 0\}.
 $$
 
-**Theorem A.** Under (A1)–(A2), for m ∈ {R, F},
+**Theorem A.** Under (A0)–(A2), for m ∈ {R, F},
 
 $$
 \lim_{\alpha\downarrow0}\alpha\log p^\alpha_m = -V_m \quad(\text{with } -\infty \text{ when } V_m=\infty),\qquad\text{and}\qquad V_m=\inf\{S_m(y): h(y)<0\}.
 $$
 
-So the probability-ratio exponent of SEPARATION.md exists and is exactly V_F − V_R. The certificate of PHASE.md section 3.1 says V_F − V_R > 0.07315 in the binary example; the path search of PHASE.md gives 0.0732 for it, but that number is still not certified.
+When both V_F and V_R are finite, the probability-ratio exponent exists and equals V_F − V_R. If both rates are infinite, this subtraction and the probability ratio need not be defined. The certificate of PHASE.md section 3.1 says V_F − V_R > 0.07315 in the binary example; the path search of PHASE.md gives 0.0732 for it, but that number is still not certified.
 
 The proof has three parts: a large deviation principle on a fixed window (section 1), an exact sandwich of the stationary probability between two window probabilities (section 2), and the limit of the window values (section 3).
 
@@ -309,7 +310,10 @@ So the remainder is really of order ε² and it seems to have a limit (a second-
 
 ## 7. What is left
 
-- Dembo–Zeitouni: Theorems 5.1.2, 4.2.1 and 4.2.13 are confirmed by papers that cite them by number; what Lemma 5.1.4 says exactly (step against polygonal process) is not confirmed yet. I have to check it in the book.
-- A probabilist reads sections 2 and 3 (the sandwich and the window limit) and the boundary lemma.
-- Sign of J(c, w) for u ≠ 1, 0 < u < u_c.
-- One certified example between u_c and u* (c = 1.5, γ = 0.8, u = 2), and the small-ε numbers that compare the two branches.
+- The standard theorem numbers and Lemma 5.1.4 have been checked in the source text; see paper/REVIEW.md.
+- Targeted external human review of sections 2–3 (the sandwich, window limit and boundary argument).
+- Manuscript editing and venue formatting; the theorem list is frozen in paper/THEOREMS.md.
+
+General J signs, another certified threshold example, small-ε scaling, stronger constants
+and additional-model stationary LDPs are intentionally deferred. The separately authorized
+Lean task concerns arithmetic, RR entry and the abstract perturbation core.
