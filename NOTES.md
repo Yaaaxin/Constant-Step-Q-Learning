@@ -1,5 +1,21 @@
 # Notes (where I am, what is running, what is next)
 
+## 12 Nov: direct weight comparison completed
+
+See `WEIGHT_COMPARISON.md`. New scripts and results are additive; existing pilot
+and extrapolation files are retained. Three fixed weights (RR, leading variance,
+frozen-policy rate) now have direct rate, finite-alpha prediction, and paired
+real-Q-learning simulation comparisons. The variance weight wins at all tested
+alphas, including 0.05 (rate weight / variance weight = 1.0544, paired bootstrap
+95% interval [1.0321, 1.0774]). This example does not support a practical benefit
+of rate-based weight selection.
+
+All three frozen-policy instantons cross an individual learner's action
+boundary before the combined estimator makes its first error. In RR the fast
+learner switches back before the endpoint, so an endpoint-only check misses it.
+The next theory task is the coupled nonlinear, piecewise-smooth path problem.
+The current frozen-policy rates must not be reported as exact nonlinear rates.
+
 I update this file at each step, so that I can stop anytime and start again without losing the thread.
 
 ## Done (see README for the results)
@@ -44,3 +60,4 @@ After that, in this order:
 - eps-greedy prediction curve: too slow (see README).
 - FrozenLake: state 6 has two optimal actions (symmetry) so the theory does not apply there, and the gaps are tiny. Only 2 of 4 events solved at gamma = 0.9, none for the full model at gamma = 0.95 (memory).
 - First version of the loop experiment used the actual gap, which changes with q. Not comparable, redone at the standard depth.
+

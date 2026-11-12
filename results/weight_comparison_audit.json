@@ -1,0 +1,299 @@
+{
+  "scope": "all four nonterminal states, both learners; c=2; continuous frozen-policy paths",
+  "caution": "cell validity is a necessary local check, not certification of the global nonlinear stationary rate",
+  "methods": {
+    "RR": {
+      "w": 1.0,
+      "duration": 105.95011709325462,
+      "margins": {
+        "Q_alpha_state1": {
+          "initial_gap": 5.569694452955424,
+          "endpoint_gap": 1.7621107981369595,
+          "minimum_gap": 0.33775817544431025,
+          "time_of_minimum_before_output": -4.122699632385434,
+          "early_switch": false,
+          "first_zero_time_before_output": null,
+          "all_zero_times_before_output": []
+        },
+        "Q_alpha_state2": {
+          "initial_gap": 23.65952523514312,
+          "endpoint_gap": 21.824466465453472,
+          "minimum_gap": 21.685728486544395,
+          "time_of_minimum_before_output": -1.858305557511782,
+          "early_switch": false,
+          "first_zero_time_before_output": null,
+          "all_zero_times_before_output": []
+        },
+        "Q_alpha_state3": {
+          "initial_gap": 16.529303587372528,
+          "endpoint_gap": 17.187651765492394,
+          "minimum_gap": 13.930364525605853,
+          "time_of_minimum_before_output": -8.825902123089659,
+          "early_switch": false,
+          "first_zero_time_before_output": null,
+          "all_zero_times_before_output": []
+        },
+        "Q_alpha_state4": {
+          "initial_gap": 1096.7669323251905,
+          "endpoint_gap": 1096.694084253971,
+          "minimum_gap": 1095.8946647373734,
+          "time_of_minimum_before_output": -15.036683809099939,
+          "early_switch": false,
+          "first_zero_time_before_output": null,
+          "all_zero_times_before_output": []
+        },
+        "Q_2alpha_state1": {
+          "initial_gap": 5.572445598218986,
+          "endpoint_gap": 3.524221596273919,
+          "minimum_gap": -0.6883164565478218,
+          "time_of_minimum_before_output": -5.74333853420211,
+          "early_switch": true,
+          "first_zero_time_before_output": -9.587074710420108,
+          "all_zero_times_before_output": [
+            -9.587074710420108,
+            -3.1915224930014645
+          ]
+        },
+        "Q_2alpha_state2": {
+          "initial_gap": 23.664937449034497,
+          "endpoint_gap": 21.95421920617906,
+          "minimum_gap": 20.815809387850628,
+          "time_of_minimum_before_output": -3.936774196027975,
+          "early_switch": false,
+          "first_zero_time_before_output": null,
+          "all_zero_times_before_output": []
+        },
+        "Q_2alpha_state3": {
+          "initial_gap": 16.52993259421394,
+          "endpoint_gap": 18.805233748623653,
+          "minimum_gap": 13.9812064149079,
+          "time_of_minimum_before_output": -10.424605561191846,
+          "early_switch": false,
+          "first_zero_time_before_output": null,
+          "all_zero_times_before_output": []
+        },
+        "Q_2alpha_state4": {
+          "initial_gap": 1096.7736919757735,
+          "endpoint_gap": 1096.9806743753304,
+          "minimum_gap": 1095.595469785567,
+          "time_of_minimum_before_output": -16.67548193972367,
+          "early_switch": false,
+          "first_zero_time_before_output": null,
+          "all_zero_times_before_output": []
+        }
+      },
+      "gap_interpolation_max_abs_error": 2.2737367544323206e-13,
+      "any_early_switch": true,
+      "combined_gap": {
+        "initial_gap": 5.566943307691862,
+        "endpoint_gap": -1.1629745074980243e-19,
+        "minimum_gap": -1.1629745074980243e-19,
+        "time_of_minimum_before_output": 0.0,
+        "early_switch": false,
+        "first_zero_time_before_output": null,
+        "all_zero_times_before_output": [
+          0.0
+        ]
+      },
+      "max_abs_frozen_H": 3.958856187313842e-09,
+      "max_abs_nonlinear_H_on_frozen_path": 0.0020025031840343877,
+      "output_gap_at_endpoint": 0.0
+    },
+    "variance": {
+      "w": 0.6377389566444702,
+      "duration": 73.3805993716278,
+      "margins": {
+        "Q_alpha_state1": {
+          "initial_gap": 5.531900044941726,
+          "endpoint_gap": -0.32904549357114643,
+          "minimum_gap": -0.4931311679740761,
+          "time_of_minimum_before_output": -1.6146997125754405,
+          "early_switch": true,
+          "first_zero_time_before_output": -4.981939312450407,
+          "all_zero_times_before_output": [
+            -4.981939312450407
+          ]
+        },
+        "Q_alpha_state2": {
+          "initial_gap": 23.64530231029413,
+          "endpoint_gap": 22.377334955391532,
+          "minimum_gap": 22.377334955391532,
+          "time_of_minimum_before_output": 0.0,
+          "early_switch": false,
+          "first_zero_time_before_output": null,
+          "all_zero_times_before_output": []
+        },
+        "Q_alpha_state3": {
+          "initial_gap": 16.50658061148328,
+          "endpoint_gap": 16.273651564442467,
+          "minimum_gap": 15.25561164526452,
+          "time_of_minimum_before_output": -6.230618348868956,
+          "early_switch": false,
+          "first_zero_time_before_output": null,
+          "all_zero_times_before_output": []
+        },
+        "Q_alpha_state4": {
+          "initial_gap": 1096.7471001296758,
+          "endpoint_gap": 1096.6239777876833,
+          "minimum_gap": 1096.4331676598817,
+          "time_of_minimum_before_output": -10.431905894115765,
+          "early_switch": false,
+          "first_zero_time_before_output": null,
+          "all_zero_times_before_output": []
+        },
+        "Q_2alpha_state1": {
+          "initial_gap": 5.525713237443463,
+          "endpoint_gap": -0.845001889433262,
+          "minimum_gap": -1.826894999588311,
+          "time_of_minimum_before_output": -3.247403753079586,
+          "early_switch": true,
+          "first_zero_time_before_output": -10.3585277979174,
+          "all_zero_times_before_output": [
+            -10.3585277979174
+          ]
+        },
+        "Q_2alpha_state2": {
+          "initial_gap": 23.64477701772187,
+          "endpoint_gap": 21.700270321803067,
+          "minimum_gap": 21.58790879700631,
+          "time_of_minimum_before_output": -1.2199283309214086,
+          "early_switch": false,
+          "first_zero_time_before_output": null,
+          "all_zero_times_before_output": []
+        },
+        "Q_2alpha_state3": {
+          "initial_gap": 16.508465984341495,
+          "endpoint_gap": 17.286294680829034,
+          "minimum_gap": 15.249637040188187,
+          "time_of_minimum_before_output": -7.9395698396261,
+          "early_switch": false,
+          "first_zero_time_before_output": null,
+          "all_zero_times_before_output": []
+        },
+        "Q_2alpha_state4": {
+          "initial_gap": 1096.751216574401,
+          "endpoint_gap": 1096.6941979261749,
+          "minimum_gap": 1096.2842616180606,
+          "time_of_minimum_before_output": -11.94829332089985,
+          "early_switch": false,
+          "first_zero_time_before_output": null,
+          "all_zero_times_before_output": []
+        }
+      },
+      "gap_interpolation_max_abs_error": 2.2737367544323206e-13,
+      "any_early_switch": true,
+      "combined_gap": {
+        "initial_gap": 5.535845613100629,
+        "endpoint_gap": 3.995147133996095e-16,
+        "minimum_gap": 3.995147133996095e-16,
+        "time_of_minimum_before_output": 0.0,
+        "early_switch": false,
+        "first_zero_time_before_output": null,
+        "all_zero_times_before_output": [
+          0.0
+        ]
+      },
+      "max_abs_frozen_H": 4.289966557338709e-09,
+      "max_abs_nonlinear_H_on_frozen_path": 0.00842922803669699,
+      "output_gap_at_endpoint": 1.7763568394002505e-15
+    },
+    "rate": {
+      "w": 0.7234721570931836,
+      "duration": 73.44530645288968,
+      "margins": {
+        "Q_alpha_state1": {
+          "initial_gap": 5.542596915998838,
+          "endpoint_gap": -2.53644390797447e-05,
+          "minimum_gap": -0.42516590316453984,
+          "time_of_minimum_before_output": -2.438358820227831,
+          "early_switch": true,
+          "first_zero_time_before_output": -5.4526935392060665,
+          "all_zero_times_before_output": [
+            -5.4526935392060665
+          ]
+        },
+        "Q_alpha_state2": {
+          "initial_gap": 23.656095162920046,
+          "endpoint_gap": 22.202150274208744,
+          "minimum_gap": 22.200899284797856,
+          "time_of_minimum_before_output": -0.1674609757400579,
+          "early_switch": false,
+          "first_zero_time_before_output": null,
+          "all_zero_times_before_output": []
+        },
+        "Q_alpha_state3": {
+          "initial_gap": 16.52074471989863,
+          "endpoint_gap": 16.41340893787222,
+          "minimum_gap": 14.979775169758828,
+          "time_of_minimum_before_output": -6.855474099632017,
+          "early_switch": false,
+          "first_zero_time_before_output": null,
+          "all_zero_times_before_output": []
+        },
+        "Q_alpha_state4": {
+          "initial_gap": 1096.7639288551948,
+          "endpoint_gap": 1096.6316784140718,
+          "minimum_gap": 1096.3403797880765,
+          "time_of_minimum_before_output": -11.593972493740047,
+          "early_switch": false,
+          "first_zero_time_before_output": null,
+          "all_zero_times_before_output": []
+        },
+        "Q_2alpha_state1": {
+          "initial_gap": 5.538308803944066,
+          "endpoint_gap": -6.042375522596902e-05,
+          "minimum_gap": -1.7329598696125534,
+          "time_of_minimum_before_output": -4.044123390494204,
+          "early_switch": true,
+          "first_zero_time_before_output": -10.88145441536444,
+          "all_zero_times_before_output": [
+            -10.88145441536444
+          ]
+        },
+        "Q_2alpha_state2": {
+          "initial_gap": 23.659357674215585,
+          "endpoint_gap": 21.645485604120125,
+          "minimum_gap": 21.385299224773135,
+          "time_of_minimum_before_output": -1.830601835810398,
+          "early_switch": false,
+          "first_zero_time_before_output": null,
+          "all_zero_times_before_output": []
+        },
+        "Q_2alpha_state3": {
+          "initial_gap": 16.522488589975914,
+          "endpoint_gap": 17.610096267923502,
+          "minimum_gap": 14.975967343361663,
+          "time_of_minimum_before_output": -8.516711843172338,
+          "early_switch": false,
+          "first_zero_time_before_output": null,
+          "all_zero_times_before_output": []
+        },
+        "Q_2alpha_state4": {
+          "initial_gap": 1096.7714268327309,
+          "endpoint_gap": 1096.743819638033,
+          "minimum_gap": 1096.1616512594387,
+          "time_of_minimum_before_output": -13.102184497225668,
+          "early_switch": false,
+          "first_zero_time_before_output": null,
+          "all_zero_times_before_output": []
+        }
+      },
+      "gap_interpolation_max_abs_error": 4.547473508864641e-13,
+      "any_early_switch": true,
+      "combined_gap": {
+        "initial_gap": 5.5456992456769605,
+        "endpoint_gap": -1.2239903059459266e-15,
+        "minimum_gap": -1.2239903059459266e-15,
+        "time_of_minimum_before_output": 0.0,
+        "early_switch": false,
+        "first_zero_time_before_output": null,
+        "all_zero_times_before_output": [
+          -2.4462201082394614e-14
+        ]
+      },
+      "max_abs_frozen_H": 2.8624831064499867e-10,
+      "max_abs_nonlinear_H_on_frozen_path": 0.007753947521068061,
+      "output_gap_at_endpoint": -8.881784197001252e-16
+    }
+  }
+}

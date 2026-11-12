@@ -1,6 +1,19 @@
 # Constant-Step-Q-Learning
 Distribution à l'état stationnaire de l'apprentissage Q à pas constant
 
+**Update, 12 Nov 2026 — direct weight comparison and path audit.**
+The [new comparison](WEIGHT_COMPARISON.md) fixes three weights before simulation:
+RR (`w = 1`), leading-variance optimal (`w = 0.637739`), and frozen-policy-rate
+optimal (`w = 0.723472`). The variance weight has a lower measured decision error
+at all four tested steps (0.2, 0.1, 0.07, 0.05); at 0.05 the rate weight is about
+5.4% worse, with a paired 95% bootstrap interval of 3.2%–7.7% worse.
+The continuous-path audit also finds early `max` switching in one or both
+learners for all three weights, including RR, whose fast learner later switches
+back. The coupled rates discussed below are therefore **frozen-policy numerical
+rates, not established exact rates for nonlinear Q-learning**. The note contains
+the direct rates, finite-step predictions, real and frozen simulations, path
+plots, independent-run uncertainty, and reproducible commands.
+
 **How often is the greedy policy of constant-step Q-learning wrong, once it has "converged"? And can we predict it without running it?**
 
 This is a small research project I do on the side of my M2 (Mathematics & Statistical Learning, UVSQ / Paris-Saclay). It's a work in progress, so the numbers and the text can still change.
@@ -169,3 +182,4 @@ The simulations are vectorised with numpy (150 runs of 10⁶ steps for each α i
 If you see a mistake, or if this is already done in a paper I missed, please open an issue, I would really like to know. I searched quite a lot but the literature on this moves fast.
 
 Yaxin Zheng
+
