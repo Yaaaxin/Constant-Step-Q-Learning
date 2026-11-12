@@ -156,7 +156,7 @@ If the two models differ in the exponent, the log of this ratio is a line in 1/�
 | smallest variance (u = 0.88) | 0.4075 | 0.3731 |
 | two gaps at zero together | 0.4076 (u = 0.89) | 0.3735 (u = 0.93) |
 
-Again nothing for one learner, and 8% less for the combinations (a factor 1.9 on the error at α = 0.05). (The paired simulation on this MDP is still running, see NOTES.md.)
+Again nothing for one learner, and 8% less for the combinations (a factor 1.9 on the error at α = 0.05). The paired simulation (real and frozen algorithm on the same samples, 300 runs × 2·10⁶ steps) says the same: the ratio P(real)/P(frozen) stays at 0.97 for the plain learner, and for u between 0.8 and 1 it goes from 1.2 to 1.36 when α goes from 0.15 to 0.1, with a slope in 1/α of 0.033 to 0.035 (computed difference of the rates: 0.033 for Richardson-Romberg, 0.034 for u = 0.88).
 
 **18. A bound for every weight, and the best weight.** Let g₁, g₂ be the full gaps of the two learners and J(g₁, g₂) the cost of reaching them. J does not depend on the weight, and
 
