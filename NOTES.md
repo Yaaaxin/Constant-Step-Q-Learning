@@ -1,5 +1,35 @@
 # Notes (where I am, what is running, what is next)
 
+## 12 Nov: user-requested three-state separation completed
+
+Base: paper/humanized-20261112 at a6f1d161. New model: three active states on an A
+cycle plus one terminal state; B terminates at .5. Independent A rewards .0255 ± .01,
+gamma=19/20, synchronous shared-vector updates, steps alpha and 2alpha.
+
+- THREE_STATE.md gives the standalone theorem and proof. No manuscript formulas
+  or previous results were changed for this experiment.
+- Extended phase_direct.py's forward/adjoint method to six dimensions with independent
+  state controls, via cycle_direct.cpp and three_state_separation.py. Two initializations
+  give local discretized candidates; no global numerical optimality is claimed.
+- Saved 2400 rational control cells on [-240,0]. The independent ODE replay has
+  h0 about -.014046 and positive h1,h2. The coarse Euler optimizer endpoint is
+  about -.024998; the certificate explicitly handles this discretization difference.
+- certify_cycle.cpp uses only integer arithmetic to bound the continuous ODE from
+  every initial point in [0,2]^6, including all max switches. Certified h0 upper
+  = -.013852331703960; h1,h2 lower = .049045039896620, .050408374439913.
+- Three-stream entropy U <= 1533248892390145879/10^19.
+  Frozen full-policy exponent L >= 1434231/6922040.
+  Ratio exponent liminf >= L-U = .0538728443770870... > .0538.
+- Five focused validations pass. The independent Fraction replay and the C++ engine
+  use the same specified increment-rounding convention; original-Q integrations cover
+  the center, extreme and asymmetric initial states. Existing model test suites and
+  Monte Carlo simulations were not rerun.
+- Reproduce: python three_state_separation.py search; python certify_three_state.py;
+  python validate_three_state.py. The saved control can be certified without reoptimization.
+- No jobs remain running. This resolves the old "multi-state separation open" item
+  below for a new synchronous member, without asserting a result for every MDP,
+  for asynchronous sampling or for sampled transitions.
+
 ## Current priority, 12 Nov night: manuscript, then scoped Lean formalization
 
 The manuscript baseline is 2609fe18 on research/stationary-ldp-20261112. Its review

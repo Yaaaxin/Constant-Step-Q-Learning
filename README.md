@@ -1,6 +1,15 @@
 # Constant-Step-Q-Learning
 Distribution à l'état stationnaire de l'apprentissage Q à pas constant
 
+**Certified three-state extension, 12 Nov 2026.** [THREE_STATE.md](THREE_STATE.md)
+proves real/frozen RR full-policy exponent separation greater than **0.0538** in
+a four-state bounded-reward MDP: three active states on a directed cycle plus termination,
+with three independent reward streams. The path search has six state coordinates and
+three distinct control channels. An integer ODE enclosure, rational entropy bound and
+exact frozen covariance calculation certify the same saved control. Five focused checks
+pass, including arbitrary-precision arithmetic and original-Q ODE replays. This new
+result belongs to the deterministic-transition synchronous class of manuscript Theorem 2.
+
 **Manuscript draft, 12 Nov 2026.** The [full first draft](paper/MANUSCRIPT.md)
 and [PDF](output/pdf/coupled_q_learning_draft.pdf) collect the existing separation
 theorem, RR entry mechanism, stationary exponent, first-order correction and numerical
