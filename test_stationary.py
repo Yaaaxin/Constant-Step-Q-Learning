@@ -74,6 +74,24 @@ class StationaryLemmas(unittest.TestCase):
             self.assertAlmostEqual(r["cost"], r["bound"], places=8)
             self.assertGreaterEqual(r["bound"], 1.0)
 
+    def test_controllability_of_the_pair_in_a_general_mdp(self):
+        """Lemma B.8 of the manuscript: with M = I - gamma P (P the transition matrix of pi* on pairs, deterministic),
+        the system with blocks -M, -cM and input (I, cI) is controllable iff c != 1"""
+        rng = np.random.default_rng(0)
+        for d in (1, 2, 5, 9):
+            for gam in (0.3, 0.9, 0.99):
+                P = np.zeros((d, d))
+                for i in range(d):
+                    if rng.random() < 0.8:                   # the other pairs terminate
+                        P[i, rng.integers(d)] = 1.0
+                M = np.eye(d) - gam * P
+                for c in (1.0, 1.3, 2.0, 7.0):
+                    A = -np.block([[M, np.zeros((d, d))], [np.zeros((d, d)), c * M]])
+                    B = np.vstack([np.eye(d), c * np.eye(d)])
+                    K = np.hstack([np.linalg.matrix_power(A, k) @ B for k in range(2 * d)])
+                    rank = np.linalg.matrix_rank(K, tol=1e-9)
+                    self.assertEqual(rank, d if c == 1.0 else 2 * d)
+
 
 if __name__ == "__main__":
     unittest.main()

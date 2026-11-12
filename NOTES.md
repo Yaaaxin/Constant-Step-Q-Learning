@@ -152,6 +152,14 @@ Not proved: sign of J(c, w) for u != 1, the first-order formula (lower bound sid
 - The 36 new bibliography entries are written from memory, with 4 of them checked on the web (Li et al. 2024, Allmeier-Gast 2024, Fort-Pages 1999, and the ICML dates). Volumes and pages have to be checked one by one before a submission.
 - Not done: full proofs in the appendix for Theorems 1 to 3 (still the compressed version), venue template.
 
+### 12 Nov, 22:00: full proofs in the appendix, and Theorem 2 for a class of MDPs
+
+- Appendix A, B, C of the manuscript are now complete proofs (Theorem 1 with the finite-control lemma and its constants, Theorem 2, Theorems 3 and 4).
+- **Theorem 2 and Corollary 1 are now for every finite MDP with deterministic transitions, noisy rewards and synchronous sampling** (section 2.1). The proof is the same as STATIONARY.md with the sup norm: the Bellman operator is a gamma-contraction, so the coupling sandwich and the a priori bounds are unchanged; Mogulskii in R^d; near Q* both models are z' = -M z + v, M = I - gamma P_pi*, and the pair of learners is controllable iff c != 1 (Hautus test, uses only that M is invertible). Test added (random deterministic MDPs, d up to 9).
+- Still for the one-state example only: Theorem 1 (certificate), the sign part of Proposition 1, Theorems 3 and 4. The cancellation identity itself is general.
+- Not reviewed by anybody: the generalisation of Theorem 2 and Theorem 4. STATIONARY.md was not changed (it is still the one-state version).
+- Open for "not a toy": a certified or at least numerical separation in a multi-state member of the class (tabular.py can compute frozen rates; the real ones need the path solver in dimension 2d), and sampled transitions.
+
 Novelty check done on 12 Nov, see RELATED_WORK.md. arXiv:2610.27179 is a tutorial (lecture notes), no overlap. Still to read in full: Farahmand 2011 and Chen-Maguluri-Zubeldia 2023 in full.
 
 Main line since 12 Nov (morning): **freezing the policy is exact for the rate of one learner and wrong in the exponent for a combination of learners**, because an internal learner crosses its own policy boundary before the combined estimate fails. The weight design is the application. README Part 4 is rewritten like this (items 14 to 21).

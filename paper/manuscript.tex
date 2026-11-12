@@ -149,15 +149,17 @@ exponent greater than 0.07315, and the same bound holds against a real
 single learner with the same leading variance. For one learner alone the
 linearization gives the exact exponent, so the failure is specific to
 the combination. A cancellation identity explains it: an update can make
-the RR decision wrong only if both learners are already wrong. For the
-additive one-state model we prove that the stationary decision exponent
-is the value of a shared-control variational problem. With Gaussian
-noise we get a first-order expansion in the discount factor with a
-uniform quadratic remainder. We also prove that, when the discount
-factor \(\gamma\) goes to one, the RR exponent goes back to the exponent
-of the slow learner alone, while the linearization predicts a gain by
-the factor \((c+1)/c\) for a step ratio \(c\). Numerically, for \(c=2\)
-the predicted gain 1.5 becomes 1.14 at \(\gamma=0.8\) and 1.04 at
+the RR decision wrong only if both learners are already wrong. For every
+finite MDP with deterministic transitions and noisy rewards, under
+synchronous sampling, we prove that the stationary decision exponent is
+the value of a shared-control variational problem, for the real and for
+the linearized algorithm. In the one-state example with Gaussian noise
+we get a first-order expansion in the discount factor with a uniform
+quadratic remainder. We also prove that, when the discount factor
+\(\gamma\) goes to one, the RR exponent goes back to the exponent of the
+slow learner alone, while the linearization predicts a gain by the
+factor \((c+1)/c\) for a step ratio \(c\). Numerically, for \(c=2\) the
+predicted gain 1.5 becomes 1.14 at \(\gamma=0.8\) and 1.04 at
 \(\gamma=0.95\).
 
 \hypertarget{introduction}{%
@@ -235,13 +237,17 @@ RR helps.
   set starts from a state where both learners are already wrong, that is
   outside the region where the linearization is valid. For one learner
   the first error happens on the boundary of this region, and the
-  linearization is exact.
+  linearization is exact; this second statement holds in the whole class
+  of Theorem 2.
 \item
-  \emph{The exact exponent} (Theorem 2). For the additive one-state
-  model, the stationary decision exponent is the value of a
-  shared-control variational problem. The proof uses standard
-  sample-path large deviations, an exact sandwich by contraction, and a
-  last-exit argument.
+  \emph{The exact exponent} (Theorem 2). For every finite MDP with
+  deterministic transitions and noisy rewards under synchronous
+  sampling, any number of states, the stationary decision exponent of a
+  single learner or of a combination is the value of a shared-control
+  variational problem. The proof uses standard sample-path large
+  deviations, an exact sandwich by contraction, and a last-exit
+  argument. Two different step sizes make the linear system near the
+  fixed point controllable, and this is what closes the argument.
 \item
   \emph{Two quantitative laws} (Theorems 3 and 4). For small \(\gamma\),
   the loss of exponent has an explicit first-order term with an
@@ -302,10 +308,54 @@ al. 2016).
 \section{2. Model and the decision
 observable}\label{model-and-the-decision-observable}}
 
-There is one nonterminal state and one terminal state. Action B
-terminates with reward \(b_0=1/2\). Action A goes back to nonterminal
-state with reward \(\mu+\sigma Z_k\), where the noise is independent
-across updates. Set
+\hypertarget{deterministic-transitions-with-noisy-rewards}{%
+\subsection{2.1. Deterministic transitions with noisy
+rewards}\label{deterministic-transitions-with-noisy-rewards}}
+
+Theorem 2 and Corollary 1 hold for the following class. A finite MDP has
+deterministic transitions: the pair \((s,a)\) leads to the state
+\(f(s,a)\), or to termination. Its reward at update \(k\) is
+\(\bar r(s,a)+\xi_k(s,a)\). The noise vectors \(\xi_k\in\mathbb R^d\),
+where \(d\) is the number of state-action pairs, are IID and centered,
+their covariance is positive definite, and
+\(\Lambda(\theta)=\log\mathbb E e^{\langle\theta,\xi\rangle}\) is finite
+for every \(\theta\in\mathbb R^d\). Sampling is synchronous, as in
+(Wainwright 2019; Li et al. 2024): every pair is updated at every step.
+Each state has a unique optimal action \(\pi^*(s)\). Let \(\mathcal T\)
+be the Bellman optimality operator of the mean rewards and
+\(\mathcal T_{\pi^*}\) the Bellman operator of \(\pi^*\). Two learners
+with steps \(\alpha\) and \(c\alpha\), \(c>1\) and \(c\alpha\le1\),
+share all the samples:
+
+\[
+Q_b^+=Q_b+b\alpha\,[\mathcal T_m(Q_b)-Q_b+\xi_k],\qquad b\in\{1,c\},\qquad
+\mathcal T_R=\mathcal T,\quad \mathcal T_F=\mathcal T_{\pi^*}.
+\]
+
+Both operators are \(\gamma\)-contractions for the sup norm, with the
+same fixed point \(Q^*\), and they are equal on the closed region
+\(\bar{\mathcal C}\) where \(\pi^*\) is greedy. Put \(a=1-\gamma\). A
+pair with a deterministic reward that terminates is also allowed: its
+value is a constant, and it is not counted in the vector. The decision
+is read from \(Q_w=(1+w)Q_1-wQ_c\). For a finite family \(\mathcal L\)
+of gaps \(Q\mapsto Q(s,\pi^*(s))-Q(s,a)\), the error probability is
+
+\[
+p_m^\alpha=\pi_m^\alpha\Big(\min_{\ell\in\mathcal L}\ell(Q_w)<0\Big).
+\]
+
+One gap gives the decision between two actions in one state. All the
+gaps together give the event that the greedy policy of \(Q_w\) is not
+\(\pi^*\).
+
+\hypertarget{the-one-state-example}{%
+\subsection{2.2. The one-state example}\label{the-one-state-example}}
+
+The separation theorem and the two quantitative laws are proved for the
+simplest member of this class. There is one nonterminal state and one
+terminal state. Action B terminates with reward \(b_0=1/2\). Action A
+goes back to nonterminal state with reward \(\mu+\sigma Z_k\), where the
+noise is independent across updates. Set
 
 \[
 a=1-\gamma>0,\qquad \Delta=\mu/a-b_0>0,\qquad
@@ -481,33 +531,36 @@ miss the policy changes inside it.
 \subsection{4.2. The stationary exponent equals the shared-control
 value}\label{the-stationary-exponent-equals-the-shared-control-value}}
 
-In this subsection we assume \(0\le\gamma<1\), \(c>1\), and an IID
-centered nondegenerate input \(\xi\) whose cumulant generating function
-\(\Lambda(\theta)=\log\mathbb E e^{\theta\xi}\) is finite for all real
-\(\theta\). This includes binary, finite-atom and Gaussian inputs.
-\(\Lambda^*\) is its Legendre transform.
-
-For an absolutely continuous scalar driver \(\zeta\) with
-\(\zeta(0)=0\), let \(\Psi_x^m(\zeta)\) be the solution of
+In this subsection the model is any member of the class of Section 2.1.
+Write \(X=(Q_1,Q_c)\in\mathbb R^{2d}\), \(q^*=(Q^*,Q^*)\),
+\(G_m(Q)=\mathcal T_m(Q)-Q\) and
+\(h(X)=\min_{\ell\in\mathcal L}\ell(Q_w)\). \(\Lambda^*\) is the
+Legendre transform of \(\Lambda\). For an absolutely continuous driver
+\(\zeta:[0,T]\to\mathbb R^d\) with \(\zeta(0)=0\), let
+\(\Psi_x^m(\zeta)\) be the solution of
 
 \[
-\varphi_b(t)=x_b+\int_0^t bF_m(\varphi_b(s))\,ds+b\zeta(t).
+\varphi_b(t)=x_b+\int_0^t bG_m(\varphi_b(s))\,ds+b\zeta(t),\qquad b\in\{1,c\}.
 \]
 
 The control cost is \(A_T(\zeta)=\int_0^T\Lambda^*(\dot\zeta)dt\). The
-driver is shared, so this cost is paid only once. Define
+driver is shared by the two learners, so this cost is paid only once.
+Define
 
 \[
 S_m(y)=\inf_{T>0,\,\Psi_{q^*}^m(\zeta)(T)=y}A_T(\zeta),\qquad
-V_m(w)=\inf_{h_w(y)\le0}S_m(y),\quad q^*=(1,1).
+V_m=\inf_{h(y)\le0}S_m(y).
 \]
 
-\textbf{Theorem 2 (stationary decision exponent).} Under these
-assumptions,
+In the one-state example, after the normalization of Section 2.2,
+\(G_m=F_m\), \(q^*=(1,1)\) and \(h=h_w\), and we write \(V_m(w)\).
+
+\textbf{Theorem 2 (stationary decision exponent).} For every model of
+the class of Section 2.1, every \(w\) and every family \(\mathcal L\),
 
 \[
-\lim_{\alpha\downarrow0}\alpha\log p_m^\alpha(w)=-V_m(w),\qquad
-V_m(w)=\inf_{h_w(y)<0}S_m(y).
+\lim_{\alpha\downarrow0}\alpha\log p_m^\alpha=-V_m,\qquad
+V_m=\inf_{h(y)<0}S_m(y),\qquad m\in\{R,F\}.
 \]
 
 The value can be infinite. If \(V_R\) and \(V_F\) are both finite, the
@@ -518,32 +571,45 @@ The max is not a problem for the contraction principle on a fixed
 window: the drift is globally Lipschitz, and the solution of the
 integral equation depends continuously on the driver in the uniform
 norm. The main extra step is to go from finite windows to the stationary
-law. A contractive coupling gives an exact sandwich for the probability,
-and a cut at the last exit near \(q^*\) brings the paths with bounded
-action back to a fixed window. Local controllability near \(q^*\) gives
-a cheap replacement for the part that was cut, and it also shows that
-the open and the closed error sets have the same value. Appendix B gives
-the argument. It uses standard results from Dembo and Zeitouni (Dembo
-and Zeitouni 2010).
+law. Since the update is a contraction for the sup norm, a coupling
+gives an exact sandwich for the probability, and a cut at the last exit
+near \(q^*\) brings the paths with bounded action back to a fixed
+window. Near \(q^*\) both models are the same linear system, and this
+system is controllable as soon as \(c\ne1\), although the noise has only
+\(d\) dimensions for \(2d\) coordinates. This gives a cheap replacement
+for the part that was cut, and it also shows that the open and the
+closed error sets have the same value. Appendix B gives the proof. It
+uses standard results from Dembo and Zeitouni (Dembo and Zeitouni 2010;
+Mogulskii 1976). Sampled transitions are not covered: there the noise
+depends on the state and the solution map is not a continuous function
+of a driver.
 
-\textbf{Corollary 1 (one learner alone).} For \(w=0\) and for \(w=-1\),
-that is when the decision is read from only one of the two learners,
-\(V_R(w)=V_F(w)\).
+\textbf{Corollary 1 (one learner alone).} Take \(w=0\) and for
+\(\mathcal L\) all the gaps, so that the error is ``the greedy policy of
+the slow learner is not \(\pi^*\)''. Then \(V_R=V_F\). The same holds
+for the fast learner alone (\(w=-1\)).
 
-\emph{Proof.} The two coordinates share the driver \(\zeta\), but each
-one follows its own scalar equation. Take \(w=0\). If the first
-coordinate of a path ends at a value \(\le0\), it is equal to zero at
-some earlier time, and before the first such time it is nonnegative.
-There \(F_R=F_F\), so the same driver gives the same first coordinate in
-the two models. Cutting the path at this time does not increase the
-cost. So the two infima are equal. The case \(w=-1\) is the same with
-the second coordinate. \(\square\)
+\emph{Proof.} The two learners share the driver \(\zeta\), but each one
+follows its own equation. Take a path whose first component ends in
+\(\{\min_\ell\ell\le0\}\). It starts at \(Q^*\), where all gaps are
+positive, so there is a first time \(t^*\) where one gap is zero, and
+before \(t^*\) the first component is in \(\bar{\mathcal C}\). There
+\(\mathcal T=\mathcal T_{\pi^*}\), so the same driver gives the same
+first component in the two models up to \(t^*\). Cutting the path at
+\(t^*\) does not increase the cost. So the two infima are equal.
+\(\square\)
 
-So the linearization is not wrong for rare decisions in general. It
-gives the exact exponent for each learner alone, and by Theorem 1 a
-wrong exponent for their signed combination. Proposition 1 is the
+So the linearization is not wrong for rare decisions in general. In the
+whole class it gives the exact exponent of the policy error of each
+learner alone. By Theorem 1 it gives a wrong exponent for their signed
+combination, already in the one-state example. Proposition 1 is the
 reason: one learner makes its first error on the boundary of the region
-where the two models are equal, the RR readout makes it outside.
+where the two models are equal, the RR readout makes it outside. The
+cancellation behind Proposition 1 is general: in the class of Section
+2.1, \(H_n=cQ_1(n)-Q_c(n)\) satisfies
+\(H_{n+1}-H_n=c\alpha[\Psi(Q_c(n))-\Psi(Q_1(n))]\) with
+\(\Psi(Q)=Q-\mathcal T_m(Q)\), with no noise term. The sign conclusion
+of Proposition 1 uses that the one-state example is scalar.
 
 Theorem 2 says which object the numerical study of the one-state model
 computes. It does not prove that a finite search finds the global
@@ -792,16 +858,18 @@ weight chosen with a bias and variance analysis can be much less
 reliable for decisions than this analysis says, and the gap grows with
 the discount factor.
 
-\textbf{Limitations.} The example is simple on purpose: one state,
-additive noise, deterministic transitions. Theorem 2 holds only for this
-model, and the extension in Appendix D uses a separate finite-control
-argument. The models with sampled transitions are treated only
-numerically. Theorem 4 gives the limit \(\gamma\to1\) but not the sharp
-constant. The sign of the first-order correction for weights other than
-RR, the globally optimal weight, Markov-dependent sampling and a general
-classification of switching are not covered. The expansion in Theorem 3
-and the bound in Theorem 4 are iterated limits: first \(\alpha\to0\),
-then \(\gamma\).
+\textbf{Limitations.} Theorem 2 and Corollary 1 need deterministic
+transitions and synchronous sampling: the noise must enter as an
+additive input. With sampled transitions the noise depends on the state,
+and these models are treated only numerically here. The certified
+separation, the entry property and Theorems 3 and 4 are proved for the
+one-state example, which is simple on purpose. The extension in Appendix
+D uses a separate finite-control argument. Theorem 4 gives the limit
+\(\gamma\to1\) but not the sharp constant. The sign of the first-order
+correction for weights other than RR, the globally optimal weight,
+Markov-dependent sampling and a general classification of switching are
+not covered. The expansion in Theorem 3 and the bound in Theorem 4 are
+iterated limits: first \(\alpha\to0\), then \(\gamma\).
 
 The source code, the fixed rational control, the certificate outputs and
 the simulation data come with the manuscript. The probability proofs are
@@ -955,6 +1023,11 @@ Mandt, Stephan, Matthew D. Hoffman, and David M. Blei. 2017.
 {``Stochastic Gradient Descent as Approximate {B}ayesian Inference.''}
 \emph{Journal of Machine Learning Research} 18 (134): 1--35.
 
+\leavevmode\vadjust pre{\hypertarget{ref-mogulskii1976}{}}%
+Mogulskii, A. A. 1976. {``Large Deviations for Trajectories of
+Multi-Dimensional Random Walks.''} \emph{Theory of Probability and Its
+Applications} 21 (2): 300--315.
+
 \leavevmode\vadjust pre{\hypertarget{ref-mou2020}{}}%
 Mou, Wenlong, Chris Junchi Li, Martin J. Wainwright, Peter L. Bartlett,
 and Michael I. Jordan. 2020. {``On Linear Stochastic Approximation:
@@ -1023,83 +1096,233 @@ Distributional Convergence, Bias and Extrapolation.''}
 
 \end{CSLReferences}
 
-\hypertarget{appendix-a.-local-agreement-and-the-bounded-separation}{%
-\section{Appendix A. Local agreement and the bounded
-separation}\label{appendix-a.-local-agreement-and-the-bounded-separation}}
+\hypertarget{appendix-a.-proof-of-theorem-1}{%
+\section{Appendix A. Proof of Theorem
+1}\label{appendix-a.-proof-of-theorem-1}}
 
-For a scalar learner at step \(s\), contraction and fresh centered noise
-give
+Everything here is for the one-state example of Section 2.2. \(s\) is
+the step of one learner, \(s\in\{\alpha,c\alpha\}\), \(s\le1\).
+
+\hypertarget{a.1.-stationary-laws}{%
+\subsection{A.1. Stationary laws}\label{a.1.-stationary-laws}}
+
+The map \(g\mapsto g+s[F_m(g)+\xi]\) is increasing and its difference
+quotients are in \([1-s,1-as]\), for \(m=R\) and \(m=F\). So two copies
+driven by the same noise get closer by the factor \(1-as\) at each step,
+and the chain started in the infinite past defines the unique stationary
+law. Since \(F_m(g)=-\lambda(g-1)\) with \(\lambda\in[a,1]\),
 
 \[
-\mathbb E(g-1)^2\le(1-as)^2\mathbb E(g-1)^2+s^2/r^2,
-\qquad \mathbb E(g-1)^2\le\frac{s}{r^2(2a-a^2s)}.
+|g^+-1|\le(1-as)|g-1|+s|\xi|,
 \]
 
-So the stationary mass of \(K=[0,2]^2\) goes to one at rate
-\(1-O(\alpha)\). Both recursions are increasing, and the real map is
-above the frozen map. In the common-past coupling, their difference
-satisfies
+so with bounded noise the stationary law lives in
+\(I_0=[1-\|\xi\|_\infty/a,\,1+\|\xi\|_\infty/a]\). The noise is centered
+and independent of the present state, so
 
 \[
-d^+=(1-as)d+\gamma s(-g_R)_+,\qquad
-d=\frac\gamma a\sum_{j\ge0}as(1-as)^j(-g_{R,-1-j})_+.
+\mathbb E(g^+-1)^2\le(1-as)^2\mathbb E(g-1)^2+s^2/r^2,
+\qquad\text{hence}\qquad \mathbb E(g-1)^2\le\frac{s}{r^2(2a-a^2s)}
 \]
 
-The frozen stationary filter is sub-Gaussian around one, with proxy
-\(s/[r^2(2a-a^2s)]\). So
-\(\mathbb P(g_R<0)\le\mathbb P(g_F<0)\le e^{-\kappa/s}\) for some fixed
-positive constant and all small enough steps. The weights in the display
-sum to one. Bounded support and Jensen give
-\(\mathbb E d^p\le C_p e^{-\kappa/s}\). A polynomial is Lipschitz on the
-common compact support, and this proves the moment statement.
+at stationarity. By Chebyshev, the stationary mass of \(K=[0,2]^2\) is
+at least \(1-C\alpha\).
 
-For the frozen pair, the centered and scaled stationary vector is a sum
-of independent centered terms, and the largest coefficient is
-\(O(\sqrt\alpha)\). Its covariance entries are
+\hypertarget{a.2.-agreement-of-the-moments}{%
+\subsection{A.2. Agreement of the
+moments}\label{a.2.-agreement-of-the-moments}}
+
+Drive the real and the frozen learner by the same infinite past. Both
+maps are increasing and \(F_R\ge F_F\), so \(g_R\ge g_F\) at all times.
+The difference \(d=g_R-g_F\ge0\) satisfies
+
+\[
+d^+=(1-as)d+\gamma s(-g_R)_+,\qquad\text{so}\qquad
+d=\frac\gamma a\sum_{j\ge0}\omega_j\,(-g_{R,-1-j})_+,\quad \omega_j=as(1-as)^j,
+\]
+
+where \(g_{R,-1-j}\) is the real gap \(j+1\) steps in the past. The
+weights \(\omega_j\) sum to one. Since
+\(g_R\ge g_F\ge1-\|\xi\|_\infty/a\), we have
+\((-g_R)_+\le M_0\mathbf 1\{g_F<0\}\) with
+\(M_0=(\|\xi\|_\infty/a-1)_+\). By Jensen's inequality for the weights
+\(\omega_j\) and by stationarity, for every \(p\ge1\),
+
+\[
+\mathbb E d^p\le\Big(\frac{\gamma M_0}a\Big)^p\,\mathbb P(g_F<0).
+\]
+
+The frozen gap is a linear filter of the noise,
+\(g_F-1=\sum_{j\ge0}s(1-as)^j\xi_{-1-j}\). With
+\(\log\mathbb Ee^{tZ}\le t^2/2\) and \(\xi=Z/r\), it is sub-Gaussian
+with variance proxy \(s/[r^2(2a-a^2s)]\le s/(ar^2)\), so
+
+\[
+\mathbb P(g_F<0)=\mathbb P(g_F-1\le-1)\le\exp\Big(-\frac{ar^2}{2s}\Big)\le\exp\Big(-\frac{ar^2}{2c\alpha}\Big).
+\]
+
+A polynomial \(P\) is Lipschitz on \(I_0^2\), with some constant \(L_P\)
+for the \(\ell^1\) norm. Hence
+
+\[
+|\mathbb EP(g_{R,1},g_{R,c})-\mathbb EP(g_{F,1},g_{F,c})|\le L_P\,\mathbb E(d_1+d_c)\le\frac{2L_P\gamma M_0}{a}\,e^{-ar^2/(2c\alpha)}=o(\alpha^m)
+\]
+
+for every \(m\). This is the moment statement of Theorem 1.
+
+\hypertarget{a.3.-the-gaussian-limit}{%
+\subsection{A.3. The Gaussian limit}\label{a.3.-the-gaussian-limit}}
+
+For the frozen pair,
+\((g_{F,b}-1)/\sqrt\alpha=\sum_{j\ge0}\alpha^{-1/2}b\alpha(1-ab\alpha)^j\xi_{-1-j}\)
+for \(b\in\{1,c\}\), with the same noise for the two values of \(b\).
+This is a sum of independent centered vectors whose largest coefficient
+is \(O(\sqrt\alpha)\). The covariance entries are
 
 \[
 \frac{\alpha b_i b_j}{r^2[1-(1-ab_i\alpha)(1-ab_j\alpha)]}
 \longrightarrow\frac{b_i b_j}{ar^2(b_i+b_j)}.
 \]
 
-If we cut the infinite series at
-\(\lceil\alpha^{-1}\log(1/\alpha)\rceil\), the \(L^2\) tail goes to
-zero. Bounded noise gives the Lindeberg condition for the triangular
-array. The coupling difference is exponentially small, so divided by
-\(\sqrt\alpha\) it goes to zero in probability, and the CLT transfers to
-the real pair. At \(c=2\), RR and plain at \(2\alpha/3\) have the same
-leading variance, as stated.
+If we cut the series at \(\lceil\alpha^{-1}\log(1/\alpha)\rceil\) terms,
+the \(L^2\) norm of the rest goes to zero. The noise is bounded, so the
+Lindeberg condition holds for this triangular array, and the frozen pair
+has the Gaussian limit of Theorem 1. By A.2,
+\(\mathbb E|d_b|/\sqrt\alpha\to0\), so the real pair has the same limit.
+For \(c=2\) the variance of \(2g_1-g_2\) is \(\alpha/(3ar^2)\) at
+leading order, and it is also the leading variance of one learner with
+the step \(2\alpha/3\).
 
-\textbf{Finite-control lower bound.} Fix a horizon, a compact initial
-set, and a strictly positive shared innovation law \(q(t)\) with
-finitely many fixed jumps. Assume that every controlled ODE end point
-from \(K\) has \(h\le-m<0\). Under the controlled product law, the
-centered increments of the recursion form a martingale with scaled
-variance \(O(\alpha)\). A maximal inequality and Gronwall give tracking,
-uniformly over \(K\). The log-likelihood is
+\hypertarget{a.4.-upper-bounds-for-the-two-references}{%
+\subsection{A.4. Upper bounds for the two
+references}\label{a.4.-upper-bounds-for-the-two-references}}
+
+Take the binary example. The frozen RR readout is
+\(2g_{F,1}-g_{F,2}=1+\sum_{j\ge0}k_{\alpha,j}\xi_{-1-j}\) with
+\(k_{\alpha,j}=2\alpha[(1-a\alpha)^j-(1-2a\alpha)^j]\), and
+\(\xi=\pm1\). For \(\theta>0\), the Chernoff bound with the parameter
+\(\theta/\alpha\) and the inequality
+\(\log\cosh x\le x^2/2-x^4/12+x^6/45\) (proved in A.6) give
 
 \[
-L_N=\sum_{k<N}\log\frac{q_{Z_k}(k\alpha)}{p_{Z_k}},\qquad
-\alpha L_N\longrightarrow U=\int_0^T D(q(t)\Vert p)dt
+\alpha\log p_F^\alpha\le-\theta+\frac{\theta^2}2\,\alpha\sum_j\Big(\frac{k_{\alpha,j}}\alpha\Big)^2-\frac{\theta^4}{12}\,\alpha\sum_j\Big(\frac{k_{\alpha,j}}\alpha\Big)^4+\frac{\theta^6}{45}\,\alpha\sum_j\Big(\frac{k_{\alpha,j}}\alpha\Big)^6 .
 \]
 
-in probability under the controlled law, and its scaled variance is
-\(O(\alpha)\). The fixed jumps only add \(O(\alpha)\) Riemann errors. On
-the event where the path tracks the ODE and \(\alpha L_N\le U+\eta\),
-the exact likelihood identity in innovation space bounds the baseline
-probability from below by \(e^{-(U+\eta)/\alpha}(1-o(1))\), uniformly
-over \(K\). Integrating against the baseline invariant law gives
-\(\liminf\alpha\log p_R\ge-U\). We need no density for the state, and no
-injectivity of the map from innovations to states.
+\(k_{\alpha,j}/\alpha\) converges to \(k_{RR}(t)=2(e^{-at}-e^{-2at})\)
+at \(t=j\alpha\), uniformly on compact sets, with a common exponential
+bound. So the three sums converge to \(M_n=\int_0^\infty k_{RR}^n\),
+\(n=2,4,6\), and
 
-\textbf{Arithmetic certificate.} The binary means are rationals with
-denominator \(10^{12}\). For a constant forcing, the clipped scalar ODE
-crosses zero at most once. With \(a=1/5\), eliminating the crossing time
-needs only exponentials and a fifth root. Alternating Taylor bounds and
-integer root inequalities enclose the flow, and each end point is
-rounded outward on a grid of step \(10^{-24}\). By monotonicity, the
-initial end points 0 and 2 can be propagated separately. The final upper
-end point for RR is less than \(-0.0000327418\).
+\[
+\limsup_{\alpha\downarrow0}\alpha\log p_F^\alpha\le-L_F,\qquad L_F=\theta-\frac{\theta^2M_2}2+\frac{\theta^4M_4}{12}-\frac{\theta^6M_6}{45}.
+\]
+
+No large deviation principle is used here. The same computation for one
+frozen learner at the step \(2\alpha/3\), whose kernel is
+\(k_P(t)=(2/3)e^{-2at/3}\), gives \(L_P\). By the monotone coupling of
+A.2, the real plain learner has \(g_R\ge g_F\), so its error probability
+is at most the frozen one, and \(\limsup\alpha\log p_P^\alpha\le-L_P\).
+
+\hypertarget{a.5.-a-lower-bound-from-a-finite-control}{%
+\subsection{A.5. A lower bound from a finite
+control}\label{a.5.-a-lower-bound-from-a-finite-control}}
+
+\textbf{Lemma A.1.} Let \(Z_k\) be IID on a finite set with
+probabilities \(p_z>0\), and \(X_{k+1}=X_k+\alpha\Phi(X_k,Z_k)\), where
+each \(\Phi(\cdot,z)\) is \(L\)-Lipschitz. Fix \(T>0\), a compact set
+\(K\) and a family of laws \(q(t)\), \(t\in[0,T]\), piecewise constant
+with \(J\) jumps, with \(q_z(t)\ge q_{\min}>0\). Let \(\phi_x\) be the
+solution of \(\dot\phi=\sum_zq_z(t)\Phi(\phi,z)\) started at \(x\), and
+let \(h\) be \(L_h\)-Lipschitz. Assume
+
+\[
+\sup_{x\in K}h(\phi_x(T))\le-m<0,\qquad \pi_\alpha(K)\to1,
+\]
+
+where \(\pi_\alpha\) is an invariant law of the chain. Then, with
+\(U=\int_0^TD(q(t)\Vert p)\,dt\),
+
+\[
+\liminf_{\alpha\downarrow0}\alpha\log\pi_\alpha(h<0)\ge-U.
+\]
+
+\emph{Proof.} Let \(N=\lfloor T/\alpha\rfloor\), and let \(\mathbb Q_x\)
+be the law of the chain started at \(x\) when the \(Z_k\) are
+independent with laws \(q(k\alpha)\). All the paths from \(K\) up to
+time \(T\), for the chain with any values of the noise and for the ODE,
+stay in a ball where \(|\Phi|\le B\), for some finite \(B\) (Gronwall).
+
+\emph{Tracking.}
+\(M_n=\alpha\sum_{k<n}[\Phi(X_k,Z_k)-\sum_zq_z(k\alpha)\Phi(X_k,z)]\) is
+a \(\mathbb Q_x\)-martingale with increments bounded by \(2B\alpha\), so
+\(\mathbb E|M_N|^2\le4B^2T\alpha\), and by Doob's inequality
+\(\mathbb Q_x(\max_n|M_n|\ge\lambda)\le4B^2T\alpha/\lambda^2\). The
+error \(e_n=X_n-\phi_x(n\alpha)\) is \(M_n\), plus \(\alpha\sum_{k<n}\)
+of a term bounded by \(L|e_k|\), plus a quadrature error. The quadrature
+error is at most \((TLB+2BJ)\alpha\): the first part comes from the
+motion of \(\phi_x\) inside a cell, the second from the cells that
+contain a jump of \(q\). By the discrete Gronwall inequality,
+\(\max_n|e_n|\le e^{LT}(\max_n|M_n|+(TLB+2BJ)\alpha)\). Also
+\(|\phi_x(N\alpha)-\phi_x(T)|\le B\alpha\). So there are \(C_1\) and
+\(\alpha_0\), the same for all \(x\in K\), with
+
+\[
+\mathbb Q_x(h(X_N)\ge0)\le\mathbb Q_x\big(|X_N-\phi_x(T)|\ge m/L_h\big)\le C_1\alpha/m^2,\qquad\alpha\le\alpha_0.
+\]
+
+\emph{Likelihood.} Let
+\(\ell_N=\sum_{k<N}\log(q_{Z_k}(k\alpha)/p_{Z_k})\). Under
+\(\mathbb Q_x\) its terms are independent, bounded in absolute value by
+\(G=\max\{\log(1/\min_zp_z),\log(1/q_{\min})\}\), with means
+\(D(q(k\alpha)\Vert p)\). So
+\(\alpha\,\mathbb E\ell_N\le U+(J+1)G\alpha\) (a Riemann sum of a
+piecewise constant function) and
+\(\mathrm{Var}(\alpha\ell_N)\le TG^2\alpha\). For \(\eta>0\) and
+\(\alpha\) small,
+\(\mathbb Q_x(\alpha\ell_N>U+\eta)\le4TG^2\alpha/\eta^2\).
+
+\emph{Change of measure.} \(X_N\) is a function of \(x\) and of
+\((Z_0,\dots,Z_{N-1})\), and on this finite product space the density of
+the baseline law with respect to the controlled one is \(e^{-\ell_N}\).
+So
+
+\[
+\mathbb P_x(h(X_N)<0)=\mathbb E_{\mathbb Q_x}\big[\mathbf 1\{h(X_N)<0\}e^{-\ell_N}\big]
+\ge e^{-(U+\eta)/\alpha}\Big(1-\frac{C_1\alpha}{m^2}-\frac{4TG^2\alpha}{\eta^2}\Big).
+\]
+
+No density of the state and no injectivity of the map from the noise to
+the state is needed.
+
+\emph{Stationarity.}
+\(\pi_\alpha(h<0)=\int\pi_\alpha(dx)\,\mathbb P_x(h(X_N)<0)\ge\pi_\alpha(K)\inf_{x\in K}\mathbb P_x(h(X_N)<0)\).
+Take logarithms, multiply by \(\alpha\), let \(\alpha\downarrow0\) and
+then \(\eta\downarrow0\). \(\square\)
+
+\textbf{Application.} In the binary example, \(Z=\pm1\),
+\(\Phi_b(x,z)=b[F_R(x_b)+z]\), \(K=[0,2]^2\), and
+\(\pi_\alpha(K)\ge1-C\alpha\) by A.1. The control is the saved one: 4000
+cells of length \(1/50\), with means \(m_j\) and
+\(q_j(\pm1)=(1\pm m_j)/2\), all between \(.33\) and \(.67\). A.6
+certifies \(\sup_{x\in K}h(\phi_x(80))<-0.0000327418\) and
+\(U<0.2299978586\). Lemma A.1 gives
+\(\liminf\alpha\log p_R^\alpha\ge-U\), and with A.4,
+\(\liminf\alpha\log(p_R^\alpha/p_F^\alpha)\ge L_F-U\) and
+\(\liminf\alpha\log(p_R^\alpha/p_P^\alpha)\ge L_P-U\). Both are above
+\(0.07315\).
+
+\hypertarget{a.6.-the-arithmetic-certificate}{%
+\subsection{A.6. The arithmetic
+certificate}\label{a.6.-the-arithmetic-certificate}}
+
+The binary means of the saved control are rationals with denominator
+\(10^{12}\). For a constant forcing, the clipped scalar ODE crosses zero
+at most once. With \(a=1/5\), eliminating the crossing time needs only
+exponentials and a fifth root. Alternating Taylor bounds and integer
+root inequalities enclose the flow, and each end point is rounded
+outward on a grid of step \(10^{-24}\). By monotonicity, the initial end
+points 0 and 2 can be propagated separately. The final upper end point
+for RR is less than \(-0.0000327418\).
 
 The binary entropy has the positive series
 
@@ -1136,166 +1359,383 @@ The saved control and the fraction output are enough to reproduce these
 inequalities. An independent replay with logarithmic crossing times
 checks the enclosure with a different formula.
 
-\hypertarget{appendix-b.-proof-of-the-stationary-exponent-theorem}{%
-\section{Appendix B. Proof of the stationary exponent
-theorem}\label{appendix-b.-proof-of-the-stationary-exponent-theorem}}
+\hypertarget{appendix-b.-proof-of-theorem-2}{%
+\section{Appendix B. Proof of Theorem
+2}\label{appendix-b.-proof-of-theorem-2}}
 
-The solution map of the integral equation satisfies
-
-\[
-\|\Psi_x(\zeta)-\Psi_{x'}(\zeta')\|_\infty
-\le e^{cT}(\|x-x'\|_\infty+c\|\zeta-\zeta'\|_\infty).
-\]
-
-For a fixed driver, its end point map is a homeomorphism of the initial
-state, with inverse Lipschitz constant at most \(e^{cT}\). This follows
-by solving forward and backward and using Gronwall. For the polygonal
-partial-sum driver, the Euler interpolation differs from this solution
-by at most \(C_T\alpha\max_{k\le T/\alpha}|\xi_k|\). Since every
-exponential moment is finite, for every fixed \(\theta>0\),
+The setting is the class of Section 2.1. \(\|\cdot\|\) is the sup norm
+on \(\mathbb R^d\) or on \(\mathbb R^{2d}\), and \(L_h\) is the
+Lipschitz constant of \(h\) for this norm. Three properties of
+\(G_m(Q)=\mathcal T_m(Q)-Q\) are used: \(G_m(Q^*)=0\); \(G_m\) is
+2-Lipschitz; and, because \(\mathcal T_m\) is a \(\gamma\)-contraction,
 
 \[
-\limsup_{\alpha\downarrow0}\alpha\log
-\mathbb P(\alpha\max|\xi_k|>\eta)\le-\theta\eta.
+\|Q+sG_m(Q)-\tilde Q-sG_m(\tilde Q)\|\le(1-as)\|Q-\tilde Q\|\qquad(0\le s\le1).
 \]
 
-Letting \(\theta\) grow gives exponential equivalence. Mogulskii's
-theorem, the contraction principle and this equivalence give the good
-fixed-window rate
-\(I_T(\varphi)=\inf_{\Psi_{q^*}(\zeta)=\varphi}A_T(\zeta)\) (Dembo and
-Zeitouni 2010, Theorem 5.1.2, Lemma 5.1.4, Theorems 4.2.1 and 4.2.13).
-Theorem 5.1.19 and a time rescaling cover arbitrary steps and fixed
-horizons. The last discrete iterate has the same end point LDP.
+Let \(\delta_0>0\) be the smallest optimal gap of \(Q^*\). If
+\(\|Q-Q^*\|<\delta_0/2\) then \(\pi^*\) is greedy for \(Q\), so
+\(G_R(Q)=G_F(Q)=-M(Q-Q^*)\) with \(M=I-\gamma P_{\pi^*}\). The matrix
+\(M\) is invertible, since the spectral radius of \(\gamma P_{\pi^*}\)
+is at most \(\gamma\).
 
-\textbf{Stationarity and tails.} The update contracts with factor
-\(1-ab\alpha\), and the innovation is integrable. Iterating backward
-from \(q^*\) gives the unique stationary pair. With
-\(\Lambda_+(s)=\log\mathbb E e^{s|\xi|}\), the scalar bound on the past
-and convexity give
+\hypertarget{b.1.-a-fixed-window}{%
+\subsection{B.1. A fixed window}\label{b.1.-a-fixed-window}}
+
+\textbf{Lemma B.1.} For every \(x\) and every continuous \(\zeta\) with
+\(\zeta(0)=0\), the integral equation has a unique solution, and
+\(\|\Psi_x(\zeta)-\Psi_{x'}(\zeta')\|_\infty\le e^{2cT}(\|x-x'\|+c\|\zeta-\zeta'\|_\infty)\).
+For a fixed \(\zeta\), the end map \(x\mapsto\Psi_x(\zeta)(T)\) is a
+homeomorphism of \(\mathbb R^{2d}\) and its inverse is
+\(e^{2cT}\)-Lipschitz.
+
+\emph{Proof.} \(\chi_b=\varphi_b-b\zeta\) solves
+\(\dot\chi_b=bG(\chi_b+b\zeta)\), an ordinary differential equation
+whose right side is continuous in \(t\) and \(2c\)-Lipschitz in
+\(\chi\). It can be solved forward and backward, and Gronwall's
+inequality gives the two estimates. \(\square\)
+
+\textbf{Lemma B.2.} Start the chain at \(q^*\). Let \(X^\alpha\) be the
+polygonal interpolation of \((X_k)\) at the times \(k\alpha\), and
+\(\zeta^\alpha\) the polygonal function with
+\(\zeta^\alpha(k\alpha)=\alpha\sum_{j<k}\xi_j\). For \(t\le T\),
 
 \[
-\limsup\alpha\log\pi_m^\alpha(\|X-q^*\|_\infty>R)
-\le-\kappa(R),\qquad
-\kappa(R)=\sup_{\theta>0}\left[\theta R-\frac{\Lambda_+(c\theta)}a\right]\to\infty.
+\|X^\alpha(t)-\Psi_{q^*}(\zeta^\alpha)(t)\|\le C_T\,\alpha\max_{k\le T/\alpha}\|\xi_k\|,\qquad C_T=2c^2\big(2c(T+1)+1\big)Te^{2cT}.
 \]
 
-Indeed, the stationary scalar deviation is bounded by
-\(\sum_{j\ge0}b\alpha(1-ab\alpha)^j|\xi_j|\). Its exponential moment at
-scale \(1/\alpha\) is bounded with \(\Lambda_+(s)\le s\Lambda_+(S)/S\)
-for \(s\le S\). A union bound over the two coordinates costs nothing in
-the exponent.
+\emph{Proof.} The contraction property and \(G(Q^*)=0\) give
+\(\|X_{k+1,b}-Q^*\|\le(1-ab\alpha)\|X_{k,b}-Q^*\|+b\alpha\|\xi_k\|\), so
+\(\|X_k-q^*\|\le c(T+1)\max\|\xi\|\). On \([k\alpha,(k+1)\alpha]\) the
+two functions have the same noise slope \(\xi_k\), so
+\(e=X^\alpha-\varphi\) satisfies
+\(\|\dot e\|\le2c\|e\|+2c\|X^\alpha(t)-X_k\|\), and
+\(\|X^\alpha(t)-X_k\|\le c\alpha(2\|X_k-q^*\|+\|\xi_k\|)\). Gronwall.
+\(\square\)
 
-Let \(N=\lfloor T/\alpha\rfloor\) and
-\(\delta_{T,R}=\ell e^a e^{-aT}R\), where \(\ell=|1+w|+|w|\). Couple an
-initial state with law \(\pi_m^\alpha\) to \(q^*\), with the same future
-noise. Since the law is exactly stationary and the initial state is
-independent of the future noise,
+\textbf{Lemma B.3 (window LDP).} For a fixed \(T\), the paths
+\(X^\alpha\) on \([0,T]\) started at \(q^*\) satisfy the large deviation
+principle in the sup norm, with speed \(1/\alpha\) and good rate
+function \(I_T(\varphi)=\inf\{A_T(\zeta):\Psi_{q^*}(\zeta)=\varphi\}\).
+
+\emph{Proof.} (i) Mogulskii's theorem for the polygonal partial sums in
+\(\mathbb R^d\), in the sup norm; this is where \(\Lambda\) finite
+everywhere is needed (Dembo and Zeitouni 2010, Theorem 5.1.2 and Lemma
+5.1.4). The theorem is for an integer number \(n\) of steps on
+\([0,1]\). Take \(n=\lfloor T/\alpha\rfloor+1\) and
+\(T_\alpha=n\alpha\in(T,T+\alpha]\), and let \(\tilde Z_n\) be the
+polygonal process of the theorem, so that
+\(\zeta^\alpha(t)=T_\alpha\tilde Z_n(t/T_\alpha)\). On \([0,T]\) the
+difference between \(T_\alpha\tilde Z_n(\cdot/T_\alpha)\) and
+\(T\tilde Z_n(\cdot/T)\) is at most
+\(\alpha\|\tilde Z_n\|_\infty+T\max\|\xi_k\|/n\), which is
+super-exponentially small by the estimate below, and \(n\alpha\to T\),
+so the speeds \(n\) and \(T/\alpha\) are equivalent (see also (Dembo and
+Zeitouni 2010, Theorem 5.1.19)). (ii) The contraction principle (Dembo
+and Zeitouni 2010, Theorem 4.2.1) with the continuous map \(\Psi_{q^*}\)
+of Lemma B.1. (iii) Exponential equivalence (Dembo and Zeitouni 2010,
+Theorem 4.2.13): by Lemma B.2 it is enough that, for every \(\theta>0\),
 
 \[
-\mathbb P_{q^*}(h(X_N)<-\delta_{T,R})\,
-\pi_m^\alpha(\|X-q^*\|\le R)\le p_m^\alpha
-\] \[
-\le\mathbb P_{q^*}(h(X_N)\le\delta_{T,R})
-+\pi_m^\alpha(\|X-q^*\|>R).
+\alpha\log\mathbb P\Big(\alpha\max_{k\le T/\alpha}\|\xi_k\|>\eta\Big)\le\alpha\log\Big[\Big(\frac T\alpha+1\Big)e^{\Lambda_+(\theta)}\Big]-\theta\eta\longrightarrow-\theta\eta,
 \]
 
-\textbf{Window limit.} Put
-\(V_T(d)=\inf_{h(\varphi(T))\le d}I_T(\varphi)\), and define \(V_T^o\)
-in the same way with a strict inequality. Controls with bounded action
-have uniformly bounded trajectories. Also, their last excursion outside
-a fixed neighborhood of \(q^*\) has a bounded duration. To see this
-without assuming a quadratic cost, put
+where \(\Lambda_+(s)=\log\mathbb Ee^{s\|\xi\|}\) is finite because
+\(e^{s\|\xi\|}\le\sum_i(e^{s\xi_i}+e^{-s\xi_i})\). \(\square\)
+
+Let \(N=\lfloor T/\alpha\rfloor\). \(X_N\) and \(X^\alpha(T)\) differ by
+at most one increment, which is super-exponentially small in the same
+way. With
 
 \[
-\kappa_1(\rho)=\inf_{|v|\ge\rho}\frac{\Lambda^*(v)}{|v|}>0,
-\qquad W=\sum_{b\in\{1,c\}}|\varphi_b-1|/b.
+V_T(\delta)=\inf\{I_T(\varphi):h(\varphi(T))\le\delta\},\qquad V_T^o(\delta)=\inf\{I_T(\varphi):h(\varphi(T))<\delta\},
 \]
 
-The drift gives \(d|\varphi_b-1|/dt\le-ab|\varphi_b-1|+b|v|\). If we cut
-\(|v|\) at \(\rho\), its large part is bounded by
-\(\Lambda^*(v)/\kappa_1(\rho)\). This bounds the trajectory uniformly
-for a fixed action. On an interval outside radius \(\eta\), take
-\(\rho=a\eta/4\) and integrate
-\(\dot W\le-a\eta/2+2|v|\mathbf1_{|v|\ge\rho}\). The length of the
-interval is bounded in terms of \(\eta\), the initial \(W\) and the
-action bound.
-
-Near \(q^*\) the real and frozen dynamics are exactly linear, with
-\(A=-a\operatorname{diag}(1,c)\) and \(B=(1,c)^T\). Since
-\(\det[B,AB]=ac(1-c)\ne0\), the Gramian on unit time is invertible. The
-steering control stays small when the end point moves a little. Since
-\(\Lambda^*\) is smooth at zero, the cost is at most \(C\|y-q^*\|^2\).
-
-Take a sequence of longer and longer paths with bounded action, whose
-terminal readout tends to a nonpositive value. Cut each path at its last
-visit to the ball of radius \(\eta\) around \(q^*\). Replace the part
-before the cut by the local steering control on unit time, and pad with
-zero control. By the excursion estimate, the remaining duration is
-uniformly bounded. So all the new drivers live on one fixed window, and
-they cost at most the original action plus \(C\eta^2\). Since the
-fixed-window rate is good and the solution map is continuous, we get a
-limit path in the closed error set. Letting \(\eta\) go to zero proves
+we get, for \(\delta>0\),
 
 \[
-\liminf_{n\to\infty}V_{T_n}(d_n)\ge V_m
-\quad\text{for }T_n\to\infty,\ d_n\to0.
+\limsup_{\alpha\downarrow0}\alpha\log\mathbb P_{q^*}(h(X_N)\le\delta)\le-V_T(2\delta),\qquad
+\liminf_{\alpha\downarrow0}\alpha\log\mathbb P_{q^*}(h(X_N)<-\delta)\ge-V_T^o(-3\delta/2).
 \]
 
-\textbf{Open and closed values.} Take a path with finite cost that ends
-on \(h=0\). Move its end point a little into \(h<0\). The inverse end
-point flow turns this into a small change of the initial state near
-\(q^*\). Put in front a local steering control on unit time, from
-\(q^*\) to this new initial state (its cost goes to zero), and then
-replay the original driver. So the open and closed infima are equal. A
-strictly feasible finite path can be padded at \(q^*\) to any longer
-horizon, which gives the matching upper limit for open windows.
+\hypertarget{b.2.-the-sandwich}{%
+\subsection{B.2. The sandwich}\label{b.2.-the-sandwich}}
 
-Use the upper and lower finite-window LDP bounds in the probability
-sandwich. First let \(\alpha\downarrow0\), then \(T\to\infty\) with
-\(R\) fixed, and at last \(R\to\infty\). The two window limits give
-\(-V_m\), and the stationary tail goes away because
-\(\kappa(R)\to\infty\). This covers also the case \(V_m=\infty\).
-Subtracting the two limits is allowed when both values are finite, as
-said in Theorem 2.
+\textbf{Lemma B.4.} Two chains started at \(x\) and \(y\) and driven by
+the same noise satisfy
+\(\|X_N(x)-X_N(y)\|\le(1-a\alpha)^N\|x-y\|\le e^ae^{-aT}\|x-y\|\). The
+chain started in the infinite past defines the unique stationary law
+\(\pi_m^\alpha\).
 
-\hypertarget{appendix-c.-the-first-order-expansion-and-the-rr-sign}{%
-\section{Appendix C. The first-order expansion and the RR
-sign}\label{appendix-c.-the-first-order-expansion-and-the-rr-sign}}
+\textbf{Lemma B.5 (tail).}
+\(\limsup_{\alpha\downarrow0}\alpha\log\pi_m^\alpha(\|X-q^*\|>R)\le-\kappa(R)\),
+where
+\(\kappa(R)=\sup_{\theta>0}[\theta R-\Lambda_+(c\theta)/a]\to\infty\) as
+\(R\to\infty\).
 
-A control on the infinite past with finite action has a unique
-controlled path that tends to \(q^*\) in the past. Truncation,
-contraction and the window argument show that the infimum over these
-controls is \(V_m\). The convergence to \(q^*\) comes from the
-small/large control bound above, applied to the past action, which
-vanishes, and then letting the small-control threshold go down.
+\emph{Proof.} By the one-step bound of Lemma B.2 and the coupling from
+the past, \(\|X_b-Q^*\|\le\sum_{j\ge0}b\alpha(1-ab\alpha)^j\|\xi_j\|\)
+under \(\pi_m^\alpha\), with IID \(\xi_j\). \(\Lambda_+\) is convex and
+increasing with \(\Lambda_+(0)=0\), so
+\(\Lambda_+(s)\le(s/S)\Lambda_+(S)\) for \(s\le S\), and Chebyshev's
+inequality at scale \(\theta/\alpha\) gives
 
-On an \(L^2\) ball \(\|v\|\le\beta\), write
-\(g_b^{\varepsilon,v}=g_b^{0,v}+d_b\). For \(\varepsilon<1\),
+\[
+\alpha\log\mathbb P\Big(\sum_jb\alpha(1-ab\alpha)^j\|\xi_j\|>R\Big)\le-\theta R+\alpha\sum_j\Lambda_+\big(\theta b(1-ab\alpha)^j\big)\le-\theta R+\frac{\Lambda_+(\theta b)}{ab}.
+\]
+
+Use \(1\le b\le c\), and the two values of \(b\) together cost nothing
+in the exponent. \(\square\)
+
+\textbf{Lemma B.6 (sandwich).} For \(T,R>0\),
+\(N=\lfloor T/\alpha\rfloor\) and \(\delta_{T,R}=L_he^ae^{-aT}R\),
+
+\[
+\mathbb P_{q^*}(h(X_N)<-\delta_{T,R})\;\pi_m^\alpha(\|X-q^*\|\le R)\le p_m^\alpha\le\mathbb P_{q^*}(h(X_N)\le\delta_{T,R})+\pi_m^\alpha(\|X-q^*\|>R).
+\]
+
+\emph{Proof.} Take \(x\) with law \(\pi_m^\alpha\), independent of the
+noise of the next \(N\) steps. Then \(X_N(x)\) has law \(\pi_m^\alpha\),
+and by Lemma B.4, \(|h(X_N(x))-h(X_N(q^*))|\le\delta_{T,R}\) when
+\(\|x-q^*\|\le R\). The left inequality uses the independence of \(x\)
+and the noise. \(\square\)
+
+This holds for every \(\alpha\). The contraction does exactly the job
+that return times do in the general theory of (Freidlin and Wentzell
+2012).
+
+\hypertarget{b.3.-from-windows-to-the-quasipotential}{%
+\subsection{B.3. From windows to the
+quasipotential}\label{b.3.-from-windows-to-the-quasipotential}}
+
+\textbf{Lemma B.7 (a priori bounds).} Let \(\varphi=\Psi_x(\zeta)\) with
+\(v=\dot\zeta\) and \(A_T(\zeta)\le M_1\). Put
+\(\kappa_1(\rho)=\inf_{\|v\|\ge\rho}\Lambda^*(v)/\|v\|\). Then
+\(\kappa_1(\rho)>0\), and
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \(\sup_t\|\varphi_b(t)-Q^*\|\le\|x_b-Q^*\|+\rho/a+cM_1/\kappa_1(\rho)\)
+  for every \(\rho>0\);
+\item
+  if \(\|\varphi(t)-q^*\|\ge\eta\) on an interval of length \(\tau\)
+  that starts at time \(s\), then
+  \(\tau\le\frac2{a\eta}\big(W(s)+2M_1/\kappa_1(a\eta/4)\big)\), where
+  \(W=\sum_b\|\varphi_b-Q^*\|/b\).
+\end{enumerate}
+
+\emph{Proof.} \(\Lambda^*\) is convex, lower semicontinuous, zero at
+\(0\) and positive elsewhere, because \(\xi\) is centered. So
+\(\Lambda^*(tv)/t\) is nondecreasing in \(t>0\), and \(\kappa_1(\rho)\)
+is the minimum of \(\Lambda^*/\rho\) on the sphere \(\|v\|=\rho\), which
+is positive. The contraction property gives, for almost every \(t\),
+\(\frac{d}{dt}\|\varphi_b-Q^*\|\le-ab\|\varphi_b-Q^*\|+b\|v\|\). Write
+\(\|v\|\le\rho+\|v\|\mathbf 1\{\|v\|\ge\rho\}\) and bound the last term
+by \(\Lambda^*(v)/\kappa_1(\rho)\). Integrating with the factor
+\(e^{abt}\) gives (1). For (2),
+\(\dot W\le-a\sum_b\|\varphi_b-Q^*\|+2\|v\|\le-a\eta/2+2\|v\|\mathbf 1\{\|v\|\ge a\eta/4\}\)
+on the interval; integrate and use \(W\ge0\). \(\square\)
+
+The bound uses only the \(L^1\) size of the large part of the control.
+It does not assume that the cost controls an \(L^2\) norm.
+
+\textbf{Lemma B.8 (local controllability; here \(c\ne1\) is used).}
+There are \(r_1,C_1>0\) such that every \(y\) with \(\|y-q^*\|\le r_1\)
+is the end point at time \(1\) of a path \(\Psi_{q^*}^m(\zeta)\), the
+same for \(m=R\) and \(m=F\), with \(A_1(\zeta)\le C_1\|y-q^*\|^2\).
+
+\emph{Proof.} While \(\|\varphi-q^*\|<\delta_0/2\), the deviation
+\(z=\varphi-q^*\in\mathbb R^{2d}\) follows
+\(\dot z=\mathcal Az+\mathcal Bv\) with
+
+\[
+\mathcal A=-\begin{pmatrix}M&0\\0&cM\end{pmatrix},\qquad\mathcal B=\begin{pmatrix}I\\cI\end{pmatrix}.
+\]
+
+This system is controllable. Indeed, let \((x_1,x_2)\) be a left
+eigenvector of \(\mathcal A\) for an eigenvalue \(\lambda\), with
+\((x_1,x_2)\mathcal B=x_1+cx_2=0\). Then \(x_2\ne0\), and
+\(x_2M=-\lambda x_2\) (from the first block and \(x_1=-cx_2\)) and
+\(cx_2M=-\lambda x_2\) (from the second block). So
+\(\lambda=\lambda/c\), hence \(\lambda=0\) and \(x_2M=0\), which is
+impossible because \(M\) is invertible. By the Hautus test the pair
+\((\mathcal A,\mathcal B)\) is controllable, and the Gramian
+\(\mathcal G=\int_0^1e^{\mathcal As}\mathcal B\mathcal B^\top e^{\mathcal A^\top s}ds\)
+is invertible. The control
+\(v(s)=\mathcal B^\top e^{\mathcal A^\top(1-s)}\mathcal G^{-1}(y-q^*)\)
+steers \(0\) to \(y-q^*\), with \(\sup\|v\|\le C_2\|y-q^*\|\) and
+\(\sup\|z\|\le C_3\|y-q^*\|\). \(\Lambda\) is smooth and its Hessian at
+\(0\) is the covariance of \(\xi\), which is positive definite; so there
+are \(v_0,C_4>0\) with \(\Lambda^*(v)\le C_4\|v\|^2\) for
+\(\|v\|\le v_0\). Take \(r_1=\min(\delta_0/(2C_3),v_0/C_2)\) and
+\(C_1=C_4C_2^2\). \(\square\)
+
+For \(c=1\) the two learners are equal and only the diagonal can be
+reached. This is the exact place where two different step sizes are
+needed.
+
+\textbf{Lemma B.9 (open and closed values).} If \(V_m<\infty\), then for
+every \(\epsilon'>0\) there are \(T\) and \(\zeta\) with
+\(h(\Psi_{q^*}(\zeta)(T))<0\) and \(A_T(\zeta)\le V_m+\epsilon'\).
+
+\emph{Proof.} Take \(\zeta\) on \([0,T]\) with
+\(A_T(\zeta)\le V_m+\epsilon'/2\) and \(y=\Psi_{q^*}(\zeta)(T)\),
+\(h(y)\le0\). \(h\) is a minimum of finitely many nonconstant linear
+functions, so there are points \(y_\eta\) with \(h(y_\eta)<0\) and
+\(\|y_\eta-y\|\le\eta\). By Lemma B.1 there is \(x_\eta\) with
+\(\Psi_{x_\eta}(\zeta)(T)=y_\eta\) and
+\(\|x_\eta-q^*\|\le e^{2cT}\eta\). For \(\eta\) small, Lemma B.8 brings
+\(q^*\) to \(x_\eta\) in time \(1\) at cost at most
+\(C_1e^{4cT}\eta^2\). Then use \(\zeta\) unchanged: the path ends
+exactly at \(y_\eta\). \(\square\)
+
+No margin at the end point is needed, and we do not need to know where
+the optimum is.
+
+\textbf{Proposition B.10.} Let \(T_n\to\infty\) and \(\delta_n\to0\).
+Then (a) \(\liminf_nV_{T_n}(\delta_n)\ge V_m\), and (b)
+\(\limsup_nV_{T_n}^o(-\delta_n)\le V_m\).
+
+\emph{Proof of (a).} Assume the liminf is \(M_1<\infty\); otherwise
+there is nothing to prove. Along a subsequence there are paths
+\(\varphi_n=\Psi_{q^*}(\zeta_n)\) with \(h(\varphi_n(T_n))\le\delta_n\)
+and \(A_{T_n}(\zeta_n)\le M_1+1\), and with
+\(\limsup A_{T_n}(\zeta_n)\le M_1\). Fix \(\eta\in(0,r_1]\). Let
+\(\sigma_n\) be the last time where \(\|\varphi_n-q^*\|\le\eta\). After
+\(\sigma_n\) the path stays outside this ball, and
+\(W(\sigma_n)\le2\eta\), so by Lemma B.7 (2),
+
+\[
+T_n-\sigma_n\le t_\eta:=\frac2{a\eta}\Big(2\eta+\frac{2(M_1+1)}{\kappa_1(a\eta/4)}\Big).
+\]
+
+Replace the part of the path before \(\sigma_n\) by the path of Lemma
+B.8 from \(q^*\) to \(\varphi_n(\sigma_n)\), keep the increments of
+\(\zeta_n\) after \(\sigma_n\), and add a rest at \(q^*\) at the
+beginning (zero control, zero cost), so that all the new paths have the
+length \(\bar T=1+t_\eta\). They end at \(\varphi_n(T_n)\) and cost at
+most \(A_{T_n}(\zeta_n)+C_1\eta^2\). Now the window is fixed. The
+sublevel sets of \(A_{\bar T}\) are compact for the sup norm, so a
+subsequence of the new drivers converges uniformly to some \(\zeta\)
+with \(A_{\bar T}(\zeta)\le M_1+C_1\eta^2\), and by Lemma B.1 the end
+points converge. So \(h(\Psi_{q^*}(\zeta)(\bar T))\le0\) and
+\(V_m\le M_1+C_1\eta^2\). Let \(\eta\to0\).
+
+\emph{Proof of (b).} By Lemma B.9 there is a path of some length \(T\)
+with \(h<0\) at the end, say \(h=-\eta'\), and cost at most
+\(V_m+\epsilon'\). For \(n\) large, \(T_n\ge T\) and \(\delta_n<\eta'\);
+add a rest at \(q^*\) at the beginning. \(\square\)
+
+If \(V_m=\infty\), the proof of (a) shows that
+\(V_{T_n}(\delta_n)\to\infty\).
+
+\textbf{End of the proof of Theorem 2.} By Lemmas B.3 and B.6, for all
+\(T\) and \(R\),
+
+\[
+\limsup_{\alpha\downarrow0}\alpha\log p_m^\alpha\le\max\{-V_T(2\delta_{T,R}),-\kappa(R)\},\qquad
+\liminf_{\alpha\downarrow0}\alpha\log p_m^\alpha\ge-V_T^o(-3\delta_{T,R}/2),
+\]
+
+since \(\pi_m^\alpha(\|X-q^*\|\le R)\to1\) when \(\kappa(R)>0\). Now let
+\(T\to\infty\) with \(R\) fixed: Proposition B.10 gives the upper bound
+\(-\min\{V_m,\kappa(R)\}\) and the lower bound \(-V_m\). Finally let
+\(R\to\infty\). The equality of the open and closed values is Lemma B.9.
+\(\square\)
+
+\textbf{Lemma B.11 (infinite horizon).} For a control \(v\) on
+\((-\infty,0]\) with \(\int\Lambda^*(v)<\infty\), there is a unique
+solution of \(\dot\varphi_b=b[G_m(\varphi_b)+v]\) with
+\(\varphi(t)\to q^*\) as \(t\to-\infty\), and \(V_m\) is the infimum of
+\(\int_{-\infty}^0\Lambda^*(v)\,dt\) over the controls with
+\(h(\varphi(0))\le0\).
+
+\emph{Proof.} Two solutions with the same control get closer at rate
+\(a\). The solutions started at \(q^*\) at time \(-n\) stay in a fixed
+ball by Lemma B.7 (1), so they form a Cauchy sequence, uniformly on
+compact sets, and the limit is a solution. The bound of Lemma B.7 (1),
+used from \(-\infty\) to \(t\), gives
+\(\|\varphi_b(t)-Q^*\|\le\rho/a+c\int_{-\infty}^t\Lambda^*(v)/\kappa_1(\rho)\),
+which tends to \(\rho/a\) as \(t\to-\infty\), for every \(\rho>0\); so
+\(\varphi(t)\to q^*\). Two such solutions are equal, because their
+distance decreases at rate \(a\) and tends to zero at \(-\infty\). A
+finite path is a control that is zero before its start, so \(V_m\) is at
+least the infimum. Conversely, cut a control at time \(-n\) and put zero
+before. The end point moves by at most \(e^{-an}\) times a fixed bound
+and the cost does not increase, so Proposition B.10 (a) gives the other
+inequality. \(\square\)
+
+\hypertarget{appendix-c.-proofs-of-theorems-3-and-4}{%
+\section{Appendix C. Proofs of Theorems 3 and
+4}\label{appendix-c.-proofs-of-theorems-3-and-4}}
+
+Here the model is the one-state example with Gaussian noise, in the
+normalized time of Section 5. By Lemma B.11, \(V_m=ar^2K_m\), where
+\(K_m\) is the infimum of \(\frac12\|v\|^2\) over the controls
+\(v\in L^2(-\infty,0]\) whose path, started from \((1,1)\) at
+\(-\infty\), has \(h_w\le0\) at time \(0\).
+
+\textbf{Proof of Theorem 3.} The frozen path is
+\(g_b^{0,v}(\tau)=1+\int_{-\infty}^\tau be^{-b(\tau-s)}v(s)\,ds\), so
+its readout at time \(0\) is \(1+\langle k_w,v\rangle\). The frozen
+problem is the minimization of \(\frac12\|v\|^2\) under one affine
+constraint, hence \(v^*=-k_w/W_w\) and \(K_F=1/(2W_w)\). Let
+\(\beta^2=2K_F+2\). All the estimates below are on the ball
+\(\|v\|\le\beta\).
+
+\emph{Step 1 (the real path).} For \(\varepsilon<1\), write
+\(g_b^{\varepsilon,v}=g_b^{0,v}+d_b\). Then
 
 \[
 d_b(\tau)=\varepsilon\int_{-\infty}^\tau
-b e^{-b(\tau-s)}(-g_b^{0,v}(s)-d_b(s))_+ds
+b e^{-b(\tau-s)}(-g_b^{0,v}(s)-d_b(s))_+ds .
 \]
 
-is a contraction equation in the sup norm. Its fixed point is
-nonnegative and satisfies
-\(\|d_b\|_\infty\le\varepsilon\sup(-g_b^{0,v})_+\). By Cauchy-Schwarz,
-the last term is at most \(\sqrt{b/2}\,\beta\). Since the positive part
-is 1-Lipschitz,
+The right side is an \(\varepsilon\)-contraction for the sup norm,
+because \(\int_{-\infty}^\tau be^{-b(\tau-s)}ds=1\). Its fixed point is
+nonnegative, so
+\((-g_b^{\varepsilon,v})_+\le(-g_b^{0,v})_+\le\rho_b:=\sup(-g_b^{0,v})_+\)
+and \(\|d_b\|_\infty\le\varepsilon\rho_b\).
+
+\emph{Step 2 (bounds).} By Cauchy-Schwarz,
+\(|g_b^{0,v}(\tau)-1|\le\sqrt{b/2}\,\|v\|\), so
+\(\rho_b\le\sqrt{c/2}\,\beta\). The positive part is 1-Lipschitz, hence
 
 \[
-|D_b(v)-D_b(v')|\le\sqrt{b/2}\|v-v'\|_2,
-\quad |d_b(0)-\varepsilon D_b(v)|\le C\varepsilon^2.
+|D_b(v)-D_b(v')|\le\sqrt{b/2}\,\|v-v'\|,
+\qquad |d_b(0)-\varepsilon D_b(v)|\le\varepsilon\|d_b\|_\infty\le\varepsilon^2\rho_b .
 \]
 
-So the end point expansion of Section 5 holds uniformly on the ball. For
-small positive \(\varepsilon\) and \(M\) large enough, the scaled frozen
-optimizer \((1+\varepsilon\Delta(v^*)+M\varepsilon^2)v^*\) is strictly
-feasible, and it gives
-\(K_R\le K_F+\varepsilon\Delta(v^*)/W_w+O(\varepsilon^2)\).
+So the real readout at time \(0\) is
+\(1+\langle k_w,v\rangle+\varepsilon\Delta(v)+R_\varepsilon(v)\), with
 
-For the lower bound, write a feasible control in the ball as \(v^*+z\).
-Then
+\[
+|R_\varepsilon(v)|\le C_R\varepsilon^2,\quad C_R=(|1+w|+|w|)\sqrt{c/2}\,\beta,\qquad
+|\Delta(v)-\Delta(v')|\le L\|v-v'\|,\quad L=\frac{|1+w|}{\sqrt2}+|w|\sqrt{\frac c2}.
+\]
+
+\emph{Step 3 (upper bound).} Take \(v_t=tv^*\) with
+\(t=1+\varepsilon\Delta(v^*)+M\varepsilon^2\) and
+\(M=2(L\|v^*\||\Delta(v^*)|+C_R)+1\). Since
+\(\langle k_w,v^*\rangle=-1\), the real readout of \(v_t\) is at most
+
+\[
+1-t+\varepsilon\Delta(v^*)+\varepsilon L|t-1|\|v^*\|+C_R\varepsilon^2\le\varepsilon^2\big(-M+L\|v^*\||\Delta(v^*)|+C_R+L\|v^*\|M\varepsilon\big)<0
+\]
+
+when \(\varepsilon\le1/(4L\|v^*\|)\), and \(v_t\) is in the ball for
+\(\varepsilon\) small. So
+\(K_R\le t^2K_F=K_F+\varepsilon\Delta(v^*)/W_w+O(\varepsilon^2)\),
+because \(2K_F=1/W_w\). In particular \(K_R\le K_F+1/2\) for
+\(\varepsilon\) small, so the controls that are nearly optimal for the
+real problem are in the ball.
+
+\emph{Step 4 (lower bound).} Let \(v=v^*+z\) be feasible for the real
+problem and in the ball. Feasibility says
+\(\langle k_w,z\rangle\le-\varepsilon\Delta(v)-R_\varepsilon(v)\le-\varepsilon\Delta(v^*)+\varepsilon L\|z\|+C_R\varepsilon^2\).
+So
 
 \[
 \tfrac12\|v^*+z\|^2
@@ -1308,10 +1748,15 @@ Then
 -\varepsilon^2\left(\frac{L^2}{2W_w^2}+\frac{C_R}{W_w}\right).
 \]
 
-The upper bound above keeps the near-minimizers in a fixed energy ball.
-All the constants are bounded on compact parameter sets with \(c>1\),
-which proves the uniform statement. We do not use any transversality
-assumption.
+The quadratic term absorbs \(\varepsilon L\|z\|\). No transversality
+assumption and no derivative of \(D_b\) are used.
+
+Steps 3 and 4 give
+\(K_R=K_F+\varepsilon\Delta(v^*)/W_w+O(\varepsilon^2)\), and
+\(\Delta(v^*)/W_w=-2K_FJ(c,w)\). The quantities \(W_w\),
+\(\|v^*\|=W_w^{-1/2}\), \(\Delta(v^*)\), \(L\) and \(C_R\) are
+continuous in \((c,w)\) and \(W_w>0\), so the constants are uniform on
+compact sets with \(c>1\). \(\square\)
 
 \textbf{RR sign.} For \(w=1/(c-1)\) and \(z=e^s\), the frozen optimal
 gaps are
