@@ -81,6 +81,8 @@ The concurrent rate point uses w=0.7249, whereas this paired study fixes w=0.723
 
 ## Interpretation and next decision
 
+This historical comparison fixes the frozen-rate weight w=0.723472. It does not test the later real-max candidate near w=0.8 reported on main. Finite-alpha rankings also depend on subleading terms, so the variance weight winning these four tested steps is compatible with a larger limiting real-max rate at another weight. These data alone do not establish an eventual crossover or identify prefactors as the sole cause.
+
 The direct comparison supports using the inexpensive variance weight on this example. A practical advantage from large-deviation weight selection has not been demonstrated. The finite-step results are compatible with a small leading-rate gain being outweighed by subleading terms. The additional mismatch between frozen and nonlinear simulation must be separated from that finite-step issue.
 
 Before claiming a rate-optimal method for real Q-learning, validate the coupled nonlinear, piecewise-smooth path computation with policy switching, re-optimize its weight, and compare that choice against variance weighting at an equal simulation budget. Keep the broader analysis of Gaussian tail failure and objective mismatch; do not make the present example carry a claim of improved practical weight selection.
