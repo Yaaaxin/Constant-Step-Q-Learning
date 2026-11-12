@@ -124,5 +124,33 @@ def main(c=2.0):
         save("maxpath", out)
 
 
+def scan(c=2.0, us=(0.5, 0.8, 0.9)):
+    """real-max rate on more weights, to find where its maximum is"""
+    out = load().get("maxpath_scan", {})
+    out.setdefault(str(c), {})
+    lin = RR.JointModel(c)
+    for u in us:
+        w = u / (c - 1)
+        Dv = direction(w)
+        Il, _, sol = lin.instanton(Dv, -R.GAP)
+        guess = (sol.x, sol.y, sol.p[0])
+        row = {"w": w, "I_linear": Il}
+        for tau in (1.0, 0.3, 0.1):
+            try:
+                I, _, sol = TrueMaxJoint(c, tau).instanton(Dv, -R.GAP, guess=guess)
+                guess = (sol.x, sol.y, sol.p[0])
+                row[f"I_max_tau{tau}"] = I
+                row[f"end_tau{tau}"] = [float(R.D @ sol.y[:n, -1]), float(R.D @ sol.y[n:2 * n, -1])]
+            except Exception as ex:   # noqa
+                row[f"I_max_tau{tau}"] = None
+        out[str(c)][str(u)] = row
+        print(f"c = {c} u = {u}: linear {Il:.4f} | real max: " + "  ".join(f"tau={t}: {row.get(f'I_max_tau{t}')}" for t in (1.0, 0.3, 0.1)),
+              flush=True)
+        save("maxpath_scan", out)
+
+
 if __name__ == "__main__":
-    main(float(sys.argv[1]) if len(sys.argv) > 1 else 2.0)
+    if len(sys.argv) > 1 and sys.argv[1] == "scan":
+        scan(float(sys.argv[2]) if len(sys.argv) > 2 else 2.0)
+    else:
+        main(float(sys.argv[1]) if len(sys.argv) > 1 else 2.0)
