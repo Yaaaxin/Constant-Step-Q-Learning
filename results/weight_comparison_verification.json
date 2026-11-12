@@ -1,0 +1,20 @@
+{
+  "derivatives": {
+    "hessian_max_abs_error": 6.500926019725739e-08,
+    "gradient_max_abs_error": 1.9476920805339137e-09,
+    "original_H_gradient_max_abs_error": 1.7763568394002505e-15
+  },
+  "simulation_replay": {
+    "replayed_steps": 512,
+    "all_transition_outcomes_covered": 15,
+    "nonoptimal_bootstrap_visits": 61,
+    "max_abs_Q_error": 0.0,
+    "paired_event_counts_match": true,
+    "thread_count_invariance": true
+  },
+  "path_audit": {
+    "interior_negative_margin_detected": true,
+    "endpoint_tie_not_a_switch": true,
+    "nonlinear_and_frozen_H_match_at_q_star": true
+  }
+}

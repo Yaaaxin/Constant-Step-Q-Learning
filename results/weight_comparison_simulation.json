@@ -1,0 +1,853 @@
+{
+  "base_commit": "c89e3949833905c08e1d41fd675b10a1186887d6",
+  "budgets": [
+    {
+      "alphas": [
+        0.2,
+        0.1,
+        0.07
+      ],
+      "runs": 512,
+      "steps": 3000000,
+      "seed": 20261112
+    },
+    {
+      "alphas": [
+        0.05
+      ],
+      "runs": 1024,
+      "steps": 12000000,
+      "seed": 20261113
+    }
+  ],
+  "burn": 100000,
+  "every": 1,
+  "weights": {
+    "RR": 1.0,
+    "variance": 0.6377389566444702,
+    "rate": 0.7234721570931836,
+    "plain": 0.0
+  },
+  "rng": "std::mt19937_64, independent deterministic seed per (alpha,run)",
+  "initialisation": "both learners at q*, then burn-in; one uniform-action trajectory, uniform restart after absorption",
+  "sampling": "all weights and both real/linear models share each trajectory; uncertainty over independent runs",
+  "wall_seconds": 156.86158990859985,
+  "results": {
+    "0.2": {
+      "runs": 512,
+      "observations_per_run": 2900000,
+      "models": {
+        "real": {
+          "methods": {
+            "RR": {
+              "p": 0.03741727370689657,
+              "se": 3.6257767696832586e-05,
+              "ci95": [
+                0.03734604107203612,
+                0.03748850634175702
+              ],
+              "observed_wrong_samples": 55557168,
+              "observed_error_entries": 2346282,
+              "runs_with_errors": 512
+            },
+            "variance": {
+              "p": 0.016110777882543094,
+              "se": 2.5527439683754013e-05,
+              "ci95": [
+                0.01606062623489839,
+                0.016160929530187797
+              ],
+              "observed_wrong_samples": 23921283,
+              "observed_error_entries": 1134146,
+              "runs_with_errors": 512
+            },
+            "rate": {
+              "p": 0.019213642914870696,
+              "se": 2.814992416313039e-05,
+              "ci95": [
+                0.019158339089052515,
+                0.019268946740688877
+              ],
+              "observed_wrong_samples": 28528417,
+              "observed_error_entries": 1244592,
+              "runs_with_errors": 512
+            },
+            "plain": {
+              "p": 0.015192700700431046,
+              "se": 2.2609760239588164e-05,
+              "ci95": [
+                0.015148281176071591,
+                0.015237120224790502
+              ],
+              "observed_wrong_samples": 22558122,
+              "observed_error_entries": 2229520,
+              "runs_with_errors": 512
+            }
+          },
+          "paired": {
+            "rate_minus_variance": {
+              "difference": 0.0031028650323275857,
+              "se": 7.556200949445746e-06,
+              "ci95": [
+                0.0030880199898069153,
+                0.003117710074848256
+              ],
+              "probability_ratio": 1.192595606180489,
+              "ratio_ci95_delta_method": [
+                1.1916113032465947,
+                1.1935799091143833
+              ],
+              "note": "paired independent-run Student CI; ratio CI is a delta-method approximation"
+            },
+            "variance_minus_RR": {
+              "difference": -0.02130649582435345,
+              "se": 2.0385447222087717e-05,
+              "ci95": [
+                -0.02134654542505087,
+                -0.021266446223656026
+              ],
+              "probability_ratio": 0.43057059711898876,
+              "ratio_ci95_delta_method": [
+                0.42977833597142723,
+                0.4313628582665503
+              ],
+              "note": "paired independent-run Student CI; ratio CI is a delta-method approximation"
+            },
+            "rate_minus_RR": {
+              "difference": -0.01820363079202586,
+              "se": 1.8339291377188475e-05,
+              "ci95": [
+                -0.01823966047971082,
+                -0.0181676011043409
+              ],
+              "probability_ratio": 0.5134966022746155,
+              "ratio_ci95_delta_method": [
+                0.5127006591074246,
+                0.5142925454418064
+              ],
+              "note": "paired independent-run Student CI; ratio CI is a delta-method approximation"
+            }
+          },
+          "raw_gap_moments": [
+            6.6689164273831025,
+            7.811308061432048,
+            52.047258234426096,
+            80.48716838299893,
+            62.21211754809369
+          ]
+        },
+        "linear": {
+          "methods": {
+            "RR": {
+              "p": 0.039808859105603424,
+              "se": 3.643839075073573e-05,
+              "ci95": [
+                0.03973727161558052,
+                0.039880446595626326
+              ],
+              "observed_wrong_samples": 59108194,
+              "observed_error_entries": 2602486,
+              "runs_with_errors": 512
+            },
+            "variance": {
+              "p": 0.015439073275862077,
+              "se": 2.4476803565125987e-05,
+              "ci95": [
+                0.015390985726030433,
+                0.015487160825693722
+              ],
+              "observed_wrong_samples": 22923936,
+              "observed_error_entries": 1094347,
+              "runs_with_errors": 512
+            },
+            "rate": {
+              "p": 0.019125280845905167,
+              "se": 2.6590979301471737e-05,
+              "ci95": [
+                0.019073039750010866,
+                0.019177521941799468
+              ],
+              "observed_wrong_samples": 28397217,
+              "observed_error_entries": 1286514,
+              "runs_with_errors": 512
+            },
+            "plain": {
+              "p": 0.015279426858836188,
+              "se": 2.2786664738672464e-05,
+              "ci95": [
+                0.015234659784851124,
+                0.015324193932821252
+              ],
+              "observed_wrong_samples": 22686893,
+              "observed_error_entries": 2253419,
+              "runs_with_errors": 512
+            }
+          },
+          "paired": {
+            "rate_minus_variance": {
+              "difference": 0.0036862075700431034,
+              "se": 8.232925747977066e-06,
+              "ci95": [
+                0.0036700330223284603,
+                0.0037023821177577464
+              ],
+              "probability_ratio": 1.2387583441168208,
+              "ratio_ci95_delta_method": [
+                1.2375355591824604,
+                1.2399811290511813
+              ],
+              "note": "paired independent-run Student CI; ratio CI is a delta-method approximation"
+            },
+            "variance_minus_RR": {
+              "difference": -0.024369785829741378,
+              "se": 2.2430255736567374e-05,
+              "ci95": [
+                -0.024413852696462714,
+                -0.024325718963020042
+              ],
+              "probability_ratio": 0.38783008663739627,
+              "ratio_ci95_delta_method": [
+                0.387055020403612,
+                0.3886051528711805
+              ],
+              "note": "paired independent-run Student CI; ratio CI is a delta-method approximation"
+            },
+            "rate_minus_RR": {
+              "difference": -0.020683578259698278,
+              "se": 1.9869833022299116e-05,
+              "ci95": [
+                -0.020722614875858716,
+                -0.02064454164353784
+              ],
+              "probability_ratio": 0.4804277559216242,
+              "ratio_ci95_delta_method": [
+                0.4796864570178811,
+                0.48116905482536726
+              ],
+              "note": "paired independent-run Student CI; ratio CI is a delta-method approximation"
+            }
+          },
+          "raw_gap_moments": [
+            6.674047562883579,
+            7.852186822353452,
+            52.153461275570436,
+            81.86420862939643,
+            62.69334182673364
+          ]
+        }
+      }
+    },
+    "0.1": {
+      "runs": 512,
+      "observations_per_run": 2900000,
+      "models": {
+        "real": {
+          "methods": {
+            "RR": {
+              "p": 0.002297640759698275,
+              "se": 1.1464754015968526e-05,
+              "ci95": [
+                0.0022751169065087216,
+                0.002320164612887828
+              ],
+              "observed_wrong_samples": 3411537,
+              "observed_error_entries": 115350,
+              "runs_with_errors": 512
+            },
+            "variance": {
+              "p": 0.000862514816810345,
+              "se": 7.444635868069781e-06,
+              "ci95": [
+                0.0008478889569699565,
+                0.0008771406766507336
+              ],
+              "observed_wrong_samples": 1280662,
+              "observed_error_entries": 51762,
+              "runs_with_errors": 512
+            },
+            "rate": {
+              "p": 0.0009942355872844821,
+              "se": 8.063342230846911e-06,
+              "ci95": [
+                0.0009783942062682163,
+                0.001010076968300748
+              ],
+              "observed_wrong_samples": 1476241,
+              "observed_error_entries": 52416,
+              "runs_with_errors": 512
+            },
+            "plain": {
+              "p": 0.0017267874461206901,
+              "se": 8.235688605331959e-06,
+              "ci95": [
+                0.0017106074704489047,
+                0.0017429674217924755
+              ],
+              "observed_wrong_samples": 2563934,
+              "observed_error_entries": 227656,
+              "runs_with_errors": 512
+            }
+          },
+          "paired": {
+            "rate_minus_variance": {
+              "difference": 0.00013172077047413793,
+              "se": 1.7992198404381359e-06,
+              "ci95": [
+                0.0001281859921888546,
+                0.00013525554875942126
+              ],
+              "probability_ratio": 1.1527171103694798,
+              "ratio_ci95_delta_method": [
+                1.1484200968555693,
+                1.1570141238833902
+              ],
+              "note": "paired independent-run Student CI; ratio CI is a delta-method approximation"
+            },
+            "variance_minus_RR": {
+              "difference": -0.001435125942887931,
+              "se": 6.932535952638523e-06,
+              "ci95": [
+                -0.0014487457224149093,
+                -0.0014215061633609525
+              ],
+              "probability_ratio": 0.3753915024225154,
+              "ratio_ci95_delta_method": [
+                0.37139557586716904,
+                0.37938742897786176
+              ],
+              "note": "paired independent-run Student CI; ratio CI is a delta-method approximation"
+            },
+            "rate_minus_RR": {
+              "difference": -0.001303405172413793,
+              "se": 6.216073428231719e-06,
+              "ci95": [
+                -0.0013156173773261673,
+                -0.0012911929675014186
+              ],
+              "probability_ratio": 0.4327202079297395,
+              "ratio_ci95_delta_method": [
+                0.42877042464382104,
+                0.4366699912156579
+              ],
+              "note": "paired independent-run Student CI; ratio CI is a delta-method approximation"
+            }
+          },
+          "raw_gap_moments": [
+            6.1082488169518765,
+            6.670492162334069,
+            40.68342688881042,
+            52.065733575583465,
+            45.151069680033935
+          ]
+        },
+        "linear": {
+          "methods": {
+            "RR": {
+              "p": 0.002304556842672413,
+              "se": 1.0987038634445381e-05,
+              "ci95": [
+                0.002282971517348772,
+                0.002326142167996054
+              ],
+              "observed_wrong_samples": 3421806,
+              "observed_error_entries": 125347,
+              "runs_with_errors": 512
+            },
+            "variance": {
+              "p": 0.0006879040948275855,
+              "se": 6.501798176233773e-06,
+              "ci95": [
+                0.0006751305501544403,
+                0.0007006776395007307
+              ],
+              "observed_wrong_samples": 1021400,
+              "observed_error_entries": 40596,
+              "runs_with_errors": 512
+            },
+            "rate": {
+              "p": 0.000835068022629311,
+              "se": 7.032304026267975e-06,
+              "ci95": [
+                0.0008212522370266414,
+                0.0008488838082319805
+              ],
+              "observed_wrong_samples": 1239909,
+              "observed_error_entries": 45600,
+              "runs_with_errors": 512
+            },
+            "plain": {
+              "p": 0.0017324905711206895,
+              "se": 8.346227697564162e-06,
+              "ci95": [
+                0.001716093428444564,
+                0.001748887713796815
+              ],
+              "observed_wrong_samples": 2572402,
+              "observed_error_entries": 228428,
+              "runs_with_errors": 512
+            }
+          },
+          "paired": {
+            "rate_minus_variance": {
+              "difference": 0.00014716392780172413,
+              "se": 1.783896214010517e-06,
+              "ci95": [
+                0.00014365925457682907,
+                0.0001506686010266192
+              ],
+              "probability_ratio": 1.213930879185434,
+              "ratio_ci95_delta_method": [
+                1.2080350481352493,
+                1.2198267102356186
+              ],
+              "note": "paired independent-run Student CI; ratio CI is a delta-method approximation"
+            },
+            "variance_minus_RR": {
+              "difference": -0.0016166527478448274,
+              "se": 7.234127756630222e-06,
+              "ci95": [
+                -0.0016308650398240416,
+                -0.0016024404558656132
+              ],
+              "probability_ratio": 0.29849734321583377,
+              "ratio_ci95_delta_method": [
+                0.29468500443703555,
+                0.302309681994632
+              ],
+              "note": "paired independent-run Student CI; ratio CI is a delta-method approximation"
+            },
+            "rate_minus_RR": {
+              "difference": -0.0014694888200431034,
+              "se": 6.553949973201587e-06,
+              "ci95": [
+                -0.0014823648230347472,
+                -0.0014566128170514596
+              ],
+              "probability_ratio": 0.3623551422845133,
+              "ratio_ci95_delta_method": [
+                0.3586190594323625,
+                0.36609122513666414
+              ],
+              "note": "paired independent-run Student CI; ratio CI is a delta-method approximation"
+            }
+          },
+          "raw_gap_moments": [
+            6.108527710512933,
+            6.675587458155689,
+            40.687536200613735,
+            52.17136142423288,
+            45.19047091694376
+          ]
+        }
+      }
+    },
+    "0.07": {
+      "runs": 512,
+      "observations_per_run": 2900000,
+      "models": {
+        "real": {
+          "methods": {
+            "RR": {
+              "p": 0.00023324420797413793,
+              "se": 3.5525574945780973e-06,
+              "ci95": [
+                0.00022626479233697086,
+                0.000240223623611305
+              ],
+              "observed_wrong_samples": 346321,
+              "observed_error_entries": 10963,
+              "runs_with_errors": 512
+            },
+            "variance": {
+              "p": 7.868197737068967e-05,
+              "se": 2.187156057673253e-06,
+              "ci95": [
+                7.438505291186054e-05,
+                8.297890182951881e-05
+              ],
+              "observed_wrong_samples": 116827,
+              "observed_error_entries": 4604,
+              "runs_with_errors": 512
+            },
+            "rate": {
+              "p": 8.788119612068955e-05,
+              "se": 2.3779334889815584e-06,
+              "ci95": [
+                8.320946703468016e-05,
+                9.255292520669894e-05
+              ],
+              "observed_wrong_samples": 130486,
+              "observed_error_entries": 4405,
+              "runs_with_errors": 511
+            },
+            "plain": {
+              "p": 0.00028891096443965517,
+              "se": 3.486243922427383e-06,
+              "ci95": [
+                0.00028206182958840964,
+                0.0002957600992909007
+              ],
+              "observed_wrong_samples": 428975,
+              "observed_error_entries": 36992,
+              "runs_with_errors": 512
+            }
+          },
+          "paired": {
+            "rate_minus_variance": {
+              "difference": 9.19921875e-06,
+              "se": 5.754461377928655e-07,
+              "ci95": [
+                8.068687357168622e-06,
+                1.0329750142831377e-05
+              ],
+              "probability_ratio": 1.1169164662278395,
+              "ratio_ci95_delta_method": [
+                1.1024986981434155,
+                1.1313342343122634
+              ],
+              "note": "paired independent-run Student CI; ratio CI is a delta-method approximation"
+            },
+            "variance_minus_RR": {
+              "difference": -0.0001545622306034483,
+              "se": 2.388537015111383e-06,
+              "ci95": [
+                -0.00015925479155950978,
+                -0.00014986966964738682
+              ],
+              "probability_ratio": 0.33733732577579767,
+              "ratio_ci95_delta_method": [
+                0.3246376808159181,
+                0.35003697073567724
+              ],
+              "note": "paired independent-run Student CI; ratio CI is a delta-method approximation"
+            },
+            "rate_minus_RR": {
+              "difference": -0.00014536301185344826,
+              "se": 2.188981780497856e-06,
+              "ci95": [
+                -0.00014966352315878183,
+                -0.0001410625005481147
+              ],
+              "probability_ratio": 0.37677761383225344,
+              "ratio_ci95_delta_method": [
+                0.3638217850546737,
+                0.38973344260983317
+              ],
+              "note": "paired independent-run Student CI; ratio CI is a delta-method approximation"
+            }
+          },
+          "raw_gap_moments": [
+            5.939449780227664,
+            6.329851734228992,
+            37.56304382115788,
+            45.01147983597515,
+            40.56281521435789
+          ]
+        },
+        "linear": {
+          "methods": {
+            "RR": {
+              "p": 0.00022478650323275854,
+              "se": 3.3044748975588225e-06,
+              "ci95": [
+                0.00021829447493825597,
+                0.0002312785315272611
+              ],
+              "observed_wrong_samples": 333763,
+              "observed_error_entries": 11625,
+              "runs_with_errors": 512
+            },
+            "variance": {
+              "p": 5.439049030172412e-05,
+              "se": 1.7948731210050847e-06,
+              "ci95": [
+                5.0864251656299606e-05,
+                5.7916728947148634e-05
+              ],
+              "observed_wrong_samples": 80759,
+              "observed_error_entries": 3041,
+              "runs_with_errors": 502
+            },
+            "rate": {
+              "p": 6.544921874999998e-05,
+              "se": 1.9644437594994316e-06,
+              "ci95": [
+                6.158983870778791e-05,
+                6.930859879221206e-05
+              ],
+              "observed_wrong_samples": 97179,
+              "observed_error_entries": 3240,
+              "runs_with_errors": 505
+            },
+            "plain": {
+              "p": 0.0002900646551724135,
+              "se": 3.527111446270873e-06,
+              "ci95": [
+                0.00028313523127999104,
+                0.0002969940790648359
+              ],
+              "observed_wrong_samples": 430688,
+              "observed_error_entries": 37081,
+              "runs_with_errors": 512
+            }
+          },
+          "paired": {
+            "rate_minus_variance": {
+              "difference": 1.1058728448275863e-05,
+              "se": 5.632633484510447e-07,
+              "ci95": [
+                9.95213157320145e-06,
+                1.2165325323350276e-05
+              ],
+              "probability_ratio": 1.2033209920875694,
+              "ratio_ci95_delta_method": [
+                1.1808988772787048,
+                1.225743106896434
+              ],
+              "note": "paired independent-run Student CI; ratio CI is a delta-method approximation"
+            },
+            "variance_minus_RR": {
+              "difference": -0.00017039601293103448,
+              "se": 2.4755269693711607e-06,
+              "ci95": [
+                -0.00017525947584940446,
+                -0.0001655325500126645
+              ],
+              "probability_ratio": 0.24196510697710652,
+              "ratio_ci95_delta_method": [
+                0.22984828545561994,
+                0.2540819284985931
+              ],
+              "note": "paired independent-run Student CI; ratio CI is a delta-method approximation"
+            },
+            "rate_minus_RR": {
+              "difference": -0.00015933728448275862,
+              "se": 2.2842218195850276e-06,
+              "ci95": [
+                -0.00016382490600913826,
+                -0.00015484966295637898
+              ],
+              "probability_ratio": 0.29116169257826663,
+              "ratio_ci95_delta_method": [
+                0.27879857168465416,
+                0.3035248134718791
+              ],
+              "note": "paired independent-run Student CI; ratio CI is a delta-method approximation"
+            }
+          },
+          "raw_gap_moments": [
+            5.939481299348406,
+            6.331176637119372,
+            37.56345923088269,
+            45.0344739581896,
+            40.571529366676295
+          ]
+        }
+      }
+    },
+    "0.05": {
+      "runs": 1024,
+      "observations_per_run": 11900000,
+      "models": {
+        "real": {
+          "methods": {
+            "RR": {
+              "p": 1.2344898897058807e-05,
+              "se": 3.092665025649731e-07,
+              "ci95": [
+                1.1738029686436955e-05,
+                1.2951768107680659e-05
+              ],
+              "observed_wrong_samples": 150430,
+              "observed_error_entries": 4392,
+              "runs_with_errors": 967
+            },
+            "variance": {
+              "p": 4.006204044117658e-06,
+              "se": 1.874471060123708e-07,
+              "ci95": [
+                3.6383792835450853e-06,
+                4.37402880469023e-06
+              ],
+              "observed_wrong_samples": 48818,
+              "observed_error_entries": 1871,
+              "runs_with_errors": 659
+            },
+            "rate": {
+              "p": 4.224084164915976e-06,
+              "se": 1.9361975451906512e-07,
+              "ci95": [
+                3.84414690494358e-06,
+                4.604021424888372e-06
+              ],
+              "observed_wrong_samples": 51473,
+              "observed_error_entries": 1687,
+              "runs_with_errors": 640
+            },
+            "plain": {
+              "p": 2.9025242909663918e-05,
+              "se": 3.916386707334566e-07,
+              "ci95": [
+                2.8256735977985883e-05,
+                2.9793749841341953e-05
+              ],
+              "observed_wrong_samples": 353690,
+              "observed_error_entries": 29041,
+              "runs_with_errors": 1024
+            }
+          },
+          "paired": {
+            "rate_minus_variance": {
+              "difference": 2.1788012079831937e-07,
+              "se": 4.503525808003409e-08,
+              "ci95": [
+                1.2950808149076504e-07,
+                3.062521601058737e-07
+              ],
+              "probability_ratio": 1.0543856774140683,
+              "ratio_ci95_delta_method": [
+                1.0318624377606656,
+                1.076908917067471
+              ],
+              "note": "paired independent-run Student CI; ratio CI is a delta-method approximation"
+            },
+            "variance_minus_RR": {
+              "difference": -8.338694852941177e-06,
+              "se": 2.0845766043377972e-07,
+              "ci95": [
+                -8.747748322315697e-06,
+                -7.929641383566658e-06
+              ],
+              "probability_ratio": 0.32452303396928933,
+              "ratio_ci95_delta_method": [
+                0.3038774813979271,
+                0.3451685865406516
+              ],
+              "note": "paired independent-run Student CI; ratio CI is a delta-method approximation"
+            },
+            "rate_minus_RR": {
+              "difference": -8.120814732142859e-06,
+              "se": 1.9735887681043627e-07,
+              "ci95": [
+                -8.508089218017714e-06,
+                -7.733540246268003e-06
+              ],
+              "probability_ratio": 0.3421724390081778,
+              "ratio_ci95_delta_method": [
+                0.3217791110383657,
+                0.36256576697798987
+              ],
+              "note": "paired independent-run Student CI; ratio CI is a delta-method approximation"
+            }
+          },
+          "raw_gap_moments": [
+            5.830072219337943,
+            6.107341814311294,
+            35.58668707822815,
+            40.6731667071347,
+            37.669980885139445
+          ]
+        },
+        "linear": {
+          "methods": {
+            "RR": {
+              "p": 1.112673975840335e-05,
+              "se": 2.7313956938990324e-07,
+              "ci95": [
+                1.0590761909232896e-05,
+                1.1662717607573803e-05
+              ],
+              "observed_wrong_samples": 135586,
+              "observed_error_entries": 4534,
+              "runs_with_errors": 980
+            },
+            "variance": {
+              "p": 2.2469964548319374e-06,
+              "se": 1.366608493272552e-07,
+              "ci95": [
+                1.9788288354282824e-06,
+                2.5151640742355925e-06
+              ],
+              "observed_wrong_samples": 27381,
+              "observed_error_entries": 1020,
+              "runs_with_errors": 451
+            },
+            "rate": {
+              "p": 2.6235064338235344e-06,
+              "se": 1.45868357590414e-07,
+              "ci95": [
+                2.3372710533622997e-06,
+                2.9097418142847692e-06
+              ],
+              "observed_wrong_samples": 31969,
+              "observed_error_entries": 1040,
+              "runs_with_errors": 478
+            },
+            "plain": {
+              "p": 2.909187893907564e-05,
+              "se": 3.94092102433807e-07,
+              "ci95": [
+                2.831855767365322e-05,
+                2.9865200204498056e-05
+              ],
+              "observed_wrong_samples": 354502,
+              "observed_error_entries": 29153,
+              "runs_with_errors": 1024
+            }
+          },
+          "paired": {
+            "rate_minus_variance": {
+              "difference": 3.7650997899159664e-07,
+              "se": 4.257808933488907e-08,
+              "ci95": [
+                2.929596065776871e-07,
+                4.600603514055062e-07
+              ],
+              "probability_ratio": 1.167561447719221,
+              "ratio_ci95_delta_method": [
+                1.1265525629539623,
+                1.2085703324844799
+              ],
+              "note": "paired independent-run Student CI; ratio CI is a delta-method approximation"
+            },
+            "variance_minus_RR": {
+              "difference": -8.879743303571428e-06,
+              "se": 2.1000772780020746e-07,
+              "ci95": [
+                -9.291838447848573e-06,
+                -8.467648159294283e-06
+              ],
+              "probability_ratio": 0.20194562860472384,
+              "ratio_ci95_delta_method": [
+                0.18279849523035513,
+                0.22109276197909256
+              ],
+              "note": "paired independent-run Student CI; ratio CI is a delta-method approximation"
+            },
+            "rate_minus_RR": {
+              "difference": -8.503233324579833e-06,
+              "se": 1.9805287940169473e-07,
+              "ci95": [
+                -8.891869641759512e-06,
+                -8.114597007400153e-06
+              ],
+              "probability_ratio": 0.23578393049429952,
+              "ratio_ci95_delta_method": [
+                0.21641172552163834,
+                0.2551561354669607
+              ],
+              "note": "paired independent-run Student CI; ratio CI is a delta-method approximation"
+            }
+          },
+          "raw_gap_moments": [
+            5.830074538403337,
+            6.107616426751493,
+            35.586714978062055,
+            40.67729330678671,
+            37.67158456003381
+          ]
+        }
+      }
+    }
+  }
+}

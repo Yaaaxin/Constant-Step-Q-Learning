@@ -1,0 +1,116 @@
+{
+  "base_commit": "c89e3949833905c08e1d41fd675b10a1186887d6",
+  "ratio": 2.0,
+  "event": "wrong greedy action in state 1",
+  "model": "frozen optimal policy; numerical quasipotential, not a nonlinear Q-learning theorem",
+  "search_interval": [
+    0.6,
+    0.85
+  ],
+  "search_note": "local bounded refinement supported by the existing coarse scan, not a certified global optimum",
+  "derivative_verification": {
+    "hessian_max_abs_error": 6.500926019725739e-08,
+    "gradient_max_abs_error": 1.9476920805339137e-09,
+    "original_H_gradient_max_abs_error": 1.7763568394002505e-15
+  },
+  "methods": {
+    "RR": {
+      "w": 1.0,
+      "frozen_policy_rate": 0.4969783096560948,
+      "leading_variance": 26.66120618377407,
+      "gaussian_rate": 0.5790235750140131,
+      "nodes": 10221,
+      "max_abs_H": 3.958856187313842e-09,
+      "boundary_residual": -8.881784197001252e-16,
+      "max_bvp_residual": 2.326965789682205e-09,
+      "origin_cutoff_sensitivity": 2.267843363767952e-06
+    },
+    "variance": {
+      "w": 0.6377389566444702,
+      "frozen_policy_rate": 0.5344692747014749,
+      "leading_variance": 24.911790301282757,
+      "gaussian_rate": 0.6196851664217674,
+      "nodes": 3380,
+      "max_abs_H": 4.289966557338709e-09,
+      "boundary_residual": -1.7763568394002505e-15,
+      "max_bvp_residual": 1.990255877637374e-08,
+      "origin_cutoff_sensitivity": 2.4954829034307124e-06
+    },
+    "rate": {
+      "w": 0.7234721570931836,
+      "frozen_policy_rate": 0.5382862456217846,
+      "leading_variance": 25.009772655634535,
+      "gaussian_rate": 0.6172573869933448,
+      "nodes": 3429,
+      "max_abs_H": 2.8624831064499867e-10,
+      "boundary_residual": 0.0,
+      "max_bvp_residual": 1.991962085055384e-08,
+      "origin_cutoff_sensitivity": 1.5896873418741464e-06
+    },
+    "plain": {
+      "w": 0.0,
+      "frozen_policy_rate": 0.3818706374444928,
+      "leading_variance": 30.333492906410232,
+      "gaussian_rate": 0.5089248035610251,
+      "nodes": 10138,
+      "max_abs_H": 6.099699523254287e-09,
+      "boundary_residual": 0.0,
+      "max_bvp_residual": 5.303813449799456e-10
+    }
+  },
+  "rate_gain_over_variance": 0.003816970920309748,
+  "exponent_only_variance_to_rate_ratio": {
+    "0.2": 1.0192681345394197,
+    "0.1": 1.0389075300874684,
+    "0.07": 1.0560422099242701,
+    "0.05": 1.0793288560724439,
+    "0.03": 1.135680878487808,
+    "0.02": 1.2102761370564368
+  },
+  "evaluations": [
+    {
+      "w": 0.0,
+      "I": 0.3818706374444928
+    },
+    {
+      "w": 0.6377389566,
+      "I": 0.5344692747014749
+    },
+    {
+      "w": 0.6590169944,
+      "I": 0.5361032740021248
+    },
+    {
+      "w": 0.6954915028,
+      "I": 0.5378672869144481
+    },
+    {
+      "w": 0.7232415726,
+      "I": 0.5382862174416763
+    },
+    {
+      "w": 0.7232939522,
+      "I": 0.538286228899915
+    },
+    {
+      "w": 0.723438813,
+      "I": 0.5382862451099347
+    },
+    {
+      "w": 0.7234721571,
+      "I": 0.5382862456217846
+    },
+    {
+      "w": 0.7235055012,
+      "I": 0.5382862449287656
+    },
+    {
+      "w": 0.7545084972,
+      "I": 0.5377581489839185
+    },
+    {
+      "w": 1.0,
+      "I": 0.4969783096560948
+    }
+  ]
+}
