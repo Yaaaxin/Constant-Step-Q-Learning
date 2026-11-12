@@ -26,7 +26,7 @@ from scipy.integrate import quad, solve_ivp
 from scipy.optimize import brentq, minimize_scalar
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "results", "phase_results.json")
+OUT = os.environ.get("PHASE_OUT", os.path.join(HERE, "results", "phase_results.json"))      # PHASE_OUT: to run two parts at the same time
 
 
 def save(key, val):
@@ -209,10 +209,10 @@ def first():
             save("first", out)
 
 
-def diagram():
+def diagram(cs=(2.0, 1.5, 3.0, 1.2, 5.0)):
     """relative loss of exponent (K_F - K_R) / K_F on a grid of gamma, c, u = w (c - 1). Gaussian noise (= small gap/noise limit)"""
     out = load("diagram", {})
-    for c in (2.0, 1.5, 3.0, 1.2, 5.0):
+    for c in cs:
         for gam in (0.1, 0.3, 0.5, 0.7, 0.8, 0.9, 0.95):
             for u in (0.0, 0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 1.0, 1.15, 1.3, 1.5, 2.0):
                 key = f"{c}|{gam}|{u}"
@@ -229,4 +229,7 @@ def diagram():
 
 
 if __name__ == "__main__":
-    {"check": check, "example": example, "first": first, "diagram": diagram}[sys.argv[1]]()
+    if sys.argv[1] == "diagram" and len(sys.argv) > 2:
+        diagram([float(x) for x in sys.argv[2:]])
+    else:
+        {"check": check, "example": example, "first": first, "diagram": diagram}[sys.argv[1]]()
