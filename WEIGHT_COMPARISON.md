@@ -67,11 +67,23 @@ Times above are alpha-scaled. For example t=-10 corresponds to about 200 updates
 
 Evaluating the original max-target Hamiltonian on the frozen paths gives nonzero residuals. This is a consistency diagnostic, not a corrected nonlinear rate. Passing a policy-cell audit would also not, by itself, prove a global minimum or a stationary large-deviation principle.
 
+## Concurrent nonlinear-path work on main
+
+While this paired study ran, main added a smoothed-max path calculation. The saved outputs at commit `51d0116f247ca27cac0a4ca8a2053a8da9050e30` contain the following fixed-weight candidates at temperature tau=0.03. These values were read and archived here, not independently recomputed or certified by this study.
+
+| Fixed weight | w in concurrent run | Smoothed-max rate, tau=0.03 |
+|---|---:|---:|
+| RR | 1.000000 | 0.48605163 |
+| variance | 0.637700 | 0.49795262 |
+| rate | 0.724900 | 0.50407511 |
+
+The concurrent rate point uses w=0.7249, whereas this paired study fixes w=0.723472. The nonlinear weight has not been re-optimized here. The concurrent RR solve at tau=0.1 failed before a tau=0.03 result was obtained, so continuation and numerical convergence still need validation. These candidate rates leave the observed finite-alpha comparison unchanged. The remaining task is to validate the nonlinear paths and their limiting rates, then optimize that model rather than assume the frozen optimum transfers.
+
 ## Interpretation and next decision
 
 The direct comparison supports using the inexpensive variance weight on this example. A practical advantage from large-deviation weight selection has not been demonstrated. The finite-step results are compatible with a small leading-rate gain being outweighed by subleading terms. The additional mismatch between frozen and nonlinear simulation must be separated from that finite-step issue.
 
-Before claiming a rate-optimal method for real Q-learning, compute the coupled nonlinear, piecewise-smooth optimal paths with policy switching, and compare that choice against variance weighting at an equal simulation budget. Keep the broader analysis of Gaussian tail failure and objective mismatch; do not make the present example carry a claim of improved practical weight selection.
+Before claiming a rate-optimal method for real Q-learning, validate the coupled nonlinear, piecewise-smooth path computation with policy switching, re-optimize its weight, and compare that choice against variance weighting at an equal simulation budget. Keep the broader analysis of Gaussian tail failure and objective mismatch; do not make the present example carry a claim of improved practical weight selection.
 
 ## Reproduce
 
