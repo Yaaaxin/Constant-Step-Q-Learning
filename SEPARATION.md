@@ -308,6 +308,25 @@ uniform terminal margin and the stationary mass of K, are verified in the constr
 
 Combining this lemma with Section 3 gives both ratio bounds with constant L-U.
 
+**Fixed piecewise-constant controls.** The same result holds when q is right-continuous
+and piecewise constant on a finite partition fixed before alpha tends to zero, with all
+atom probabilities still bounded away from zero. More generally it suffices that q has
+finite total variation $V_q$ in the alphabet's l1 norm. This is useful for the certified
+finite control in PHASE.md; its control-cell length is not the algorithm's step alpha.
+
+Here are the changes in the proof, including constants. The spatial quadrature error
+summed over algorithm cells is at most $TLB\alpha/2$. For the time variation, on each
+cell $[t_k,t_{k+1}]$,
+$\int_{t_k}^{t_{k+1}}\|\bar F(s,\phi(s))-\bar F(t_k,\phi(s))\|ds$
+is at most $B\alpha$ times q's variation on that cell. Summing gives at most
+$BV_q\alpha$. A jump at a cell boundary has zero Lebesgue measure; right-continuous
+values are used for sampling. Thus the same Gronwall argument works with
+$C_D=e^{LT}(TLB/2+BV_q)+B$. The entropy integrand has total variation at most
+$(G+1)V_q$, so its left-sum error, including the last fractional cell, is bounded by
+$\alpha[(G+1)V_q+G]$. Replace C_E by that fixed constant. The martingale and likelihood
+variance bounds do not change. All subsequent inequalities and the stationary integration
+are identical. In particular, a fixed finite number of jumps introduces no exponent cost.
+
 **Application checklist.** These are applications of the same lemma, not additional
 large-deviation assumptions. The positive-part map is globally Lipschitz, so every fixed
 innovation drift in the scalar, synchronous and selected-coordinate recursions is globally
@@ -396,6 +415,25 @@ $$
 
 The endpoint upper bound, including both finite-time errors, is -.00832757665. Section 4
 and L=.3 prove the binary row of Theorem 2.
+
+**Stronger certificate for the same binary example.** The simpler analytic control above
+is retained as a short proof. [PHASE.md, Section 3.1](PHASE.md#31-a-validated-finite-control-separation-greater-than-007315)
+now certifies a numerical-path-guided rational control, without assuming its optimality.
+It is piecewise constant on 4000 fixed cells over [-80,0], with uniform terminal margin
+greater than .0000327418 over K. Its entropy is at most .22999785855319478. A sixth-degree
+global upper bound on log cosh gives frozen RR and frozen plain Chernoff exponent bounds
+approximately .30315311760600916 and .30409772473177793, respectively. Scalar monotone
+coupling transfers the latter to the real plain learner at 2alpha/3. The piecewise-constant
+version of Section 4 therefore strengthens **both binary-row ratio bounds** to
+
+$$
+\liminf_{\alpha\downarrow0}\alpha\log(p_R^\alpha/p_{reference}^\alpha)
+\ge\frac{2073951594147288206127542209}{28350000000000000000000000000}>.07315.
+$$
+
+The two references are frozen RR and real plain at 2alpha/3. This is still a one-sided
+separation certificate, not existence or identification of the exact real rate. Run
+`python certify_phase.py cert`; the saved rational control is the sole path input.
 
 For the 65-atom noise use the natural tilt u(t):
 $\Lambda(\theta)=64\log\cosh(\theta/8)$, mean $8\tanh(\theta/8)$.

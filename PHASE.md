@@ -1,10 +1,13 @@
-# One-state model: exact exponents, and for which weights the max matters
+# One-state model: numerical rates, switching, and a certified RR exponent gap
 
 12 November 2026, evening. Same model as [SEPARATION.md](SEPARATION.md) (one state, action A comes back with a noisy reward, action B stops), two learners with steps α and cα on the same samples, read-out (1 + w) g_1 − w g_c. I write u = w (c − 1), so u = 0 is the slow learner alone and u = 1 is Richardson-Romberg (RR).
 
 SEPARATION.md and GENERAL_C.md prove that the real exponent is smaller than the frozen one, with constants that are safe but small. Here I compute the exponents themselves, for every weight. No new model.
 
-**Status.** Section 2 is an exact statement with a three-line proof. Everything else is numerical: a complete search over optimal paths, checked by a second method and by simulation. It is not a certificate.
+**Status.** Section 2 is an exact statement with a three-line proof. Section 3.1 adds a
+validated finite-control separation bound. The rate curves, transition thresholds and
+optimal weights elsewhere remain numerical candidates, checked by other computations
+and simulation; neither the path scan nor the direct minimizer certifies a global rate.
 
 ![phase](figures/phase.png)
 
@@ -22,11 +25,11 @@ Checks of the method:
 - frozen model, 6 cases: the search gives back 1/(2V) to 8 digits;
 - frozen model with fair signs (not Gaussian): 0.303155, and the exact Chernoff exponent of the linear filter computed in another way is 0.30315;
 - the best path of 8 cases was applied again from exactly (1, 1) with another integrator: same cost to 6 digits, read-out at the end between −3e-7 and +2e-5;
-- `phase_direct.py`, no Hamiltonian at all (the control is a vector of 2400 values, minimised with a penalty): on 8 cases and 4 different starting controls, the best value is within 0.02% of `phase.py` for 7 cases and 0.2% above for one, and it never found something cheaper (the penalty leaves the read-out at about 1e-4 from 0, so differences of this size mean nothing). At two points it found two local minima, the frozen path (cost 1.000) and a cheaper one (0.968, 0.876), and `phase.py` had the cheaper one.
+- `phase_direct.py`, no Hamiltonian at all (2400 controls, penalty minimization): on 8 cases and 4 starting controls, the best diagnostic value differs by less than 0.02% in 7 cases and is 0.2% above in one. Some diagnostic values are slightly lower, but this has not produced a verified cheaper feasible continuous path: terminal read-outs can be positive, the output uses a heuristic cost rescaling, and a within-cell sign change is approximated. At two points it found two local minima, the frozen path (cost 1.000) and a cheaper one (0.968, 0.876), and `phase.py` had the cheaper branch. These are cross-checks, not validated action upper bounds.
 
 ## 2. An exact property of the RR read-out
 
-**Proposition.** One-state model, any noise law, any α with cα ≤ 1, real or frozen algorithm. Let H_n = c g_1(n) − g_c(n) (the RR read-out times c − 1). Then
+**Proposition.** One-state model, c>1, any noise law and 0<α≤1/c, real or frozen algorithm. Let H_n = c g_1(n) − g_c(n) (the RR read-out times c − 1). Then
 
     H_{n+1} − H_n = c α [ ψ(g_c(n)) − ψ(g_1(n)) ],        ψ(x) = x − γ x_+   (real),   ψ(x) = (1 − γ) x   (frozen),
 
@@ -36,6 +39,10 @@ and if H_n ≥ 0 and H_{n+1} < 0 then g_c(n) < g_1(n) < 0.
 
 In words: **the RR decision can become wrong only at a moment when both learners are already wrong.** For one learner it is the opposite (the first exit is on the boundary of the region where the two algorithms are the same, Proposition 1 of THEORY.md). So for RR in this model it is not that some cheap path happens to cross an internal boundary: every error starts outside the region where the frozen model is valid. In simulation (5 settings of c, α, γ): 3.4 million entries into the error set, 0 exception.
 
+The assertion concerns g(n), immediately **before** the entering update. It does not say
+that every point in the RR error set has both gaps negative. In particular, the earlier
+SEPARATION.md witness ends with both gaps positive while the RR read-out remains wrong.
+
 It uses that the noise is the same additive term for the two learners. With random transitions the sample does not cancel exactly.
 
 ## 3. The bounded example of Theorem 2 (γ = 0.8, rewards 0.092 / 0.112, c = 2, RR)
@@ -43,14 +50,97 @@ It uses that the noise is the same additive term for the two learners. With rand
 | | frozen RR | real RR | difference |
 |---|---|---|---|
 | proved in SEPARATION.md | ≥ 0.3 | ≤ 0.27474 | ≥ 0.0253 |
-| exact exponents (`python phase.py example`) | 0.30315 | 0.22998 | **0.0732** |
+| numerical rate candidates (`python phase.py example`) | 0.30315 | 0.22998 | **0.0732** |
+| validated finite-control / Chernoff bounds, Section 3.1 | >=0.3031531176 | <=0.2299978586 | **>=0.0731552590** |
 | slope of log(P_real / P_frozen) in 1/α, saved paired simulation, α from 0.15 to 0.05 | | | 0.081, 0.081, 0.078 |
 
 So the theorem keeps one third of the real effect. The cheapest real path (right panel of the figure) is not the frozen path made a bit weaker, which is what the proof uses: it waits longer, the gaps go much less below zero (−0.03 and −0.12 instead of −0.12 and −0.33) because the max pulls them back, and both come back to exactly 0 together at the end.
 
+The new certificate below replaces that conservative constant for this binary example.
+The remaining gap between the new bound and the computed rate difference is about
+2.4e-5; this comparison does not prove that the computed real minimum is global.
+
+### 3.1 A validated finite control: separation greater than 0.07315
+
+Keep exactly the bounded binary MDP of SEPARATION.md, with gamma=4/5, c=2 and r=1.
+The file `controls/one_state_binary_rr.json` specifies 4000 rational means m_j on fixed
+physical-time cells of length 1/50, over [-80,0]. These cells are fixed independently of
+the algorithm step alpha. The two learners share the sign law q_j(+1)=(1+m_j)/2.
+The means lie between -.329804 and 0, so all atom probabilities are strictly positive.
+
+`prepare` used the numerical path as a guide, slightly perturbing its path parameter and
+sampling its mean at cell midpoints. None of those numerical trajectory or optimality
+claims is an assumption in `cert`: only the saved rational means are used there.
+
+**Endpoint enclosure.** For each constant forcing v=a+m, the scalar equation is
+$\dot g_b=b(v-\lambda(g_b)g_b)$, with lambda=a=1/5 on the positive half-line and
+lambda=1 on the negative half-line. On one half-line its exact solution is
+$v/\lambda+(g_b(0)-v/\lambda)e^{-b\lambda t}$. Constant v permits at most one zero
+crossing. On a downcrossing, the remaining decay is
+$e^{-bt}(1-a g_b(0)/v)^5$; on an upcrossing it is
+$e^{-bat}(1-g_b(0)/v)^{1/5}$. Thus the crossing time can be eliminated algebraically.
+Alternating Taylor sums enclose the exponentials; integer fifth-root inequalities enclose
+the root. Each step is rounded outwards on a rational grid of spacing 10^(-24).
+Scalar comparison allows propagation of the two initial endpoints 0 and 2 separately,
+so the certificate is uniform over K=[0,2]^2, not merely over the equilibrium start.
+
+The final enclosures are
+
+| Coordinate | Lower endpoint | Upper endpoint |
+|---|---:|---:|
+| g_1 | -0.00008287897083425 | -0.00008277245295195 |
+| g_2 | -0.00013280308231306 | -0.00013280308231274 |
+
+The exact fractions in the JSON certify
+$\sup_{x\in K}(2g_1(0)-g_2(0))<-0.0000327418$. No interpolation, soft max,
+unpaid initial displacement or assumption about numerical convergence enters this bound.
+
+**Entropy enclosure.** For |m|<1,
+$D(m)=\sum_{j\ge1}m^{2j}/[2j(2j-1)]$. After term N the remainder is at most
+$m^{2N+2}/[(2N+2)(2N+1)(1-m^2)]$. Exact fraction sums with N=10 give
+$U\le0.22999785855319478<0.23$. SEPARATION.md Section 4 proves the probability lemma
+also for these fixed piecewise-constant controls. Its stationary-mass and uniform-margin
+hypotheses therefore give $\liminf\alpha\log p_R^\alpha\ge-U$.
+
+**Sharper reference bounds.** For all real x,
+$\log\cosh x\le x^2/2-x^4/12+x^6/45$. One proof sets
+$T(x)=x-x^3/3+2x^5/15$: if w=T-tanh, then
+$w'+(T+\tanh)w=x^6(85-20x^2+4x^4)/225\ge0$ and w(0)=0. Integrate for x>=0
+and use evenness. The limiting frozen impulse responses are
+$k_R(t)=2(e^{-t/5}-e^{-2t/5})$ and
+$k_P(t)=(2/3)e^{-2t/15}$ for the plain learner at 2alpha/3. Their exact moments are
+
+| Reference | integral k^2 | integral k^4 | integral k^6 | Rational Chernoff tilt |
+|---|---:|---:|---:|---:|
+| Frozen RR | 5/3 | 2/7 | 40/693 | 6127/10000 |
+| Frozen plain | 5/3 | 10/27 | 80/729 | 3083/5000 |
+
+For tilt theta and moments M_n, the Chernoff exponent lower bound is
+$L=\theta-\theta^2M_2/2+\theta^4M_4/12-\theta^6M_6/45$.
+To justify the limit directly, the discrete stationary kernels k_(alpha,j) satisfy
+$\alpha\sum_j(k_{\alpha,j}/\alpha)^n\to\int_0^\infty k(t)^n dt$ for n=2,4,6:
+the kernels converge uniformly on compact scaled-time intervals and their tails have a
+common exponential majorant. Applying the polynomial bound before this limit gives
+$\limsup\alpha\log p_F^\alpha\le-L$, without an exact-rate or stationary-LDP assumption.
+The exact fractions give L_R approximately 0.30315311760600916 and L_P approximately 0.30409772473177793.
+The real plain learner's error is bounded by the frozen plain error by scalar monotone coupling.
+
+Consequently, for **both** the frozen RR and real plain reference at 2alpha/3,
+
+$$
+\liminf_{\alpha\downarrow0}\alpha\log(p_R^\alpha/p_{reference}^\alpha)
+\ge\frac{2073951594147288206127542209}{28350000000000000000000000000}>0.07315.
+$$
+
+This lower bound is approximately 0.07315525905.
+The 4000 control values and all scalar enclosures are auditable; code runs in fractions.
+Independent tests replay the flow using high-precision logarithmic crossing times instead
+of the certifier's algebraic elimination. This proves a strict bound, not an exact real rate,
+an optimal-control theorem, or a general phase boundary.
+
 ## 4. All the weights
 
-Same example, six weights, exact exponents with fair signs (`binary_rates`) and a paired simulation of the real and frozen algorithms on the same noise (`sim`, 4000 runs):
+Same example, six weights, numerical rate candidates with fair signs (`binary_rates`) and a paired simulation of the real and frozen algorithms on the same noise (`sim`, 4000 runs):
 
 | u | frozen | real | difference | slopes of log(P_real / P_frozen), α: 0.15→0.1, 0.1→0.07, 0.07→0.05 |
 |---|---|---|---|---|
@@ -119,4 +209,10 @@ python phase.py threshold 2.0
 python phase.py binary_rates && python phase.py sim
 python phase_direct.py           # second method
 python fig_phase.py
+python certify_phase.py cert     # validates the saved rational control, no path search
+OPENBLAS_NUM_THREADS=1 python -m unittest -v test_phase_certificate
 ```
+
+`python certify_phase.py prepare` optionally proposes a new rational control from the
+shooting path. Re-run `cert` afterwards; the proposal stage alone establishes no bound.
+

@@ -1,5 +1,5 @@
-# Exact rates in the one-state model of SEPARATION.md, by following all the optimal paths that
-# leave the equilibrium (2 learners -> 2 dimensions, so this can be done completely).
+# Numerical rate candidates in the one-state model of SEPARATION.md, by searching a
+# one-parameter family of normal Hamiltonian paths. A finite scan is not a global certificate.
 #
 # Normalised gaps g_1, g_c (steps alpha and c alpha), time tau = a t with a = 1 - gamma, eps = gamma / a:
 #     dg_b / dtau = b [ 1 - g_b + eps (-g_b)_+ ] + b * (tilted mean of Z) / (a r)        b = 1, c
@@ -80,7 +80,7 @@ class OneState:
                 cost / self.a]
 
     def path(self, sign, kappa, rho=None, dense=False, tmax=60.0):
-        """one optimal path. Returns (cost at the first h = 0, solution) or (inf, solution)"""
+        """One Hamiltonian candidate: (cost at the first h = 0, solution), or (inf, solution)."""
         if rho is None:
             rho = 0.02 * self.a * self.r ** 2 if self.noise == "gauss" else 1e-3 * self.r
             rho = rho / max(1.0, abs(kappa)) ** (1 / self.c)        # keeps q_c small too
@@ -113,7 +113,7 @@ class OneState:
         return mu * self.w / (mu * (1 + self.w)) ** self.c
 
     def rate(self, n=40, full=False):
-        """cheapest first hit over the whole family: kappa = +-10^x on a grid (and 0), both signs of q_1, then refined.
+        """Lowest first-hit cost found on the scanned family: kappa = +-10^x on a grid (and 0), both signs of q_1, then refined.
         The cost is not a continuous function of kappa: the first hit can jump when a path only touches h = 0, and the
         best path can be at the edge of the set of kappa that hit at all (Richardson-Romberg read-out). So each good
         grid point is first zoomed with small grids (no assumption of smoothness), then bisection if the best is at an
@@ -192,7 +192,7 @@ def check():
 
 
 def example():
-    """the two bounded examples of Theorem 2 (gamma = 0.8, r = 1, c = 2, RR), binary noise: exact rates"""
+    """Numerical binary rate candidates for Theorem 2 (gamma=.8, r=1, c=2, RR)."""
     out = {}
     for name, eps in (("frozen", 0.0), ("real", 4.0)):
         m = OneState(eps, 2.0, 1.0, a=0.2, r=1.0, noise="binary")
@@ -248,7 +248,8 @@ def diagram(cs=(2.0, 1.5, 3.0)):
 
 def sim(alphas=(0.15, 0.1, 0.07, 0.05), us=(0.25, 0.5, 1.0, 1.5, 2.5, 3.0), runs=4000, T=240_000, burn=8000, seed=3):
     """real and frozen algorithm on the same noise, for several weights at once (gamma = 0.8, c = 2, r = 1, fair signs).
-    The slope of log(P_real / P_frozen) in 1 / alpha has to be I_frozen - I_real of the path computation, and 0 above u_c = 2."""
+    Compare slopes to numerical I_frozen-I_real, including zero above the observed
+    transition u* about 2.24; the geometric frozen-path threshold u_c=2 is different."""
     a, gam = 0.2, 0.8
     out = load("sim", {})
     for al in alphas:
@@ -279,7 +280,7 @@ def sim(alphas=(0.15, 0.1, 0.07, 0.05), us=(0.25, 0.5, 1.0, 1.5, 2.5, 3.0), runs
 
 
 def binary_rates(us=(0.25, 0.5, 1.0, 1.5, 2.5, 3.0)):
-    """exact rates of the model of the simulation (fair signs, gamma = 0.8, r = 1, c = 2) for the same weights"""
+    """Numerical rate candidates for fair signs, gamma=.8, r=1, c=2 at the simulated weights."""
     out = load("binary_rates", {})
     for u in us:
         if str(u) in out:
@@ -324,3 +325,4 @@ if __name__ == "__main__":
         threshold(*[float(x) for x in sys.argv[2:3]])
     else:
         {"check": check, "example": example, "first": first, "diagram": diagram, "sim": sim, "binary_rates": binary_rates}[sys.argv[1]]()
+

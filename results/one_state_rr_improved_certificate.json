@@ -1,0 +1,72 @@
+{
+ "arithmetic": "fractions; outward rounding on a 10^-24 grid; decimals are display only",
+ "control_sha256": "0bc9e9be058fc243c01eaf458c3930761adff2d3ff72d8101be50278f67c0ec7",
+ "control_intervals": 4000,
+ "dt_exact": "1/50",
+ "T_exact": "80",
+ "initial_box": [
+  [
+   0,
+   2
+  ],
+  [
+   0,
+   2
+  ]
+ ],
+ "control_min_mean": -0.329803477538,
+ "control_max_mean": -6.0244e-08,
+ "terminal_boxes_exact": [
+  [
+   "-41439485417120547193/500000000000000000000000",
+   "-82772452951953546847/1000000000000000000000000"
+  ],
+  [
+   "-6640154115652992333/50000000000000000000000",
+   "-13280308231274199469/100000000000000000000000"
+  ]
+ ],
+ "terminal_boxes": [
+  [
+   -8.28789708342411e-05,
+   -8.277245295195355e-05
+  ],
+  [
+   -0.00013280308231305985,
+   -0.00013280308231274199
+  ]
+ ],
+ "terminal_readout_enclosure_exact": [
+  "-16477429677870097041/500000000000000000000000",
+  "-16370911795423623517/500000000000000000000000"
+ ],
+ "certified_terminal_upper": -3.2741823590847245e-05,
+ "cost_enclosure_exact": [
+  "5749946463828479542338673/25000000000000000000000000",
+  "11499892927659738391930473/50000000000000000000000000"
+ ],
+ "real_exponent_upper_exact": "11499892927659738391930473/50000000000000000000000000",
+ "real_exponent_upper": 0.22999785855319477,
+ "frozen_chernoff_bounds": {
+  "RR": {
+   "theta": "6127/10000",
+   "M2": "5/3",
+   "M4": "2/7",
+   "M6": "40/693",
+   "lower_exact": "21485977210325899685880301/70875000000000000000000000",
+   "lower": 0.30315311760600916
+  },
+  "plain_2alpha_over_3": {
+   "theta": "3083/5000",
+   "M2": "5/3",
+   "M4": "10/27",
+   "M6": "80/729",
+   "lower_exact": "1948423019497260746958881/6407226562500000000000000",
+   "lower": 0.30409772473177793
+  }
+ },
+ "common_reference_exponent_lower": 0.30315311760600916,
+ "ratio_liminf_lower_exact": "2073951594147288206127542209/28350000000000000000000000000",
+ "ratio_liminf_lower": 0.07315525905281439,
+ "scope": "finite feasible-control and Chernoff certificate, using SEPARATION.md Section 4; no global real-rate certificate"
+}

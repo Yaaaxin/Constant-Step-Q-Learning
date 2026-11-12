@@ -3,7 +3,9 @@
 #     (1/2) int u^2   with the constraint   h(g(0)) <= 0
 # replaced by a quadratic penalty on h(g(0)) > 0, with L-BFGS and the exact gradient of the discrete problem.
 # Each step is exact for a constant control when no gap changes sign during the step.
-# It can only find local minima, so it gives upper bounds of K (Gaussian noise, a = r = 1).
+# It only finds local minima of a discretized penalized problem. Positive terminal h and
+# approximate treatment of within-step sign changes prevent calling its output an upper bound
+# on the continuous constrained minimum (Gaussian noise, a = r = 1).
 #
 # python phase_direct.py
 
@@ -50,7 +52,8 @@ def penalised(u, P, eps, c, w, dt):
 
 def solve(eps, c, w, u0, T=12.0, n=2400):
     """the weight of the penalty is increased step by step. With the last one the read-out ends at h = mu / P, about
-    1e-5, and the cost is corrected by the factor 1 / (1 - h)^2 (exact for a linear system, a tiny correction here)."""
+    1e-5. The returned cost uses the diagnostic factor 1/(1-h)^2, exact for a linear
+    system only. For the nonlinear flow it is not a feasible-control certificate."""
     dt = T / n
     hv = np.array([1 + w, -w])
     u = u0.copy()
@@ -120,3 +123,4 @@ if __name__ == "__main__":
         d = json.load(open(os.path.join(HERE, "results", "phase_results.json")))
         d["direct"] = out
         json.dump(d, open(os.path.join(HERE, "results", "phase_results.json"), "w"), indent=1)
+

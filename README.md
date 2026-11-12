@@ -211,14 +211,14 @@ The prefactors are not small: plain Q-learning has a bias that helps (item 2), s
 
 The Gaussian weight is too small by 0.12 to 0.18. For small u the tail is heavier, so the Gaussian trusts the plain learner and its bias too much. The price is 10 to 25% more errors, the curve is flat near its minimum.
 
-**21. What is known and what is not.** That correlated chains reduce the variance of an extrapolation is known: Pagès (2007) studies how consistent Brownian increments control the variance of multi-step Richardson-Romberg, and Durmus, Şimşekli, Moulines et al. (2016) use correlated Brownian increments for stochastic gradient MCMC and show which coupling minimises the variance of the CLT. On the 200 Garnets I see the same thing at the Gaussian level: sharing the samples makes the variance of the Richardson-Romberg gap smaller than the plain one in 85% of the MDPs for c = 2 (for one coordinate the ratio is c/(1 + c) and Richardson-Romberg is exactly the smallest-variance weight). What I did not find: the decision error of the combination, the fact that freezing the policy is exact for one learner and wrong in the exponent for a combination, the bound J(0, 0) and the weight read from the multipliers.
+**21. What is known and what is not.** Same-stream RR for Q-learning is already explicit in Zhang--Xie (2024), Section 3.4. Correlated extrapolation also has earlier SDE/MCMC precedents, including Pagès (2007) and Durmus et al. (2016). Sharing samples is therefore not a novelty claim. In the 200 Garnets, the shared-sample RR gap has smaller Gaussian variance than plain in 85% of the cases at c=2. The current contribution is the internal-switching mechanism and the proved exponential decision mismatch, even under all-orders local moment agreement. The corner bound and multiplier construction remain conditional; their global attainment is not proved. See the updated source-level comparison in RELATED_WORK.md.
 
 ## Part 5 — Local moments can agree while decisions separate exponentially
 
 [SEPARATION.md](SEPARATION.md) contains a self-contained proof draft for a bounded additive-reward MDP. It is separate from the random-transition toy and from the conditional LDP statements in THEORY.md. Three results now connect the research line:
 
 - Every fixed polynomial stationary moment of the real and frozen learner pairs agrees beyond every power of alpha; their local Gaussian limits are the same.
-- Their RR decision probabilities can nevertheless separate exponentially. With just two A rewards (.092 and .112), gamma=.8 and B value .5, liminf alpha*log(P(real RR wrong)/P(frozen RR wrong)) > .025. The same bound holds against a real single learner at step 2alpha/3 with matched leading variance. The 65-atom construction retains the .02925 guarantee.
+- Their RR decision probabilities can nevertheless separate exponentially. With just two A rewards (.092 and .112), gamma=.8 and B value .5, the short analytic proof gives a ratio liminf greater than .025; the new validated finite control raises it to **greater than .07315** (Part 6). The same bound holds against a real single learner at step 2alpha/3 with matched leading variance. The 65-atom construction retains the .02925 guarantee.
 - There is an explicit sufficient parameter region for binary noise: 0 < gamma <= 1/50 and 0 < r^2 <= gamma/16, where r is gap/noise scale, imply a probability-ratio exponent at least gamma*r^2/20. Parameters are fixed before alpha tends to zero; this is not the full phase boundary.
 
 The proof uses contraction, a frozen Chernoff bound, and a shared finite-time change of measure. No full stationary LDP or globally optimal numerical path is assumed. Section 4 of SEPARATION.md gives the finite-product likelihood identity, a uniform martingale/Gronwall tracking bound, the stationary initialization and a hypothesis checklist for every construction. Fraction arithmetic checks endpoint/cost inequalities. Algebra, ODEs and simulations have separate [independent checks](https://github.com/Yaaaxin/Constant-Step-Q-Learning/tree/review/independent-checks-20261112); the written probability proof is not claimed to have external specialist or machine-formal verification.
@@ -242,25 +242,25 @@ The next extension is [GENERAL_C.md](GENERAL_C.md): an analytic signed-memory id
 
 ## Part 6: how big the effect really is, and for which weights
 
-[PHASE.md](PHASE.md). Part 5 proves that the real exponent is smaller, with safe constants. In the one-state model there are only 2 dimensions, so the exponents themselves can be computed (`phase.py`: all the optimal paths that leave the equilibrium, checked with a second method and with a paired simulation). It is numerical, except the first point.
+[PHASE.md](PHASE.md). Part 5 proves that the real exponent is smaller. `phase.py` searches a one-parameter family of two-dimensional Hamiltonian paths, checked against other computations and paired simulation. These are numerical rate candidates; the RR entry identity and the new separation certificate below are proved statements.
 
-- **An exact property of RR.** In this model the common sample cancels in the RR read-out, at every step and for any α. So the RR decision can become wrong only when both learners are already wrong. Three lines of proof; 3.4 million entries in simulation, no exception. For one learner the first exit is on the boundary, for RR every error starts outside the region where the frozen model is valid.
-- **The bounded example of Part 5** (γ = 0.8, rewards 0.092 / 0.112): exact exponents 0.3032 (frozen) and 0.2300 (real), difference 0.073. The theorem guarantees 0.025, the simulation slopes are 0.078 to 0.081.
-- **All the weights** (u = w (c − 1), u = 1 is RR): no difference at u = 0, a difference for all 0 < u < u*, no difference above u*, where the error comes from pushing the two values up and nobody crosses a boundary. For c = 2, u* is between 2.03 (γ = 0.2) and 2.33 (γ = 0.95). A simulation on six weights gives slopes that go to the predicted differences, also for the two weights above u*.
-- **First order in γ:** K_real = K_frozen (1 − 2 γ/(1−γ) · J(c, w)) with an explicit J, positive below u_c(c) and zero above (u_c(2) = 2). Agreement better than 1% on 24 points.
-- **What RR is worth.** The frozen model says that RR multiplies the exponent of the slow learner by 1.5 (c = 2), for every γ. With the real max it is 1.43 at γ = 0.2, 1.14 at γ = 0.8, 1.04 at γ = 0.95. The best weight stays RR in this model; its value is what changes.
+- **An exact property of RR.** In this model the common sample cancels in the RR read-out, for every 0<α≤1/c. An entering update can make RR wrong only if both learners were already wrong immediately before it. This does not constrain every later point in the error set. The algebraic proof is in PHASE.md; the reported simulation has 3.4 million entries and no exception.
+- **The bounded example of Part 5** (γ = 0.8, rewards 0.092 / 0.112): numerical rates 0.3032 (frozen) and 0.2300 (real). A rational finite-control certificate now raises the proved probability-ratio exponent from 0.0253 to **greater than 0.07315**, against both frozen RR and the real plain learner at step 2α/3. It includes every initial point in the stationary unit box and uses a sharper binary Chernoff bound. Simulation slopes are 0.078 to 0.081; exact global real rates are not asserted.
+- **All the weights, numerically** (Gaussian/small-gap regime; u = w (c − 1), u = 1 is RR): no difference at u = 0, a difference for 0 < u < u*, no difference above u*, where the candidate path pushes both values up without switching. For c=2, the observed u* ranges from 2.03 at γ=.2 to 2.33 at γ=.95. The separate binary-noise simulation uses six fixed weights. These computations are not a proved phase boundary.
+- **First-order conjecture in γ:** K_real = K_frozen (1 − 2 γ/(1−γ) · J(c, w)) + o(γ), with explicit J. Its sign beyond RR and the matching optimal-value expansion remain unproved; 24 numerical checks agree within 1%. The frozen geometry threshold u_c(2)=2 is distinct from u*.
+- **What RR is worth, numerically.** In the Gaussian/small-gap computation at c=2, the frozen gain over the slow learner is 1.5 for every γ. Real-max candidates give 1.43 at γ=.2, 1.14 at γ=.8 and 1.04 at γ=.95. RR maximizes the computed grid curves in all 15 (c,γ) settings. Global optimality and the γ→1 limit remain open.
 
 ![phase](figures/phase.png)
 
 ## What's next
 
-- **Single-state rate diagram and switching criterion.** Pause additional models; compute real/frozen actions over (gamma,c,w), test where recovery overshoot occurs and where it disappears, and sharpen the certified control. Converged path calculations are distinguished from global rate certificates. Related-work comparison follows this sharper claim. The general tabular stationary LDP is a separate objective and is not assumed in the concrete separation proof.
+- **A proved predictive switching law.** The numerical single-state diagram and improved finite-control certificate are complete. Keep the same model and prove the first-order expansion with a matching lower bound, the sign/range of J(c,w), or a global criterion excluding cheaper switching excursions. Local moment agreement and a good frozen path do not supply that lower bound. The general tabular stationary LDP remains separate.
 - **One trajectory on other MDPs**, and ε-greedy for real (behaviour depending on Q).
 - **A more robust solver** for the optimal paths: deep events and MDPs with 40+ pairs fail too often with solve_bvp.
 - **What to report in practice (RQ4).** For example, with iid sampling on the student dilemma: if you choose α with the Gaussian to get P(wrong) = 10⁻⁵ in state 1, you get α ≈ 0.05 and the real error is ~7 times bigger. On a light-tailed MDP you would choose α too small for nothing.
 - Write it up properly (workshop length).
 
-**What is new and what is not.** I did a second, more systematic search, the details are in [RELATED_WORK.md](RELATED_WORK.md). In short: the large deviation framework for constant-step algorithms is not mine (Azizian, Iutzeler, Malick & Mertikopoulos 2024 do it for SGD; Freidlin-Wentzell, Dupuis-Kushner before), and it is known that multiplicative noise changes the tails (Chen, Maguluri & Zubeldia 2023; Hodgkinson & Mahoney 2021; Durmus et al. 2021). What I did not find anywhere: the decision error of Q-learning with its exact rate, the comparison with the Gaussian on many MDPs, the reading in terms of who bootstraps on whom, and the explanation of Richardson-Romberg for decisions. Other close works: Glynn & Juneja 2004 (false selection for iid means), Farahmand 2011 (action gap).
+**Position relative to prior work.** [RELATED_WORK.md](RELATED_WORK.md) now checks the closest theorem statements and distinguishes full-text from abstract-only checks. General stationary large deviations, Q-learning same-stream RR, concentration, and all-orders small bias already have precedents. Our constructive claim is that internal policy switching changes the exponentially rare signed-readout error even when local polynomial moments agree beyond every alpha power. It does not contradict existing bias/CLT results or identify every global rate. A general predictive switching theorem is the remaining theoretical priority.
 
 The full plan, the research questions and the references are in [PROPOSAL.md](PROPOSAL.md) (also in [pdf](proposal.pdf)). The proposal is from before part 2, I keep it as it was.
 
@@ -296,9 +296,11 @@ switching_theory.py   rational certificates and controlled-path checks for these
 paired_two_state.py, two_state_sim.cpp   paired four-dimensional synchronous simulation
 test_switching_theory.py    independent quadrature, full-matrix covariance and original-Q replay checks
 PHASE.md         one-state model: exact exponents for all weights, RR entry property, first-order formula
-phase.py         all optimal paths from the equilibrium (2-D), phase diagram, thresholds, paired simulation over weights
-phase_direct.py  second method for the same exponents (direct minimisation over the control, replay of the paths)
+phase.py         numerical Hamiltonian path search (2-D), phase diagram, thresholds, paired simulation over weights
+phase_direct.py  diagnostic direct minimisation and replay (penalty output is not a feasible-control certificate)
 fig_phase.py     figure of PHASE.md
+certify_phase.py, controls/one_state_binary_rr.json   rational finite-control and sharper Chernoff certificate
+test_phase_certificate.py   independent crossing-time replay, entropy and impulse-moment checks
 ASYNCHRONOUS.md   IID single-pair proof and beyond-all-orders mean/covariance matching for real algorithms
 asynchronous_theory.py    rational covariance preservation and asynchronous control certificate
 paired_asynchronous.py, asynchronous_sim.cpp   paired IID single-state Q-learning simulation
