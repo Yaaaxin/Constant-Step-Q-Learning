@@ -2,8 +2,8 @@
 #
 #   control   Lemma 3.2: Kalman determinant a c (1 - c), Gramian, constant C_1 of the local control
 #   contract  Lemma 2.1: slopes of the real and frozen maps on random pairs
-#   tail      Lemma 2.2: the tail bound holds for every alpha (not only in the limit), Gaussian noise
-#   sandwich  Proposition 2.3 at alpha = 0.1, binary example (Monte Carlo)
+#   tail      Lemma 2.2: kappa(R) for Gaussian inputs
+#   sandwich  Proposition 2.3 at alpha = 0.1, binary example: the coupling step run by run, and the three probabilities
 #   identity  Delta(u*) = -J: the correction terms on the frozen path, two ways
 #   theoremB  Theorem B: (K_R - K_F (1 - 2 eps J)) / eps^2 stays bounded, against the explicit constants
 #
@@ -72,61 +72,53 @@ def contract(n=200000, seed=0):
     save("contract", worst)
 
 
-def tail(alpha=0.05, a=0.2, c=2.0, r=1.0, runs=20000, T=40000, seed=1):
-    """stationary real chain with Gaussian inputs xi = Z / r: P(|X_b - 1| > R) against the bound of the proof of Lemma 2.2,
-    exp(-theta R / alpha + sum_j Lambda_+(theta b rho^j)) with rho = 1 - b alpha a, minimised over theta, for every alpha"""
+def tail(a=0.2, c=2.0, r=1.0):
+    """Lemma 2.2 only needs kappa(R) -> infinity. Gaussian inputs xi = Z / r: Lambda_+(s) = log(2 e^{s^2 / 2 r^2} Phi(s / r)).
+    The bound compares |X - 1| with a sum of |xi_j|, so it ignores cancellations and starts only at R > c E|xi| / a."""
+    from scipy.optimize import minimize_scalar
     from scipy.special import log_ndtr
-    gam = 1 - a
-    rng = np.random.default_rng(seed)
-    g = np.ones((2, runs))
-    s = np.array([alpha, c * alpha])[:, None]
-    for _ in range(T):
-        xi = rng.normal(0, 1 / r, runs)
-        g += s * (a * (1 - g) + gam * np.maximum(-g, 0) + xi)
-    # Lambda_+(s) = log E exp(s |xi|), xi ~ N(0, 1/r^2): log(2 exp(s^2 / 2 r^2) Phi(s / r))
     Lp = lambda x: np.log(2.0) + x * x / (2 * r * r) + log_ndtr(x / r)
     out = []
-    for R in (0.5, 1.0, 1.5, 2.0):
-        row = {"R": R}
-        for j, b in enumerate((1.0, c)):
-            emp = float(np.mean(np.abs(g[j] - 1) > R))
-            rho = 1 - b * alpha * a
-            ks = np.arange(0, int(60 / (b * alpha * a)))
-            best = min(-th * R / alpha + float(np.sum(Lp(th * b * rho ** ks))) for th in np.linspace(0.05, 20, 400))
-            row[f"b={b}"] = {"empirical": emp, "bound": float(np.exp(best))}
-        out.append(row)
-        print(f"R = {R}: slow learner {row['b=1.0']['empirical']:.2e} <= bound {row['b=1.0']['bound']:.2e};  "
-              f"fast learner {row[f'b={c}']['empirical']:.2e} <= bound {row[f'b={c}']['bound']:.2e}")
-    save("tail", {"alpha": alpha, "a": a, "c": c, "r": r, "rows": out})
+    for R in (5.0, 8.0, 10.0, 15.0, 20.0, 40.0):
+        res = minimize_scalar(lambda th: -(th * R - Lp(c * th) / a), bounds=(0, 100), method="bounded")
+        out.append({"R": R, "kappa": -res.fun})
+    start = c * np.sqrt(2 / np.pi) / (r * a)
+    print(f"kappa(R) > 0 for R > c E|xi| / a = {start:.3f}; " + ", ".join(f"kappa({o['R']:.0f}) = {o['kappa']:.3f}" for o in out)
+          + f"; for large R it grows like a r^2 R^2 / (2 c^2) = {a * r * r / (2 * c * c):.4f} R^2")
+    save("tail", {"a": a, "c": c, "r": r, "kappa_positive_from": start, "rows": out})
 
 
-def sandwich(alpha=0.1, T=50.0, runs=400000, seed=2):
-    """binary example (gamma = 0.8, r = 1, c = 2, RR). Bounded noise: |X - q*| <= 1/a = 5 under pi, so R = 5 and the tail is 0.
-    delta = l e^a e^(-a T) R. Window probabilities from q*, stationary probability from a long run."""
+def sandwich(alpha=0.1, T=50.0, runs=200000, burn=3000, seed=2):
+    """binary example (gamma = 0.8, r = 1, c = 2, RR). The key step of Proposition 2.3, run by run: start one chain at an
+    (almost) stationary point x and one at q*, same inputs for N = T / alpha steps; then |h(X_N(x)) - h(X_N(q*))| must be
+    <= l e^a e^(-aT) |x - q*|. Also the three probabilities of the sandwich (Monte Carlo)."""
     a, gam, c, w = 0.2, 0.8, 2.0, 1.0
     l = abs(1 + w) + abs(w)
-    R = 1 / a
-    delta = l * np.exp(a) * np.exp(-a * T) * R
     N = int(T / alpha)
     rng = np.random.default_rng(seed)
     s = np.array([alpha, c * alpha])[:, None]
     F = lambda g: a * (1 - g) + gam * np.maximum(-g, 0)
-    g = np.ones((2, runs))
+    x = np.ones((2, runs))
+    for _ in range(burn):
+        x += s * (F(x) + rng.choice([-1.0, 1.0], size=runs))
+    dist = np.abs(x - 1).max(axis=0)
+    g, g0 = x.copy(), np.ones((2, runs))
     for _ in range(N):
-        g += s * (F(g) + rng.choice([-1.0, 1.0], size=runs))
-    h0 = (1 + w) * g[0] - w * g[1]
-    lower, upper = float(np.mean(h0 < -delta)), float(np.mean(h0 <= delta))
-    # stationary: continue the same chains, which are now (almost) stationary, and average over time
-    cnt, n = 0, 0
-    for k in range(4 * N):
-        g += s * (F(g) + rng.choice([-1.0, 1.0], size=runs))
-        if k % 10 == 0:
-            cnt += np.sum((1 + w) * g[0] - w * g[1] < 0)
-            n += runs
-    p = cnt / n
-    print(f"alpha = {alpha}, T = {T}, delta = {delta:.2e}: window from q* P(h < -delta) = {lower:.4e} <= stationary p = {p:.4e} <= P(h <= delta) = {upper:.4e} "
-          f"(Monte Carlo, relative standard errors about {1 / np.sqrt(lower * runs):.1%})")
-    save("sandwich", {"alpha": alpha, "T": T, "delta": delta, "window_lower": lower, "stationary": p, "window_upper": upper})
+        xi = rng.choice([-1.0, 1.0], size=runs)
+        g += s * (F(g) + xi)
+        g0 += s * (F(g0) + xi)
+    h, h0 = (1 + w) * g[0] - w * g[1], (1 + w) * g0[0] - w * g0[1]
+    ratio = np.abs(h - h0) / (l * np.exp(a) * np.exp(-a * T) * dist)
+    R = 1 / a
+    delta = l * np.exp(a) * np.exp(-a * T) * R
+    out = {"alpha": alpha, "T": T, "largest_ratio_to_the_bound": float(ratio.max()), "largest_distance_to_q*": float(dist.max()),
+           "delta": delta, "window_lower": float(np.mean(h0 < -delta)), "stationary_same_runs": float(np.mean(h < 0)),
+           "window_upper": float(np.mean(h0 <= delta))}
+    print(f"run by run: largest |h(X_N(x)) - h(X_N(q*))| / (l e^a e^(-aT) |x - q*|) = {ratio.max():.3e} (must be <= 1); largest |x - q*| = {dist.max():.2f} "
+          f"(bounded noise: <= 1/a = 5)")
+    print(f"probabilities, same runs: P(h(X_N(q*)) < -delta) = {out['window_lower']:.4e}, P(h(X_N(x)) < 0) = {out['stationary_same_runs']:.4e}, "
+          f"P(h(X_N(q*)) <= delta) = {out['window_upper']:.4e}, delta = {delta:.1e}")
+    save("sandwich", out)
 
 
 def frozen_D(c, w):

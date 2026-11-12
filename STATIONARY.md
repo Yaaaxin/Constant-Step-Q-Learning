@@ -179,7 +179,7 @@ Replace the part before σ_n by the path of Lemma 3.2 from q* to φ_n(σ_n) (cos
 
 *Proof of (b).* Lemma 3.3 gives a path of some length T with h(end) = −η′ < 0 and cost ≤ V + ε′. For n large, T_n ≥ T and δ_n < η′; put a rest at q* in front. So V^o_{T_n}(−δ_n) ≤ V + ε′. ∎
 
-The order is the one we agreed: for fixed η compactness and the limit, then η → 0. If V = ∞ the proof of (a) shows that V_{T_n}(δ_n) → ∞, which gives the −∞ case of Theorem A.
+Order of the limits in (a): for a fixed η, compactness and the limit in n; then η → 0. If V = ∞ the proof of (a) shows that V_{T_n}(δ_n) → ∞, which gives the −∞ case of Theorem A.
 
 **Lemma 3.5 (infinite horizon).** For a control v on (−∞, 0] with ∫Λ*(v) < ∞ there is a unique solution of ġ_b = b[F_m(g_b) + v] with g(t) → q* as t → −∞, and
 
@@ -291,7 +291,19 @@ Strong convexity gives the lower bound: ∫ℓ(u* + v) ≥ K_F − θ*⟨k, v⟩
 
 `python stationary_checks.py` (results in `results/stationary_checks.json`), and fast tests in `test_stationary.py`.
 
-RESULTS_PLACEHOLDER
+| Statement | Check | Result |
+|---|---|---|
+| Lemma 3.2 | det[B, AB] against ac(1 − c), smallest eigenvalue of the Gramian, a ∈ {0.05, 0.2, 0.5, 1}, c ∈ {1, 1.01, 1.5, 2, 5} | determinant exact; Gramian singular only for c = 1, and almost singular for c = 1.01 (1e-8 to 1e-6): the constant C_1 blows up when c ↓ 1 |
+| Lemma 2.1 | slopes of the real and frozen maps, 3.6 million random pairs, cα ≤ 1 | largest ratio to 1 − bαa: 1 + 1.3e-9 (rounding) |
+| Lemma 2.2 | κ(R) for Gaussian inputs, a = 0.2, c = 2, r = 1 | positive for R > 7.98, κ(20) = 6.7, κ(40) = 36.5, grows like 0.025 R². The bound ignores cancellations, so it is only useful far in the tail, which is all the proof needs |
+| Proposition 2.3 | binary example, α = 0.1, T = 50, 200 000 runs: one chain from an almost stationary x and one from q*, same inputs | largest \|h(X_N(x)) − h(X_N(q*))\| / (ℓe^{a}e^{−aT}\|x − q*\|) = 0.49 ≤ 1; on the same runs 0.018420 ≤ 0.018530 ≤ 0.018670 |
+| D_b(u*) on the frozen path | direct quadrature of the convolution against phase.D_first (z = e^s), 5 cases | same to 8 digits; D_1 = 1/24, D_2 = 16/81 for RR, c = 2 |
+| Remark B.2 (binary scaling) | value of the τ-time problem with ℓ(u) = D(ρu)/a and u* = −tanh(θ′k)/ρ, against the Chernoff formula in the time t | both 0.3031547 (test) |
+| Theorem B | (K_R − K_F(1 − 2εJ))/ε² for ε = 0.04, 0.02, 0.01, 0.005, path search of phase.py | c = 2, u = 1: 0.2414, 0.2450, 0.2469, 0.2479. c = 2, u = 0.5: 0.0834 → 0.0845. c = 3, u = 1.5: 0.1790 → 0.1839. c = 1.5, u = 1.9 (above u_c = 1.797): K_R = K_F exactly for all four ε |
+
+So the remainder is really of order ε² and it seems to have a limit (a second-order coefficient), positive in the three cases. The constants of the proof (−46, −20, −30 for the lower bound) are valid but far from these values. At c = 1.5, u = 1.9 the threshold u* is already below 1.9 for ε ≤ 0.04, which agrees with u* − u_c = O(ε).
+
+`python -m unittest test_stationary` (4 fast tests) checks the determinant, the slopes, the correction terms and the binary scaling.
 
 ## 7. What is left
 

@@ -247,10 +247,19 @@ The next extension is [GENERAL_C.md](GENERAL_C.md): an analytic signed-memory id
 - **An exact property of RR.** In this model the common sample cancels in the RR read-out, for every 0<α≤1/c. An entering update can make RR wrong only if both learners were already wrong immediately before it. This does not constrain every later point in the error set. The algebraic proof is in PHASE.md; the reported simulation has 3.4 million entries and no exception.
 - **The bounded example of Part 5** (γ = 0.8, rewards 0.092 / 0.112): numerical rates 0.3032 (frozen) and 0.2300 (real). A rational finite-control certificate now raises the proved probability-ratio exponent from 0.0253 to **greater than 0.07315**, against both frozen RR and the real plain learner at step 2α/3. It includes every initial point in the stationary unit box and uses a sharper binary Chernoff bound. Simulation slopes are 0.078 to 0.081; exact global real rates are not asserted.
 - **All the weights, numerically** (Gaussian/small-gap regime; u = w (c − 1), u = 1 is RR): no difference at u = 0, a difference for 0 < u < u*, no difference above u*, where the candidate path pushes both values up without switching. For c=2, the observed u* ranges from 2.03 at γ=.2 to 2.33 at γ=.95. The separate binary-noise simulation uses six fixed weights. These computations are not a proved phase boundary.
-- **First-order conjecture in γ:** K_real = K_frozen (1 − 2 γ/(1−γ) · J(c, w)) + o(γ), with explicit J. Its sign beyond RR and the matching optimal-value expansion remain unproved; 24 numerical checks agree within 1%. The frozen geometry threshold u_c(2)=2 is distinct from u*.
+- **First order in γ:** K_real = K_frozen (1 − 2 γ/(1−γ) · J(c, w)) + O(γ²), with explicit J; now proved in Part 7 (STATIONARY.md, Theorem B), together with the link to probabilities (Theorem A). The sign of J beyond RR is still unproved; 24 numerical checks agree within 1%. The frozen geometry threshold u_c(2)=2 is distinct from u*.
 - **What RR is worth, numerically.** In the Gaussian/small-gap computation at c=2, the frozen gain over the slow learner is 1.5 for every γ. Real-max candidates give 1.43 at γ=.2, 1.14 at γ=.8 and 1.04 at γ=.95. RR maximizes the computed grid curves in all 15 (c,γ) settings. Global optimality and the γ→1 limit remain open.
 
 ![phase](figures/phase.png)
+
+## Part 7: the exponent exists and is the value of the control problem
+
+[STATIONARY.md](STATIONARY.md), proof draft, not reviewed yet. For the one-state model with any weight and any IID additive noise with a finite log-MGF (binary, 65 atoms, Gaussian):
+
+- **Theorem A.** α log p → −V, where V is the cost of the cheapest controlled path from the equilibrium to the error set, for the real and for the frozen algorithm. So the probability-ratio exponent exists and equals V_F − V_R. The proof is a fixed-window LDP (Mogulskii and the contraction principle), an exact sandwich of the stationary probability between two window probabilities that holds for every α (the contraction does the job of the return times), and a lemma for the limit of the window values. Two different step sizes are what make the system locally controllable (Kalman determinant ac(1 − c)), and this is used both for the limit and for the boundary.
+- **Theorem B** (Gaussian noise; other strongly convex noise under two stated conditions). K_real = K_frozen (1 − 2εJ(c, w)) + O(ε²), ε = γ/(1 − γ), with matching upper and lower bounds and constants uniform on compact sets of (c, w) with c > 1. So the first-order law of Part 6 is now a theorem about probabilities. Above u_c the loss is O(ε²). Numerically the remainder divided by ε² goes to a limit (0.248 for RR at c = 2).
+
+Still open: the sign of J for weights other than RR, a certified example between u_c and u*, independent review.
 
 ## What's next
 
@@ -295,6 +304,8 @@ GENERAL_C.md, TWO_STATE.md   all-c sign theorem and independent-noise two-state 
 switching_theory.py   rational certificates and controlled-path checks for these extensions
 paired_two_state.py, two_state_sim.cpp   paired four-dimensional synchronous simulation
 test_switching_theory.py    independent quadrature, full-matrix covariance and original-Q replay checks
+STATIONARY.md    the stationary exponent is the variational value (Theorem A), first order in gamma with O(eps^2) (Theorem B)
+stationary_checks.py, test_stationary.py   numerical checks of its lemmas
 PHASE.md         one-state model: exact exponents for all weights, RR entry property, first-order formula
 phase.py         numerical Hamiltonian path search (2-D), phase diagram, thresholds, paired simulation over weights
 phase_direct.py  diagnostic direct minimisation and replay (penalty output is not a feasible-control certificate)
