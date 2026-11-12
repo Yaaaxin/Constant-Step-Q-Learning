@@ -124,7 +124,7 @@ Student dilemma, one trajectory, uniform actions, decisions in state 1.
 
 **14. The mechanism.** For one learner, before its gap reaches 0 the greedy action is π*, so the max does nothing on the way to the wrong decision, and the frozen model has the right rate. For Q_w the wrong decision is "the *combined* gap reaches 0", and nothing prevents one learner from crossing its own policy boundary earlier. It does: on the cheapest path (item 18) the gap of Q_α goes 0.38 below zero and the gap of Q_2α 1.42 below zero, before both come back to zero at the end. On that part of the path the real algorithm bootstraps on the other action, so the frozen model does not have the right dynamics exactly where it matters.
 
-**15. Numerical estimates of the rate with the real max.** In `maxpath.py` the Hamiltonian keeps the max, smoothed with a temperature τ, and the path is followed down to τ = 0.01 (the rates change by less than 10⁻⁴ between τ = 0.03 and 0.01, the same temperatures for every weight now). These are numerical estimates, not a theorem. c = 2:
+**15. Numerical estimates of the rate with the real max.** In `maxpath.py` the Hamiltonian keeps the max, smoothed with a temperature τ, and the path is followed down to τ = 0.01 (the rates change by less than 10⁻⁴ between τ = 0.03 and 0.01, and every number in the table is at the same temperature). These are numerical estimates, not a theorem. c = 2:
 
 | u | frozen policy | real max (τ = 0.01) | difference |
 |---|---|---|---|
@@ -132,7 +132,7 @@ Student dilemma, one trajectory, uniform actions, decisions in state 1.
 | 0.64 (smallest variance) | 0.5345 | 0.4979 | 0.037 |
 | 0.725 | 0.5383 | 0.5040 | 0.034 |
 | 0.8 | 0.5350 | 0.5057 | 0.029 |
-| 1 (Richardson-Romberg) | 0.4970 | 0.486 (τ = 0.03) | 0.011 |
+| 1 (Richardson-Romberg) | 0.4970 | 0.4859 | 0.011 |
 
 Nothing changes for one learner, and every combination I tried has a smaller rate than the frozen model says.
 

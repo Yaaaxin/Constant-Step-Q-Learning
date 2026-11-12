@@ -33,7 +33,7 @@ Main line since 12 Nov (morning): **freezing the policy is exact for the rate of
 
 What is done for it (all in `results/extrapolate_results.json` unless said):
 - `corner`: cost J(0,0) of the two gaps at zero together + weight from the multipliers. Frozen: 0.53829, u = 0.7235. Real max: 0.50574, u = 0.796 (tau = 0.01).
-- `tau_check`: the same temperatures (0.3, 0.1, 0.03, 0.01) for every weight, c = 2. Done for u = 0.8, 0.725, 0.638; u = 0.9, 0.5, 1.0 may be missing (RR is the hard one: the mesh explodes at tau = 0.1; earlier value 0.48605 at tau = 0.03 is in `maxpath`).
+- `tau_check`: the same temperatures (0.3, 0.1, 0.03, 0.01) for every weight, c = 2. Done for u = 0.8, 0.725, 0.638 (all temperatures) and RR at tau = 0.01 (0.48587). u = 0.9 and 0.5 failed with the mesh limit of 15000 nodes, I only have them at tau = 0.1 (key `maxpath_scan`: 0.5013 and 0.4819).
 - `sim2_frozen`: frozen algorithm on the same trajectories as `sim2`. P(real)/P(frozen) = 1.00 for u = 0 and grows with 1/alpha for 0 < u <= 1, slopes equal to the rate differences.
 - `results/maxpath_tabular_results.json`: Garnet 72, iid. Rates done (plain unchanged, RR 0.4051 -> 0.3726, corner 0.4076 -> 0.3735). Paired simulation `python maxpath_tabular.py sim garnet72`: was running when I wrote this. When it is there, replace the sentence "(The paired simulation on this MDP is still running...)" in README item 17.
 
