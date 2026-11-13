@@ -1,5 +1,24 @@
 # Notes (where I am, what is running, what is next)
 
+## 13 Nov, morning: three-state result in the manuscript, variance-matched comparison, cycles (branch paper/humanized-20261112)
+
+Main line of the paper is now four steps: (1) one learner, frozen is exact (Corollary 1, whole class); (2) signed combination of two real learners, exactness lost (Prop. 1, Theorem 1, Prop. 2); (3) the loss separates two real algorithms with matched leading variance; (4) law for gamma -> 1.
+
+- **Proposition 2** (section 3.1, Appendix A.7): the three-state certificate (> 0.0538) is in the main text with a table and a figure (`paper/figures/paper_three_state`, made by `paper/make_figures.py` from the saved control).
+  New against THREE_STATE.md, **to be confirmed**: the same bound against the real plain learner with step rho alpha, rho = 346102/510489 = 0.67798 (exact match of the leading variance of each state gap: 3461020/1434231 for RR, 210/59 per unit step for plain). Argument: same sub-Gaussian Chernoff bound gives the same L, and real plain <= frozen plain by the monotone coupling. Only the variance of each state gap is matched.
+- **Corollary 2** (section 5.1): one-state Gaussian, plain learner at step c alpha/(c+1). c/(c+1) <= I_RR / I_P <= c/(c+1) exp(2 kappa_c (1-gamma)), so the limit is c/(c+1). Follows from Theorem 4 + Corollary 1. Below one (certified) for gamma >= 0.86 when c = 2.
+- **Theorem 5** (section 5.2, proof in Appendix C): homogeneous cycle of n states, Gaussian noise.
+  - plain variance of a state gap = rho alpha (1 + a S_n)/(2 a n r^2), RR variance = alpha (c/(c+1) + a T_n)/(2 a n r^2); S_n, T_n sums over the non-constant Fourier modes. Exact matching step rho_n = (c/(c+1) + a T_n)/(1 + a S_n); it is c/(c+1) only for n <= 2 (real modes), and tends to c/(c+1) when gamma -> 1.
+  - plain exponent (real = frozen by Corollary 1) = a n r^2 / (rho (1 + a S_n)); with rho_n it is also the frozen RR exponent. So "RR against the matched real learner" = "real against frozen" on cycles.
+  - real RR <= n a r^2 exp(2 kappa_c (1-gamma)): the Theorem 4 control in all channels keeps the states equal.
+  - ratio <= (c/(c+1) + (1-gamma) T_n) exp(2 kappa_c (1-gamma)) -> c/(c+1). Correction of order (1-gamma) n^2, so n is fixed.
+  - **Only an upper bound for n >= 2.** The lower bound of Theorem 4 does not pass (at the first zero of H_i one only gets phi_{1,i} <= gamma phi_{1,i+1} when the next slow gap is positive). The synchronized control is not optimal: at the parameters of Prop. 2 it costs 0.1723, the certified asymmetric control 0.1533.
+- Checks: `cycle_family_check.py` (formulas against Lyapunov, synchronized control on the real cycle for n up to 8, replay of the three-state control from 25 starts), `test_cycle_family.py` (4 tests).
+- Abstract, introduction, contributions, discussion and limitations rewritten for this line. Related work: we say explicitly that the bias and averaging results of Zhang-Xie are not questioned.
+- Not reviewed by anybody: Corollary 2, Theorem 5, the plain reference of Prop. 2 (and still Theorem 4 and the general Theorem 2).
+- Main text is now about 14 pages (29 with appendices). To do for submission: venue template and cut to the page limit, anonymisation, one reproduction entry point, check the 36 bibliography entries added from memory.
+- Left for later (stop rule): sampled transitions, sign of J for general weights, full Lean coverage, lower bound for cycles.
+
 ## 12 Nov: user-requested three-state separation completed
 
 Base: paper/humanized-20261112 at a6f1d161. New model: three active states on an A
