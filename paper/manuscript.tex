@@ -68,28 +68,38 @@
 \providecommand{\tightlist}{%
   \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 \setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+% definitions for citeproc citations
+\NewDocumentCommand\citeproctext{}{}
+\NewDocumentCommand\citeproc{mm}{%
+  \begingroup\def\citeproctext{#2}\cite{#1}\endgroup}
+\makeatletter
+ % allow citations to break across lines
+ \let\@cite@ofmt\@firstofone
+ % avoid brackets around text for \cite:
+ \def\@biblabel#1{}
+ \def\@cite#1#2{{#1\if@tempswa , #2\fi}}
+\makeatother
 \newlength{\cslhangindent}
 \setlength{\cslhangindent}{1.5em}
 \newlength{\csllabelwidth}
 \setlength{\csllabelwidth}{3em}
-\newlength{\cslentryspacingunit} % times entry-spacing
-\setlength{\cslentryspacingunit}{\parskip}
-\newenvironment{CSLReferences}[2] % #1 hanging-ident, #2 entry spacing
- {% don't indent paragraphs
-  \setlength{\parindent}{0pt}
+\newenvironment{CSLReferences}[2] % #1 hanging-indent, #2 entry-spacing
+ {\begin{list}{}{%
+  \setlength{\itemindent}{0pt}
+  \setlength{\leftmargin}{0pt}
+  \setlength{\parsep}{0pt}
   % turn on hanging indent if param 1 is 1
   \ifodd #1
-  \let\oldpar\par
-  \def\par{\hangindent=\cslhangindent\oldpar}
+   \setlength{\leftmargin}{\cslhangindent}
+   \setlength{\itemindent}{-1\cslhangindent}
   \fi
   % set entry spacing
-  \setlength{\parskip}{#2\cslentryspacingunit}
- }%
- {}
+  \setlength{\itemsep}{#2\baselineskip}}}
+ {\end{list}}
 \usepackage{calc}
-\newcommand{\CSLBlock}[1]{#1\hfill\break}
-\newcommand{\CSLLeftMargin}[1]{\parbox[t]{\csllabelwidth}{#1}}
-\newcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelwidth}{#1}\break}
+\newcommand{\CSLBlock}[1]{\hfill\break\parbox[t]{\linewidth}{\strut\ignorespaces#1\strut}}
+\newcommand{\CSLLeftMargin}[1]{\parbox[t]{\csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelwidth}{\strut#1\strut}}
 \newcommand{\CSLIndent}[1]{\hspace{\cslhangindent}#1}
 \ifLuaTeX
 \usepackage[bidi=basic]{babel}
@@ -110,7 +120,7 @@
 \ifLuaTeX
   \usepackage{selnolig}  % disable illegal ligatures
 \fi
-\IfFileExists{bookmark.sty}{\usepackage{bookmark}}{\usepackage{hyperref}}
+\usepackage{bookmark}
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
 \urlstyle{same}
 \hypersetup{
@@ -127,238 +137,199 @@
 \title{Local Moment Agreement Does Not Preserve Decision Exponents in
 Coupled Q-Learning}
 \author{Yaxin Zheng}
-\date{Working draft · 13 November 2026}
+\date{Version 1.0 - 13 November 2026}
 
 \begin{document}
 \maketitle
 
-\hypertarget{abstract}{%
-\subsection*{Abstract}\label{abstract}}
+\emph{Preprint. Not peer reviewed.}
+
+\subsection*{Abstract}\label{abstract}
 \addcontentsline{toc}{subsection}{Abstract}
 
-Constant-step Q-learning is usually studied through its stationary bias,
-its covariance and a local Gaussian approximation. All of them come from
-a linearization of the recursion at the optimal policy. We ask if this
-linearization also gives the exponent of the probability of a wrong
-greedy decision at stationarity, without averaging. For one learner it
-does: for every finite MDP with deterministic transitions and noisy
-rewards, under synchronous sampling, the linearized recursion gives the
-exact exponent of the policy error. For the signed combination of two
-learners used in Richardson-Romberg (RR) extrapolation it does not,
-although both learners use the same true max. In a bounded one-state
-example the real pair and its linearization agree in every fixed
-polynomial stationary moment, up to an error smaller than any power of
-the step size, but the ratio of their RR error probabilities has an
-exponent greater than 0.07315. In a three-state cycle with independent
-reward noises this exponent is greater than 0.0538. Both constants are
-certified with exact arithmetic, and both hold also against a real
-single learner with the same leading variance, so the effect separates
-two real algorithms. A cancellation identity explains it: an update can
-make the RR decision wrong only if both learners are already wrong. We
-prove that in the whole class the stationary exponent is the value of a
-shared-control variational problem, and we use this to measure the loss.
-With Gaussian noise and a step ratio \(c\), the exponent of real RR
-divided by the exponent of the variance-matched real learner tends to
-\(c/(c+1)\) when the discount factor goes to one in the one-state model,
-and its limsup is at most \(c/(c+1)\) on every homogeneous cycle of
-fixed length. The local analysis predicts the value one. For \(c=2\), RR
-loses one third of the exponent. For small discount factors we give a
-first-order expansion with a uniform quadratic remainder. All these
-results are about the last iterate; they do not contradict the known
-bias and averaging guarantees of RR.
+We study wrong greedy decisions made from the last iterate of
+constant-step Q-learning at stationarity. Bias, variance and a Gaussian
+approximation describe the distribution near the optimal values. We ask
+how much they tell us about rare decision errors.
 
-\hypertarget{introduction}{%
-\section{1. Introduction}\label{introduction}}
+For one learner, the frozen-policy linearization gives the exact error
+exponent in every finite MDP with deterministic transitions, noisy
+rewards and synchronous sampling, under the assumptions stated below.
+This property can fail for the Richardson-Romberg (RR) combination of
+two learners. Both learners use the true Bellman max and share the same
+samples. In a bounded one-state example, the real pair and its
+linearization agree in every fixed polynomial moment up to errors
+smaller than any power of the step size. Yet the ratio of their RR error
+probabilities has an exponent above 0.07315. A three-state cycle with
+independent reward noises gives a bound above 0.0538. Both bounds also
+hold against a real ordinary learner with the same leading variance.
 
-A constant step size allows to keep the learner adaptive, but the last
-iterate of Q-learning (Watkins and Dayan 1992) does not converge to the
-optimal values. It converges in law to a stationary distribution (Pflug
-1986; Fort and Pagès 1999; Zhang and Xie 2024). This distribution is now
-a standard tool to study bias, iterate averaging and extrapolation
-(Polyak and Juditsky 1992; Bach and Moulines 2013; Dieuleveut, Durmus,
-and Bach 2020). But in the end an agent acts, and a decision only
-depends on the sign of an action gap (Farahmand 2011). When the optimal
-gap is fixed and positive, a wrong greedy decision at stationarity is a
-rare event: its probability behaves like \(e^{-V/\alpha}\) when the step
-size \(\alpha\) goes to zero. The exponent \(V\) tells how small the
-step must be for a given reliability, in the same way as the probability
-of incorrect selection in ordinal optimization (Glynn and Juneja 2004)
-and in best-arm identification (Audibert, Bubeck, and Munos 2010;
-Kaufmann, Cappé, and Garivier 2016). As far as we know, this exponent
-has not been studied for constant-step Q-learning.
+We prove a stationary variational formula and use it to study the effect
+of the discount factor. With Gaussian noise and step ratio \(c>1\), the
+RR exponent divided by the exponent of the variance-matched learner
+tends to \(c/(c+1)\) in the one-state model as the discount factor tends
+to one. On every cycle of fixed length, the limsup is at most this
+value. For \(c=2\), the loss is one third in the scalar model and at
+least one third in the cycle limit. We also give a small-discount
+expansion with a quadratic remainder. These results concern unaveraged
+outputs and do not challenge existing bias or averaging guarantees for
+RR.
 
-The question becomes interesting for combinations of learners.
-Richardson-Romberg (RR) extrapolation runs two learners with different
-step sizes on the same data and combines them with opposite signs, to
-cancel the leading bias. It was proposed for constant-step SGD
-(Dieuleveut, Durmus, and Bach 2020), for stochastic approximation with
-Markovian noise (Huo, Chen, and Xie 2023; Allmeier and Gast 2024) and
-for Q-learning (Zhang and Xie 2024), and it is analyzed through a bias
-expansion and a covariance, that is through local quantities. Does a
-better bias and a known variance mean a more reliable decision? The
-error event of the combination can depend of a trajectory that leaves
-the region where the greedy policy is fixed, even when the end point of
-this trajectory looks harmless.
+\section{1. Introduction}\label{introduction}
 
-We study this question in a small model where the different statements
-can be separated cleanly. The \emph{real} recursion uses the actual max.
-The \emph{frozen} recursion always bootstraps on the optimal action,
-which is unique; it is the linearization behind the local analyses. The
-two recursions have the same noise, the same fixed point, and the same
-dynamics near this fixed point.
+A constant step size helps a learner adapt to new data. It also means
+that the last iterate usually keeps moving around the optimal values.
+Under suitable assumptions, its law converges to a stationary
+distribution (Pflug 1986; Fort and Pagès 1999; Zhang and Xie 2024). This
+viewpoint has been used to study bias, averaging and extrapolation.
+Averaging can reduce estimation error (Polyak and Juditsky 1992; Bach
+and Moulines 2013), and the stationary mean can be studied through a
+step-size expansion (Dieuleveut, Durmus, and Bach 2020).
 
-\textbf{What is expected and what is not.} The two recursions differ
-only when a gap is negative, and this has an exponentially small
-probability. So it is not a surprise that their stationary moments agree
-to all polynomial orders, and a general statement of this kind for the
-bias is already known (Zhang et al. 2026). It is also not a surprise
-that a linearization can miss a rare event. The question we answer is
-more precise: why is the same analysis exact for one algorithm, and
-wrong for a decision that combines two of them? The answer has four
-steps.
+An agent must also choose an action. In Q-learning (Watkins and Dayan
+1992), a greedy decision depends on the sign of an action gap (Farahmand
+2011). If the optimal gap is fixed and positive, a stationary error can
+have probability of order \(e^{-V/\alpha}\). Here \(\alpha\) is the step
+size and \(V\) is the error exponent. A larger exponent means fewer
+errors at a small step size. Related error exponents appear in ordinal
+optimization (Glynn and Juneja 2004) and best-arm identification
+(Audibert, Bubeck, and Munos 2010; Kaufmann, Cappé, and Garivier 2016).
+Our focus is the decision exponent of a signed combination of coupled
+Q-learning iterates.
+
+RR runs learners at different step sizes and combines their outputs with
+positive and negative weights. The weights are usually chosen to remove
+a leading bias term. This method has been studied for SGD (Dieuleveut,
+Durmus, and Bach 2020), stochastic approximation with Markovian noise
+(Huo, Chen, and Xie 2023; Allmeier and Gast 2024), and Q-learning (Zhang
+and Xie 2024). A bias expansion and a variance calculation describe
+estimation near the target. We ask whether they also describe the
+probability of a wrong action.
+
+We compare two recursions. The real recursion uses the Bellman max at
+every update. The frozen recursion always uses the unique optimal
+action. It is linear and agrees with the real recursion near the optimal
+Q-function. The two recursions have the same samples and the same
+equilibrium. A rare path can leave the region where they agree before
+the combined output makes an error.
+
+Some parts of this contrast are expected. A change that occurs only on
+an exponentially rare set can leave every algebraic moment expansion
+unchanged. For the mean bias, a related all-orders bound is already
+known for Type-B MDPs under suitable moment assumptions (Zhang et al.
+2026, Theorem 3.6(3) in the arXiv version). A linearization can also
+miss rare events. The question here is more specific: why is the frozen
+analysis exact for one learner, but wrong for a decision that combines
+two learners?
+
+The paper gives four answers.
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  \emph{One learner: the linearization is exact.} In a whole class of
-  MDPs the frozen recursion gives exactly the exponent of the policy
-  error of each learner alone (Corollary 1). So linearization is not
-  wrong for rare decisions in general.
+  \textbf{One learner.} For every MDP in our additive-noise class, the
+  frozen model gives the exact exponent of the full policy error
+  (Corollary 1).
 \item
-  \emph{A signed combination: the exactness is lost.} The two learners
-  of RR use the same true max, but for their combination the frozen
-  exponent is wrong. The reason is structural (Proposition 1), and the
-  loss is certified in a one-state example and in a three-state cycle
-  (Theorem 1, Proposition 2).
+  \textbf{A signed combination.} This equality can fail for real RR. We
+  certify the failure in a bounded one-state model and in a three-state
+  cycle (Theorem 1 and Proposition 2). In the scalar model, cancellation
+  of the shared noise gives a precise entry rule (Proposition 1).
 \item
-  \emph{The loss separates two real algorithms.} Real RR makes
-  exponentially more errors than a real single learner with the same
-  leading variance. This holds with the same certified constants in the
-  two examples.
-\item
-  \emph{The loss follows a law when \(\gamma\to1\)}, which is the regime
-  that matters in practice. With Gaussian noise, the exponent of RR
-  divided by the exponent of the variance-matched learner tends to
-  \(c/(c+1)\) in the one-state model (Corollary 2), and in the limit it
-  is at most this number on every homogeneous cycle of fixed length
-  (Theorem 5). Every local quantity says that this ratio is one.
-\end{enumerate}
-
-We do not question the results on the bias and on averaged iterates of
-RR (Huo, Chen, and Xie 2023; Allmeier and Gast 2024; Zhang and Xie
-2024). RR does reduce the bias, and nothing here is about averaged
-iterates. Our object is different: the decision read from the last
-iterate at stationarity.
-
-\textbf{Contributions.}
-
-\begin{itemize}
-\tightlist
-\item
-  \emph{Certified separations} (Theorem 1, Proposition 2). In a bounded
-  one-state example, the real and frozen pairs agree in all polynomial
-  moments beyond every power of \(\alpha\), but the exponent of the
-  ratio of their RR error probabilities is above 0.07315. In a
-  three-state cycle with three independent noises, where the paired
-  process has six coordinates, the exponent for the full policy error is
-  above 0.0538. Each constant comes from a rational control that can be
-  checked exactly and from a frozen Chernoff bound. In both examples the
-  same bound holds against a real plain learner with matched leading
+  \textbf{Two real algorithms.} The same certified bounds compare real
+  RR with a real ordinary learner whose state gaps have the same leading
   variance.
 \item
-  \emph{The mechanism} (Proposition 1, Corollary 1). RR cancels the
-  shared noise at every update. So an update that enters the RR error
-  set starts from a state where both learners are already wrong, that is
-  outside the region where the linearization is valid. For one learner
-  the first error happens on the boundary of this region, and the
-  linearization is exact; this second statement holds in the whole class
-  of Theorem 2.
-\item
-  \emph{The exact exponent} (Theorem 2). For every finite MDP with
-  deterministic transitions and noisy rewards under synchronous
-  sampling, any number of states, the stationary decision exponent of a
-  single learner or of a combination is the value of a shared-control
-  variational problem. The proof uses standard sample-path large
-  deviations, an exact sandwich by contraction, and a last-exit
-  argument. Two different step sizes make the linear system near the
-  fixed point controllable, and this is what closes the argument.
-\item
-  \emph{Quantitative laws} (Theorems 3, 4 and 5, Corollary 2). For small
-  \(\gamma\), the loss of exponent has an explicit first-order term with
-  an \(O(\varepsilon^2)\) remainder. For \(\gamma\to1\), the RR exponent
-  of the one-state model tends to the exponent of the slow learner
-  alone, and against the variance-matched learner RR keeps only the
-  fraction \(c/(c+1)\) of the exponent. On a cycle of any fixed length
-  \(n\) we prove the same number as an upper bound, with an explicit
-  correction of order \((1-\gamma)n^2\).
-\item
-  \emph{Numerical illustrations.} A phase diagram over weights and
-  discount factors, and two models with sampled transitions where the
-  same effect is observed.
-\end{itemize}
+  \textbf{High discount factors.} For Gaussian noise, the exponent ratio
+  tends to \(c/(c+1)\) in the scalar model. The same number bounds its
+  limsup on every homogeneous cycle of fixed length (Corollary 2 and
+  Theorem 5). The variance-matched Gaussian prediction is one.
+\end{enumerate}
 
-The numerical computations evaluate variational problems, and a finite
-path search does not certify a global minimum. The theorems do not
-depend on these numerical optimizers.
+The stationary exponent is the value of a shared-control variational
+problem (Theorem 2). This gives a precise object for the numerical path
+search. Theorems 3 and 4 describe the small- and high-discount regimes
+in the scalar model. The cycle bound has an explicit correction of order
+\((1-\gamma)n^2\), where \(n\) is fixed.
 
-\textbf{Related work.} \emph{Constant-step stochastic approximation.}
-The stationary law of constant-step algorithms and its Gaussian
-approximation go back to (Pflug 1986; Fort and Pagès 1999); for SGD see
-(Mandt, Hoffman, and Blei 2017; Dieuleveut, Durmus, and Bach 2020; Yu et
-al. 2021). RR extrapolation comes from numerical probability (Pagès
-2007). It was used with two chains driven by correlated noise in (Durmus
-et al. 2016), and for constant-step SGD and stochastic approximation in
-(Dieuleveut, Durmus, and Bach 2020; Huo, Chen, and Xie 2023; Allmeier
-and Gast 2024). All these results are about bias, variance or weak
-error. \emph{Q-learning.} Convergence and rates with decreasing steps
-are classical (Tsitsiklis 1994; Szepesvári 1997; Borkar and Meyn 2000;
-Even-Dar and Mansour 2003), and finite-sample bounds are now sharp (Beck
-and Srikant 2012; Wainwright 2019; Qu and Wierman 2020; Chen et al.
-2024; Li et al. 2024). Same-stream RR for Q-learning appears in Zhang
-and Xie (Zhang and Xie 2024); their analysis is about bias and
-tail-averaged estimation, and their CLT is for temporal averages at a
-fixed step size. So RR for Q-learning and its better bias are known, and
-our results do not say anything against these guarantees. They are about
-an object that this literature does not study, the error of the decision
-read from the last iterate. Prelimit coupling (Zhang et al. 2026)
-studies scaled stationary limits and already proves that the bias is
-small to all orders under its Type-B and moment assumptions. So we do
-not present local agreement as a new result by itself. The
-overestimation bias of the max (Thrun and Schwartz 1993; Hasselt 2010)
-is a different effect: it is about the mean of a maximum of noisy
-estimates, while here the max changes a rare event and leaves the
-moments unchanged. \emph{Concentration and tails.} High-probability and
-concentration bounds for stochastic approximation (Mou et al. 2020;
-Durmus et al. 2021; Chen, Maguluri, and Zubeldia 2025) and heavy-tail
-results for multiplicative noise (Hodgkinson and Mahoney 2021;
-Gürbüzbalaban, Şimşekli, and Zhu 2021) control deviations of the
-iterates. Our example has bounded additive noise, so it lives inside a
-concentrated family, and the question is the exact exponent of a
-decision event of a combination. \emph{Large deviations.} The theory for
-small random perturbations and stochastic approximation is classical
-(Freidlin and Wentzell 2012; Dupuis and Kushner 1989; Kushner and Yin
-2003; Dembo and Zeitouni 2010), and quasipotentials were recently used
-for the long-run distribution of SGD (Azizian et al. 2024). We use these
-tools for a nonsmooth recursion with a degenerate noise: the two
-learners share it, so it has half the dimension of the state.
-\emph{Action gaps.} The role of the action gap for the quality of the
-greedy policy is studied in (Farahmand 2011; Bellemare et al. 2016).
+RR is a standard example of a signed combination. We do not propose it
+as a new bias correction for our examples. We also do not challenge the
+guarantees for bias or averaged iterates in the cited work. Our
+decisions are read from the unaveraged stationary output.
 
-\hypertarget{model-and-the-decision-observable}{%
+\textbf{Related work.} Constant-step stochastic approximation has a long
+history. Pflug (Pflug 1986) and Fort and Pages (Fort and Pagès 1999)
+study stationary laws and their small-step limits. For SGD, Mandt et al.
+(Mandt, Hoffman, and Blei 2017) study a Gaussian approximation for
+Bayesian inference. Dieuleveut et al. (Dieuleveut, Durmus, and Bach
+2020) study moment expansions and extrapolation. Yu et al. (Yu et al.
+2021) prove a central limit theorem for averaged iterates under
+non-convex assumptions.
+
+In numerical probability, Pages (Pagès 2007) uses RR to reduce weak
+discretization error while controlling variance through coupled noise.
+Durmus et al. (Durmus et al. 2016) use correlated chains for
+stochastic-gradient MCMC. Huo et al. (Huo, Chen, and Xie 2023) and
+Allmeier and Gast (Allmeier and Gast 2024) study bias and extrapolation
+with Markovian noise. These works motivate the use of coupled learners,
+but their guarantees concern different observables.
+
+Classical Q-learning results cover asymptotic convergence and
+decreasing-step rates (Tsitsiklis 1994; Szepesvári 1997; Borkar and Meyn
+2000; Even-Dar and Mansour 2003). Finite-sample analyses include
+constant-step and asynchronous settings (Beck and Srikant 2012; Qu and
+Wierman 2020; Chen et al. 2024). Wainwright (Wainwright 2019) gives
+sharp sup-norm bounds, and Li et al. (Li et al. 2024) give matching
+sample-complexity bounds in specific synchronous settings. These are
+estimation guarantees rather than the stationary decision exponent
+studied here.
+
+Zhang and Xie (Zhang and Xie 2024) study constant-step Q-learning, its
+bias expansion and RR. Their central limit theorem concerns temporal
+averages at a fixed step size. Zhang et al. (Zhang et al. 2026) study
+scaled stationary limits and show that, in Type-B MDPs, the mean bias
+can decay faster than any power of the step size. That result concerns
+the mean; it does not assert the joint polynomial moment agreement
+proved here. We use local agreement as part of the decision comparison,
+rather than as a novelty claim on its own. The overestimation effect
+studied by Thrun and Schwartz (Thrun and Schwartz 1993) and van Hasselt
+(Hasselt 2010) concerns a mean error caused by the max. Our bounded
+examples concern a change in the rare-event exponent.
+
+Concentration results for stochastic approximation control deviations of
+the iterates (Mou et al. 2020; Durmus et al. 2021; Chen, Maguluri, and
+Zubeldia 2025). Multiplicative noise can also lead to heavy-tailed
+stationary laws (Hodgkinson and Mahoney 2021; Gürbüzbalaban, Şimşekli,
+and Zhu 2021). Our certified examples have bounded additive noise. The
+question is how the nonlinear dynamics change a decision exponent inside
+this concentrated family.
+
+The large-deviation tools are classical (Freidlin and Wentzell 2012;
+Dupuis and Kushner 1989; Kushner and Yin 2003; Dembo and Zeitouni 2010).
+Azizian et al. (Azizian et al. 2024) use them to study the long-run
+distribution of SGD. Our stationary result applies these tools to a
+Lipschitz recursion with a Bellman max and a shared, lower-dimensional
+noise. Finally, action-gap analyses (Farahmand 2011; Bellemare et al.
+2016) explain why errors in value estimates and errors in decisions need
+separate attention.
+
+The path searches provide numerical candidates, not certified global
+minima. The separation theorems use fixed controls and exact bounds, so
+they do not depend on global optimality of those searches.
+
 \section{2. Model and the decision
-observable}\label{model-and-the-decision-observable}}
+observable}\label{model-and-the-decision-observable}
 
-\hypertarget{deterministic-transitions-with-noisy-rewards}{%
 \subsection{2.1. Deterministic transitions with noisy
-rewards}\label{deterministic-transitions-with-noisy-rewards}}
+rewards}\label{deterministic-transitions-with-noisy-rewards}
 
-Theorem 2 and Corollary 1 hold for the following class. A finite MDP has
-deterministic transitions: the pair \((s,a)\) leads to the state
-\(f(s,a)\), or to termination. Its reward at update \(k\) is
-\(\bar r(s,a)+\xi_k(s,a)\). The noise vectors \(\xi_k\in\mathbb R^d\),
-where \(d\) is the number of state-action pairs, are IID and centered,
-their covariance is positive definite, and
+Theorem 2 and Corollary 1 hold for the following class. Assume
+\(0\le\gamma<1\). A finite MDP has deterministic transitions: the pair
+\((s,a)\) leads to the state \(f(s,a)\), or to termination. Its reward
+at update \(k\) is \(\bar r(s,a)+\xi_k(s,a)\). The noise vectors
+\(\xi_k\in\mathbb R^d\), where \(d\) is the number of state-action
+pairs, are IID and centered, their covariance is positive definite, and
 \(\Lambda(\theta)=\log\mathbb E e^{\langle\theta,\xi\rangle}\) is finite
 for every \(\theta\in\mathbb R^d\). Sampling is synchronous, as in
 (Wainwright 2019; Li et al. 2024): every pair is updated at every step.
@@ -389,8 +360,7 @@ One gap gives the decision between two actions in one state. All the
 gaps together give the event that the greedy policy of \(Q_w\) is not
 \(\pi^*\).
 
-\hypertarget{the-one-state-example}{%
-\subsection{2.2. The one-state example}\label{the-one-state-example}}
+\subsection{2.2. The one-state example}\label{the-one-state-example}
 
 Theorem 1 and the laws of Section 5 are stated first for the simplest
 member of this class. There is one nonterminal state and one terminal
@@ -446,8 +416,7 @@ So the A rewards are .092 and .112, \(Q_A^*=.51\), \(\Delta=.01\) and
 action. Gaussian rewards are used only in Section 5; the bounded
 separations do not use any Gaussian approximation.
 
-\hypertarget{homogeneous-cycles}{%
-\subsection{2.3. Homogeneous cycles}\label{homogeneous-cycles}}
+\subsection{2.3. Homogeneous cycles}\label{homogeneous-cycles}
 
 The one-state example is the case \(n=1\) of a family that we use in
 Proposition 2 and in Theorem 5. The nonterminal states \(0,\dots,n-1\)
@@ -471,9 +440,8 @@ are \(h_i=(cg_{1,i}-g_{c,i})/(c-1)\), and the error event is the full
 policy error \(\min_ih_i<0\): the greedy policy of the RR estimate is
 wrong in at least one state.
 
-\hypertarget{local-agreement-and-a-certified-exponential-separation}{%
 \section{3. Local agreement and a certified exponential
-separation}\label{local-agreement-and-a-certified-exponential-separation}}
+separation}\label{local-agreement-and-a-certified-exponential-separation}
 
 \textbf{Theorem 1 (local agreement and separated decisions).} Suppose
 \(Z\) is bounded, centered, has variance one, and satisfies
@@ -507,8 +475,8 @@ Real RR and real plain have the same leading variance \(\alpha/(3ar^2)\)
 in normalized gap units.
 
 The moment statement is about the \emph{joint pair}, so it covers every
-polynomial of the combined output. This is stronger than to match the
-mean and the variance. The comparison with the plain learner matches
+polynomial of the combined output. This is stronger than matching only
+the mean and variance. The comparison with the plain learner matches
 only the leading variance, not the higher moments. Appendix D gives an
 IID asynchronous example where the frozen covariances match exactly, and
 the corrections for the two real algorithms are exponentially small.
@@ -558,8 +526,7 @@ ratios at a finite step only illustrate the effect. They are not
 estimates of the certified bound on the limiting exponent, and they do
 not mean that RR is worse than plain at the same slow step.
 
-\hypertarget{a-three-state-cycle}{%
-\subsection{3.1. A three-state cycle}\label{a-three-state-cycle}}
+\subsection{3.1. A three-state cycle}\label{a-three-state-cycle}
 
 Theorem 1 is about a scalar pair, and one can ask if the separation is
 an accident of dimension one. The next result shows that it is not.
@@ -602,11 +569,11 @@ The paired process has six coordinates, driven by three independent
 noise channels. The control was found by a numerical search where the
 three channels are free, and the result is not symmetric: at the end
 only state 0 is wrong, and the two other RR gaps are positive. As in
-Theorem 1, the search has no role in the proof. The saved control has
-2400 cells with rational means. An enclosure in integer arithmetic
-follows the real ODE through every switch of the max and covers all
-start points in \([0,2]^6\). The entropy is bounded by a rational
-series, and the frozen bound is a Chernoff bound with the exact
+Theorem 1, the proof uses only the saved control and its certificate.
+The saved control has 2400 cells with rational means. An enclosure in
+integer arithmetic follows the real ODE through every switch of the max
+and covers all start points in \([0,2]^6\). The entropy is bounded by a
+rational series, and the frozen bound is a Chernoff bound with the exact
 covariance. Appendix A.7 gives the details. By Theorem 2 the ratio
 exponent has a limit in this model, which is \(V_F-V_R\), so the bound
 holds for this difference. The plain reference matches the leading
@@ -625,15 +592,13 @@ separately, uniformly over the initial box; we do not claim that this
 control is optimal.}
 \end{figure}
 
-\hypertarget{internal-switching-and-an-exact-variational-description}{%
 \section{4. Internal switching and an exact variational
-description}\label{internal-switching-and-an-exact-variational-description}}
+description}\label{internal-switching-and-an-exact-variational-description}
 
-\hypertarget{rr-cancels-the-common-innovation}{%
 \subsection{4.1. RR cancels the common
-innovation}\label{rr-cancels-the-common-innovation}}
+innovation}\label{rr-cancels-the-common-innovation}
 
-\textbf{Proposition 1 (entry into the RR error set).} For any shared
+\textbf{Proposition 1 (entry in the one-state model).} For any shared
 additive noise, define \(H_n=cg_1(n)-g_c(n)\). In either model,
 
 \[
@@ -660,9 +625,8 @@ negative gaps. Both learners can recover later, while the signed readout
 stays wrong. So if we only look at the end point of a rare path, we can
 miss the policy changes inside it.
 
-\hypertarget{the-stationary-exponent-equals-the-shared-control-value}{%
 \subsection{4.2. The stationary exponent equals the shared-control
-value}\label{the-stationary-exponent-equals-the-shared-control-value}}
+value}\label{the-stationary-exponent-equals-the-shared-control-value}
 
 In this subsection the model is any member of the class of Section 2.1.
 Write \(X=(Q_1,Q_c)\in\mathbb R^{2d}\), \(q^*=(Q^*,Q^*)\),
@@ -713,7 +677,7 @@ system is controllable as soon as \(c\ne1\), although the noise has only
 for the part that was cut, and it also shows that the open and the
 closed error sets have the same value. Appendix B gives the proof. It
 uses standard results from Dembo and Zeitouni (Dembo and Zeitouni 2010;
-Mogulskii 1976). Sampled transitions are not covered: there the noise
+Mogulskii 1977). Sampled transitions are not covered: there the noise
 depends on the state and the solution map is not a continuous function
 of a driver.
 
@@ -736,11 +700,11 @@ So the linearization is not wrong for rare decisions in general. In the
 whole class it gives the exact exponent of the policy error of each
 learner alone. By Theorem 1 and Proposition 2 it gives a wrong exponent
 for their signed combination, in the one-state example and in the
-three-state cycle. Proposition 1 is the reason: one learner makes its
-first error on the boundary of the region where the two models are
-equal, the RR readout makes it outside. The cancellation behind
-Proposition 1 is general: in the class of Section 2.1,
-\(H_n=cQ_1(n)-Q_c(n)\) satisfies
+three-state cycle. In the scalar model, Proposition 1 explains this
+difference. One learner makes its first error at the boundary where the
+models agree. The RR readout enters its error set after both learners
+have crossed this boundary. The cancellation behind Proposition 1 is
+general: in the class of Section 2.1, \(H_n=cQ_1(n)-Q_c(n)\) satisfies
 \(H_{n+1}-H_n=c\alpha[\Psi(Q_c(n))-\Psi(Q_1(n))]\) with
 \(\Psi(Q)=Q-\mathcal T_m(Q)\), with no noise term. The sign conclusion
 of Proposition 1 uses that the one-state example is scalar. In the
@@ -754,9 +718,8 @@ computes. It does not prove that a finite search finds the global
 minimum of this object. The bounded certificate is a valid separation
 bound, whether or not the numerical minimum is global.
 
-\hypertarget{a-predictive-first-order-correction}{%
 \section{5. A predictive first-order
-correction}\label{a-predictive-first-order-correction}}
+correction}\label{a-predictive-first-order-correction}
 
 Assume Gaussian \(\xi\sim N(0,1/r^2)\). With \(\tau=at\) and
 \(\varepsilon=\gamma/a\), let \(v=\dot\zeta/a\) be the normalized
@@ -837,20 +800,19 @@ This is a precise first-order criterion. It does not exclude a cheaper
 excursion out of the policy region at second order, or for larger
 discount factors.
 
-\hypertarget{discount-factors-close-to-one}{%
 \subsection{5.1. Discount factors close to
-one}\label{discount-factors-close-to-one}}
+one}\label{discount-factors-close-to-one}
 
-Theorem 3 is for small \(\gamma\). In reinforcement learning the
-interesting regime is the opposite one, and there the answer is simple.
+Theorem 3 concerns small discount factors. We now study discount factors
+close to one, which are common in reinforcement learning.
 
-\textbf{Theorem 4 (the RR gain disappears when \(\gamma\to1\)).} Take
-the RR weight \(w=1/(c-1)\) with \(c>1\). For every noise as in Theorem
-2 and every \(\gamma\), \(V_R(w)\ge V_R(0)=V_F(0)\): the RR exponent is
-at least the exponent of the slow learner alone. For Gaussian noise,
-where this exponent is \(K_P=1\) in normalized units, put
-\(\kappa_c=\log(2c/(c-1))\). If \(1-\gamma\le\log((c+3)/4)/\kappa_c\),
-then
+\textbf{Theorem 4 (the scalar RR gain disappears when \(\gamma\to1\)).}
+Take the RR weight \(w=1/(c-1)\) with \(c>1\). For every noise as in
+Theorem 2 and every \(\gamma\), \(V_R(w)\ge V_R(0)=V_F(0)\): the RR
+exponent is at least the exponent of the slow learner alone. For
+Gaussian noise, where this exponent is \(K_P=1\) in normalized units,
+put \(\kappa_c=\log(2c/(c-1))\). If
+\(1-\gamma\le\log((c+3)/4)/\kappa_c\), then
 
 \[
 1\le K_R\le\exp\big(2\kappa_c(1-\gamma)\big).
@@ -863,28 +825,29 @@ So when the discount factor is close to one, the frozen analysis says
 that RR multiplies the exponent of the slow learner by \((c+1)/c\), and
 the truth is that it multiplies it by a number that tends to one. For
 \(c=2\) the condition is \(\gamma\ge.84\) and the bound is
-\(e^{2.78(1-\gamma)}\). The bias, the covariance and the Gaussian limit
-are the same for the real and the frozen pair for every \(\gamma<1\), so
-no local quantity can see this.
+\(e^{2.78(1-\gamma)}\). For each fixed \(\gamma<1\), the real and frozen
+pairs have the same Gaussian limit. Their moments agree to every
+algebraic order in the step size, so these local expansions do not
+reveal the change in exponent.
 
 The reason is the following. When \(\gamma\) is close to one, a learner
 whose gap is negative is pulled back to zero at rate one in the time
 \(t\), while above zero all rates are of order \(a=1-\gamma\). In the
 normalized time the region below the boundary is very stiff. The fast
 learner reaches zero first. If the control goes on pushing, the fast
-learner stays stuck just below zero, and this costs nothing more, while
-the slow learner continues to zero. By Proposition 1 the readout can
-then fail as soon as the slow learner is wrong. In the frozen model
-nothing stops the fast learner below zero, it goes far down, and
-bringing the readout to zero needs a longer and more expensive push. The
-proof is in Appendix C.
+learner stays stuck just below zero, under the same control, while the
+slow learner continues to zero. The proof chooses a control that makes
+both gaps negative and then makes the RR readout nonpositive. In the
+frozen model nothing stops the fast learner below zero, it goes far
+down, and bringing the readout to zero needs a longer and more expensive
+push. The proof is in Appendix C.
 
-The slow learner is not the fair reference, because its variance is
-larger than the variance of RR. The fair one is the plain learner with
-the step \(\beta=c\alpha/(c+1)\): its leading variance \(\beta/(2ar^2)\)
-is the leading variance of the RR gap. Write
-\(I=-\lim\alpha\log p^\alpha\) for an exponent in the variable
-\(\alpha\), also for the learner that uses the step \(\beta\).
+The slow learner has a larger leading variance than RR. To compare at
+the same leading variance, we use a plain learner with the step
+\(\beta=c\alpha/(c+1)\): its leading variance \(\beta/(2ar^2)\) is the
+leading variance of the RR gap. Write \(I=-\lim\alpha\log p^\alpha\) for
+an exponent in the variable \(\alpha\), also for the learner that uses
+the step \(\beta\).
 
 \textbf{Corollary 2 (RR against the variance-matched learner).} In the
 one-state Gaussian model, let \(I_{RR}\) be the exponent of real RR and
@@ -912,9 +875,8 @@ below one when \(2\kappa_c(1-\gamma)<\log((c+1)/c)\), which for \(c=2\)
 means \(\gamma\ge.86\). As for Theorem 4, the limit \(\alpha\to0\) is
 taken first, then \(\gamma\to1\).
 
-\hypertarget{cycles-of-any-fixed-length}{%
 \subsection{5.2. Cycles of any fixed
-length}\label{cycles-of-any-fixed-length}}
+length}\label{cycles-of-any-fixed-length}
 
 The same number appears on the whole family of Section 2.3. Let
 \(n\ge1\) and take Gaussian noise \(\xi\sim N(0,I_n/r^2)\). With
@@ -927,7 +889,7 @@ T_n=\sum_{k=1}^{n-1}\frac{c(c+1)(x_k^2+y_k^2)}{x_k[(c+1)^2x_k^2+(c-1)^2y_k^2]},\
 \rho_n=\frac{c/(c+1)+aT_n}{1+aS_n}.
 \]
 
-These sums are empty for \(n=1\). They satisfy
+These sums are empty for \(n=1\). For \(0<\gamma<1\), they satisfy
 \(S_n\le(n^2-1)/(6\gamma)\) and
 \(\frac{c}{c+1}S_n\le T_n\le\frac{c(c+1)}{(c-1)^2}S_n\).
 
@@ -968,9 +930,9 @@ For a fixed \(n\) both right sides tend to \(c/(c+1)\) when
 references.
 
 The first ratio is also the ratio of the real and the frozen exponent of
-RR, by (b). So on these cycles ``RR against the matched real learner''
-and ``real against frozen'' are the same comparison, and the local
-analysis, which predicts one, is wrong by a factor that is at most
+RR, by (b). So on these Gaussian cycles ``RR against the matched real
+learner'' and ``real against frozen'' are the same comparison, and the
+local analysis, which predicts one, is wrong by a factor that is at most
 \(c/(c+1)\) in the limit.
 
 The proof (Appendix C) has three short steps. A circulant computation
@@ -998,21 +960,18 @@ not more expensive), less than
 \(anr^2e^{2\kappa_c(1-\gamma)}\approx.1723\). So RR can lose more than
 the bound says.
 
-\hypertarget{numerical-illustrations-and-their-scope}{%
 \section{6. Numerical illustrations and their
-scope}\label{numerical-illustrations-and-their-scope}}
+scope}\label{numerical-illustrations-and-their-scope}
 
-\hypertarget{the-bounded-example-and-the-gaussian-phase-diagram}{%
 \subsection{6.1. The bounded example and the Gaussian phase
-diagram}\label{the-bounded-example-and-the-gaussian-phase-diagram}}
+diagram}\label{the-bounded-example-and-the-gaussian-phase-diagram}
 
-For the bounded binary example, the numerical path search gives
-\(V_F\approx.3031547\) and \(V_R\approx.2299759\), so the difference is
-about .07318. The certified difference is greater than .07315, which is
-very close, so there is no need to make the certificate more tight for
-our claim. The slopes fitted on the paired simulation, about .078--.081
-for the steps we recorded, agree with the effect, but they are not
-estimates with a proved error bar.
+For the bounded binary example, the numerical search gives
+\(V_F\approx.3031547\) and \(V_R\approx.2299759\). Their difference is
+about .07318. The certified lower bound is greater than .07315. The
+fitted slopes from paired simulations are about .078--.081 over the
+recorded step sizes. These estimates support the effect, but they have
+no certified error bound.
 
 \begin{figure}
 \centering
@@ -1090,37 +1049,37 @@ over the initial unit box; we do not claim it is globally optimal. Time
 is the physical alpha-scaled time of the certificate.}
 \end{figure}
 
-We checked the numerical searches against the frozen closed forms,
-against independent replays, and against a direct minimization over
-discretized controls. The first version of the search missed a branch at
-two points, and was then refined. The direct penalty method can end with
-a positive terminal gap and only approximates sign changes inside a
-cell, so its output is a diagnostic, not a validated upper bound on the
-action. The finite-control certificate has none of these two problems.
+We compared the numerical candidates with frozen closed forms,
+independent ODE replays and a second discretized control method. A
+finite search does not prove global optimality. The certificates check
+the saved controls separately, including a strict margin inside the
+error set.
 
-\hypertarget{broader-numerical-illustrations}{%
 \subsection{6.2. Broader numerical
-illustrations}\label{broader-numerical-illustrations}}
+illustrations}\label{broader-numerical-illustrations}
 
-The student-dilemma and Garnet 72 studies use sampled transitions, so
-they are outside Theorem 2. They show why the mechanism matters beyond
-the additive model of the proofs. At \(c=2\), the RR candidates for the
-student dilemma go from about .4970 with the frozen policy to .4859 with
-the smoothed real max. For Garnet 72 they go from .4051 to .3726. The
-paired real/frozen simulations shows error ratios that grow when the
-step gets smaller. These are numerical comparisons; the smoothing and
-the limits of the optimizer are documented in the repository.
+The student-dilemma and Garnet 72 studies use IID state-action updates
+and sampled transitions, so they are outside Theorem 2. The first model
+has seven states, including three terminal states, two actions and
+discount 0.8. Garnet 72 has six states, two actions and discount 0.9.
+Its seed is 72. The supplement gives both models as full transition and
+reward arrays. The estimates concern a selected action gap. At \(c=2\),
+the RR candidates for the student dilemma go from about .4970 with the
+frozen policy to .4859 with the smoothed real max. For Garnet 72 they go
+from .4051 to .3726. The paired real/frozen simulations show error
+ratios that grow when the step size gets smaller. These are numerical
+comparisons. The supplement includes their saved estimates and settings.
+Smoothing and finite path searches do not provide certified exponents
+for these sampled-transition models.
 
 The choice of the weight is an application, not the main theorem. In
 these examples the computed real-rate optimum can be different from both
 RR and the variance optimum. At practical finite steps, prefactors and
-bias also change the ranking. The earlier paired comparison fixes a
-frozen-rate weight and does not test every later real-max candidate. Our
-results show one way in which local prediction fails. They do not give a
-weight-selection algorithm that is better in general.
+bias also change the ranking. These comparisons illustrate how local
+predictions can fail. They do not give a weight-selection algorithm that
+is better in general.
 
-\hypertarget{discussion}{%
-\section{7. Discussion}\label{discussion}}
+\section{7. Discussion}\label{discussion}
 
 The counterexample shows a precise limit of local steady-state analysis.
 Very accurate polynomial moments and a correct Gaussian limit do not
@@ -1136,10 +1095,9 @@ length.
 
 The mechanism has a simple discrete signature, and its effect is
 quantified at both ends of the range of discount factors. For practice
-the message is modest but concrete: a step size or an extrapolation
-weight chosen with a bias and variance analysis can be much less
-reliable for decisions than this analysis says, and the gap grows with
-the discount factor.
+the message is modest but concrete: bias and variance calculations alone
+can give an inaccurate view of decision reliability. The high-discount
+results quantify the relative loss in the stated models.
 
 \textbf{Limitations.} Theorem 2 and Corollary 1 need deterministic
 transitions and synchronous sampling: the noise must enter as an
@@ -1161,28 +1119,32 @@ general classification of switching are not covered. The expansion in
 Theorem 3 and the bounds in Theorem 4, Corollary 2 and Theorem 5 are
 iterated limits: first \(\alpha\to0\), then \(\gamma\).
 
-The source code, the two fixed rational controls, the certificate
-outputs and the simulation data come with the manuscript. The
-probability proofs are written arguments; exact arithmetic certifies the
-stated numerical inequalities only.
+The supplement contains the fixed controls, certificate code, stored
+numerical results and figure data. The probability results use the
+written proofs. Exact arithmetic certifies the numerical bounds, not the
+full probability proofs.
 
-\hypertarget{references}{%
-\section*{References}\label{references}}
+\textbf{AI assistance.} AI tools assisted with reasoning about key
+formulas.
+
+\section*{References}\label{references}
 \addcontentsline{toc}{section}{References}
 
-\hypertarget{refs}{}
+\phantomsection\label{refs}
 \begin{CSLReferences}{1}{0}
-\leavevmode\vadjust pre{\hypertarget{ref-allmeier2024}{}}%
+\bibitem[\citeproctext]{ref-allmeier2024}
 Allmeier, Sebastian, and Nicolas Gast. 2024. {``Computing the Bias of
 Constant-Step Stochastic Approximation with {M}arkovian Noise.''} In
 \emph{Advances in Neural Information Processing Systems}. Vol. 37.
+\url{https://papers.nips.cc/paper_files/paper/2024/hash/f949c1f490beb42124a267b7476cd353-Abstract-Conference.html}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-audibert2010}{}}%
+\bibitem[\citeproctext]{ref-audibert2010}
 Audibert, Jean-Yves, Sébastien Bubeck, and Rémi Munos. 2010. {``Best Arm
 Identification in Multi-Armed Bandits.''} In \emph{Proceedings of the
 23rd Conference on Learning Theory}.
+\url{https://www.microsoft.com/en-us/research/publication/best-arm-identification-multi-armed-bandits/}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-azizian2024}{}}%
+\bibitem[\citeproctext]{ref-azizian2024}
 Azizian, Waiss, Franck Iutzeler, Jerome Malick, and Panayotis
 Mertikopoulos. 2024. {``What Is the Long-Run Distribution of Stochastic
 Gradient Descent? A Large Deviations Analysis.''} In \emph{Proceedings
@@ -1190,195 +1152,229 @@ of the 41st International Conference on Machine Learning},
 235:2168--2229. Proceedings of Machine Learning Research.
 \url{https://proceedings.mlr.press/v235/azizian24a.html}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-bach2013}{}}%
+\bibitem[\citeproctext]{ref-bach2013}
 Bach, Francis, and Éric Moulines. 2013. {``Non-Strongly-Convex Smooth
 Stochastic Approximation with Convergence Rate {O}(1/n).''} In
 \emph{Advances in Neural Information Processing Systems}. Vol. 26.
+\url{https://proceedings.neurips.cc/paper/2013/hash/7fe1f8abaad094e0b5cb1b01d712f708-Abstract.html}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-beck2012}{}}%
+\bibitem[\citeproctext]{ref-beck2012}
 Beck, Carolyn L., and R. Srikant. 2012. {``Error Bounds for Constant
 Step-Size {Q}-Learning.''} \emph{Systems \& Control Letters} 61 (12):
-1203--8.
+1203--8. \url{https://doi.org/10.1016/j.sysconle.2012.08.014}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-bellemare2016}{}}%
+\bibitem[\citeproctext]{ref-bellemare2016}
 Bellemare, Marc G., Georg Ostrovski, Arthur Guez, Philip S. Thomas, and
 Rémi Munos. 2016. {``Increasing the Action Gap: New Operators for
 Reinforcement Learning.''} In \emph{Proceedings of the 30th AAAI
 Conference on Artificial Intelligence}.
+\url{https://ojs.aaai.org/index.php/AAAI/article/view/10303}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-borkar2000}{}}%
+\bibitem[\citeproctext]{ref-borkar2000}
 Borkar, Vivek S., and Sean P. Meyn. 2000. {``The {O.D.E.} Method for
 Convergence of Stochastic Approximation and Reinforcement Learning.''}
 \emph{SIAM Journal on Control and Optimization} 38 (2): 447--69.
+\url{https://doi.org/10.1137/S0363012997331639}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-chen2024lyapunov}{}}%
+\bibitem[\citeproctext]{ref-chen2024lyapunov}
 Chen, Zaiwei, Siva Theja Maguluri, Sanjay Shakkottai, and Karthikeyan
 Shanmugam. 2024. {``A {L}yapunov Theory for Finite-Sample Guarantees of
-{M}arkovian Stochastic Approximation.''} \emph{Operations Research}.
+{M}arkovian Stochastic Approximation.''} \emph{Operations Research} 72
+(4): 1352--67. \url{https://doi.org/10.1287/opre.2022.0249}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-chen2025}{}}%
+\bibitem[\citeproctext]{ref-chen2025}
 Chen, Zaiwei, Siva Theja Maguluri, and Martin Zubeldia. 2025.
 {``Concentration of Contractive Stochastic Approximation: Additive and
 Multiplicative Noise.''} \emph{Annals of Applied Probability} 35 (2):
 1298--1352. \url{https://doi.org/10.1214/24-AAP2143}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-dembo2010}{}}%
+\bibitem[\citeproctext]{ref-dembo2010}
 Dembo, Amir, and Ofer Zeitouni. 2010. \emph{Large Deviations Techniques
 and Applications}. 2nd ed. Springer.
 \url{https://doi.org/10.1007/978-3-642-03311-7}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-dieuleveut2020}{}}%
+\bibitem[\citeproctext]{ref-dieuleveut2020}
 Dieuleveut, Aymeric, Alain Durmus, and Francis Bach. 2020. {``Bridging
 the Gap Between Constant Step Size Stochastic Gradient Descent and
 {M}arkov Chains.''} \emph{Annals of Statistics} 48 (3): 1348--82.
+\url{https://doi.org/10.1214/19-AOS1850}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-dupuis1989}{}}%
+\bibitem[\citeproctext]{ref-dupuis1989}
 Dupuis, Paul, and Harold J. Kushner. 1989. {``Stochastic Approximation
 and Large Deviations: Upper Bounds and w.p.1 Convergence.''} \emph{SIAM
 Journal on Control and Optimization} 27 (5): 1108--35.
+\url{https://doi.org/10.1137/0327059}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-durmus2021}{}}%
+\bibitem[\citeproctext]{ref-durmus2021}
 Durmus, Alain, Éric Moulines, Alexey Naumov, Sergey Samsonov, Kevin
 Scaman, and Hoi-To Wai. 2021. {``Tight High Probability Bounds for
 Linear Stochastic Approximation with Fixed Stepsize.''} In
 \emph{Advances in Neural Information Processing Systems}. Vol. 34.
+\url{https://proceedings.neurips.cc/paper_files/paper/2021/hash/fc95fa5740ba01a870cfa52f671fe1e4-Abstract.html}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-durmus2016}{}}%
+\bibitem[\citeproctext]{ref-durmus2016}
 Durmus, Alain, Umut Şimşekli, Éric Moulines, Roland Badeau, and Gaël
 Richard. 2016. {``Stochastic Gradient {R}ichardson-{R}omberg {M}arkov
 Chain {M}onte {C}arlo.''} In \emph{Advances in Neural Information
 Processing Systems}. Vol. 29.
+\url{https://papers.nips.cc/paper_files/paper/2016/hash/03f544613917945245041ea1581df0c2-Abstract.html}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-evendar2003}{}}%
+\bibitem[\citeproctext]{ref-evendar2003}
 Even-Dar, Eyal, and Yishay Mansour. 2003. {``Learning Rates for
 {Q}-Learning.''} \emph{Journal of Machine Learning Research} 5: 1--25.
+\url{https://jmlr.org/papers/v5/evendar03a.html}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-farahmand2011}{}}%
+\bibitem[\citeproctext]{ref-farahmand2011}
 Farahmand, Amir-massoud. 2011. {``Action-Gap Phenomenon in Reinforcement
 Learning.''} In \emph{Advances in Neural Information Processing
 Systems}. Vol. 24.
+\url{https://proceedings.neurips.cc/paper/2011/hash/013d407166ec4fa56eb1e1f8cbe183b9-Abstract.html}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-fort1999}{}}%
+\bibitem[\citeproctext]{ref-fort1999}
 Fort, Jean-Claude, and Gilles Pagès. 1999. {``Asymptotic Behavior of a
 {M}arkovian Stochastic Algorithm with Constant Step.''} \emph{SIAM
 Journal on Control and Optimization} 37 (5): 1456--82.
+\url{https://doi.org/10.1137/S0363012997328610}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-freidlin2012}{}}%
+\bibitem[\citeproctext]{ref-freidlin2012}
 Freidlin, Mark I., and Alexander D. Wentzell. 2012. \emph{Random
 Perturbations of Dynamical Systems}. 3rd ed. Springer.
+\url{https://doi.org/10.1007/978-3-642-25847-3}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-glynn2004}{}}%
-Glynn, Peter, and Sandeep Juneja. 2004. {``A Large Deviations
+\bibitem[\citeproctext]{ref-glynn2004}
+Glynn, Peter W., and Sandeep Juneja. 2004. {``A Large Deviations
 Perspective on Ordinal Optimization.''} In \emph{Proceedings of the 2004
-Winter Simulation Conference}.
+Winter Simulation Conference}, 577--86.
+\url{https://web.stanford.edu/~glynn/papers/2004/GJuneja04.html}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-gurbuzbalaban2021}{}}%
+\bibitem[\citeproctext]{ref-gurbuzbalaban2021}
 Gürbüzbalaban, Mert, Umut Şimşekli, and Lingjiong Zhu. 2021. {``The
 Heavy-Tail Phenomenon in {SGD}.''} In \emph{Proceedings of the 38th
-International Conference on Machine Learning}.
+International Conference on Machine Learning}, 139:3964--75. Proceedings
+of Machine Learning Research.
+\url{https://proceedings.mlr.press/v139/gurbuzbalaban21a.html}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-hasselt2010}{}}%
+\bibitem[\citeproctext]{ref-hasselt2010}
 Hasselt, Hado van. 2010. {``Double {Q}-Learning.''} In \emph{Advances in
 Neural Information Processing Systems}. Vol. 23.
+\url{https://proceedings.neurips.cc/paper/2010/hash/091d584fced301b442654dd8c23b3fc9-Abstract.html}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-hodgkinson2021}{}}%
+\bibitem[\citeproctext]{ref-hodgkinson2021}
 Hodgkinson, Liam, and Michael W. Mahoney. 2021. {``Multiplicative Noise
 and Heavy Tails in Stochastic Optimization.''} In \emph{Proceedings of
-the 38th International Conference on Machine Learning}.
+the 38th International Conference on Machine Learning}, 139:4262--74.
+Proceedings of Machine Learning Research.
+\url{https://proceedings.mlr.press/v139/hodgkinson21a.html}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-huo2023}{}}%
+\bibitem[\citeproctext]{ref-huo2023}
 Huo, Dongyan, Yudong Chen, and Qiaomin Xie. 2023. {``Bias and
 Extrapolation in {M}arkovian Linear Stochastic Approximation with
 Constant Stepsizes.''} In \emph{Abstract Proceedings of the 2023 ACM
 SIGMETRICS International Conference on Measurement and Modeling of
-Computer Systems}.
+Computer Systems}. \url{https://doi.org/10.1145/3578338.3593526}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-kaufmann2016}{}}%
+\bibitem[\citeproctext]{ref-kaufmann2016}
 Kaufmann, Emilie, Olivier Cappé, and Aurélien Garivier. 2016. {``On the
 Complexity of Best-Arm Identification in Multi-Armed Bandit Models.''}
 \emph{Journal of Machine Learning Research} 17 (1): 1--42.
+\url{https://www.jmlr.org/papers/v17/kaufman16a.html}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-kushner2003}{}}%
+\bibitem[\citeproctext]{ref-kushner2003}
 Kushner, Harold J., and G. George Yin. 2003. \emph{Stochastic
 Approximation and Recursive Algorithms and Applications}. 2nd ed.
-Springer.
+Springer. \url{https://doi.org/10.1007/b97441}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-li2024}{}}%
+\bibitem[\citeproctext]{ref-li2024}
 Li, Gen, Changxiao Cai, Yuxin Chen, Yuting Wei, and Yuejie Chi. 2024.
 {``Is {Q}-Learning Minimax Optimal? {A} Tight Sample Complexity
 Analysis.''} \emph{Operations Research} 72 (1): 222--36.
+\url{https://doi.org/10.1287/opre.2023.2450}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-mandt2017}{}}%
+\bibitem[\citeproctext]{ref-mandt2017}
 Mandt, Stephan, Matthew D. Hoffman, and David M. Blei. 2017.
 {``Stochastic Gradient Descent as Approximate {B}ayesian Inference.''}
 \emph{Journal of Machine Learning Research} 18 (134): 1--35.
+\url{https://jmlr.org/papers/v18/17-214.html}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-mogulskii1976}{}}%
-Mogulskii, A. A. 1976. {``Large Deviations for Trajectories of
+\bibitem[\citeproctext]{ref-mogulskii1977}
+Mogulskii, A. A. 1977. {``Large Deviations for Trajectories of
 Multi-Dimensional Random Walks.''} \emph{Theory of Probability and Its
-Applications} 21 (2): 300--315.
+Applications} 21 (2): 300--315. \url{https://doi.org/10.1137/1121035}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-mou2020}{}}%
+\bibitem[\citeproctext]{ref-mou2020}
 Mou, Wenlong, Chris Junchi Li, Martin J. Wainwright, Peter L. Bartlett,
 and Michael I. Jordan. 2020. {``On Linear Stochastic Approximation:
 Fine-Grained {P}olyak-{R}uppert and Non-Asymptotic Concentration.''} In
-\emph{Proceedings of the 33rd Conference on Learning Theory}.
+\emph{Proceedings of the 33rd Conference on Learning Theory},
+125:2947--97. Proceedings of Machine Learning Research.
+\url{https://proceedings.mlr.press/v125/mou20a.html}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-pages2007}{}}%
+\bibitem[\citeproctext]{ref-pages2007}
 Pagès, Gilles. 2007. {``Multi-Step {R}ichardson-{R}omberg Extrapolation:
 Remarks on Variance Control and Complexity.''} \emph{Monte Carlo Methods
 and Applications} 13 (1): 37--70.
+\url{https://doi.org/10.1515/MCMA.2007.003}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-pflug1986}{}}%
+\bibitem[\citeproctext]{ref-pflug1986}
 Pflug, Georg Ch. 1986. {``Stochastic Minimization with Constant
 Step-Size: Asymptotic Laws.''} \emph{SIAM Journal on Control and
-Optimization} 24 (4): 655--66.
+Optimization} 24 (4): 655--66. \url{https://doi.org/10.1137/0324039}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-polyak1992}{}}%
+\bibitem[\citeproctext]{ref-polyak1992}
 Polyak, Boris T., and Anatoli B. Juditsky. 1992. {``Acceleration of
 Stochastic Approximation by Averaging.''} \emph{SIAM Journal on Control
 and Optimization} 30 (4): 838--55.
+\url{https://doi.org/10.1137/0330046}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-qu2020}{}}%
+\bibitem[\citeproctext]{ref-qu2020}
 Qu, Guannan, and Adam Wierman. 2020. {``Finite-Time Analysis of
 Asynchronous Stochastic Approximation and {Q}-Learning.''} In
-\emph{Proceedings of the 33rd Conference on Learning Theory}.
+\emph{Proceedings of the 33rd Conference on Learning Theory},
+125:3185--205. Proceedings of Machine Learning Research.
+\url{https://proceedings.mlr.press/v125/qu20a.html}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-szepesvari1997}{}}%
+\bibitem[\citeproctext]{ref-szepesvari1997}
 Szepesvári, Csaba. 1997. {``The Asymptotic Convergence-Rate of
 {Q}-Learning.''} In \emph{Advances in Neural Information Processing
 Systems}. Vol. 10.
+\url{https://papers.neurips.cc/paper_files/paper/1997/hash/cd0dce8fca267bf1fb86cf43e18d5598-Abstract.html}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-thrun1993}{}}%
+\bibitem[\citeproctext]{ref-thrun1993}
 Thrun, Sebastian, and Anton Schwartz. 1993. {``Issues in Using Function
 Approximation for Reinforcement Learning.''} In \emph{Proceedings of the
-1993 Connectionist Models Summer School}.
+Fourth Connectionist Models Summer School}. Lawrence Erlbaum Associates.
+\url{https://publications.ri.cmu.edu/issues-in-using-function-approximation-for-reinforcement-learning}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-tsitsiklis1994}{}}%
+\bibitem[\citeproctext]{ref-tsitsiklis1994}
 Tsitsiklis, John N. 1994. {``Asynchronous Stochastic Approximation and
 {Q}-Learning.''} \emph{Machine Learning} 16: 185--202.
+\url{https://www.mit.edu/~jnt/Papers/J052-94-jnt-q.pdf}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-wainwright2019}{}}%
+\bibitem[\citeproctext]{ref-wainwright2019}
 Wainwright, Martin J. 2019. {``Stochastic Approximation with
 Cone-Contractive Operators: Sharp \(\ell_\infty\)-Bounds for
-{Q}-Learning.''}
+{Q}-Learning.''} \url{https://arxiv.org/abs/1905.06265}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-watkins1992}{}}%
+\bibitem[\citeproctext]{ref-watkins1992}
 Watkins, Christopher J. C. H., and Peter Dayan. 1992. {``Q-Learning.''}
 \emph{Machine Learning} 8: 279--92.
+\url{https://doi.org/10.1007/BF00992698}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-yu2021}{}}%
+\bibitem[\citeproctext]{ref-yu2021}
 Yu, Lu, Krishnakumar Balasubramanian, Stanislav Volgushev, and Murat A.
 Erdogdu. 2021. {``An Analysis of Constant Step Size {SGD} in the
 Non-Convex Regime: Asymptotic Normality and Bias.''} In \emph{Advances
 in Neural Information Processing Systems}. Vol. 34.
+\url{https://proceedings.neurips.cc/paper/2021/hash/21ce689121e39821d07d04faab328370-Abstract.html}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-prelimit2026}{}}%
+\bibitem[\citeproctext]{ref-prelimit2026}
 Zhang, Yixuan, Dongyan Huo, Yudong Chen, and Qiaomin Xie. 2026.
-{``Prelimit Coupling and Steady-State Convergence of Constant-Stepsize
-Nonsmooth Contractive {SA}.''} \url{https://arxiv.org/abs/2404.06023}.
+{``Prelimit Coupling and Steady-State Convergence of Constant-Step-Size
+Nonsmooth Contractive Stochastic Approximation.''} \emph{Operations
+Research} 74 (6): 3342--58.
+\url{https://doi.org/10.1287/opre.2024.1538}.
 
-\leavevmode\vadjust pre{\hypertarget{ref-zhang2024}{}}%
+\bibitem[\citeproctext]{ref-zhang2024}
 Zhang, Yixuan, and Qiaomin Xie. 2024. {``Constant Stepsize q-Learning:
 Distributional Convergence, Bias and Extrapolation.''}
 \emph{Reinforcement Learning Journal} 3: 1168--1210.
@@ -1386,15 +1382,13 @@ Distributional Convergence, Bias and Extrapolation.''}
 
 \end{CSLReferences}
 
-\hypertarget{appendix-a.-proof-of-theorem-1}{%
 \section{Appendix A. Proof of Theorem
-1}\label{appendix-a.-proof-of-theorem-1}}
+1}\label{appendix-a.-proof-of-theorem-1}
 
 Everything here is for the one-state example of Section 2.2. \(s\) is
 the step of one learner, \(s\in\{\alpha,c\alpha\}\), \(s\le1\).
 
-\hypertarget{a.1.-stationary-laws}{%
-\subsection{A.1. Stationary laws}\label{a.1.-stationary-laws}}
+\subsection{A.1. Stationary laws}\label{a.1.-stationary-laws}
 
 The map \(g\mapsto g+s[F_m(g)+\xi]\) is increasing and its difference
 quotients are in \([1-s,1-as]\), for \(m=R\) and \(m=F\). So two copies
@@ -1418,9 +1412,8 @@ and independent of the present state, so
 at stationarity. By Chebyshev, the stationary mass of \(K=[0,2]^2\) is
 at least \(1-C\alpha\).
 
-\hypertarget{a.2.-agreement-of-the-moments}{%
 \subsection{A.2. Agreement of the
-moments}\label{a.2.-agreement-of-the-moments}}
+moments}\label{a.2.-agreement-of-the-moments}
 
 Drive the real and the frozen learner by the same infinite past. Both
 maps are increasing and \(F_R\ge F_F\), so \(g_R\ge g_F\) at all times.
@@ -1460,8 +1453,7 @@ for the \(\ell^1\) norm. Hence
 
 for every \(m\). This is the moment statement of Theorem 1.
 
-\hypertarget{a.3.-the-gaussian-limit}{%
-\subsection{A.3. The Gaussian limit}\label{a.3.-the-gaussian-limit}}
+\subsection{A.3. The Gaussian limit}\label{a.3.-the-gaussian-limit}
 
 For the frozen pair,
 \((g_{F,b}-1)/\sqrt\alpha=\sum_{j\ge0}\alpha^{-1/2}b\alpha(1-ab\alpha)^j\xi_{-1-j}\)
@@ -1483,9 +1475,8 @@ For \(c=2\) the variance of \(2g_1-g_2\) is \(\alpha/(3ar^2)\) at
 leading order, and it is also the leading variance of one learner with
 the step \(2\alpha/3\).
 
-\hypertarget{a.4.-upper-bounds-for-the-two-references}{%
 \subsection{A.4. Upper bounds for the two
-references}\label{a.4.-upper-bounds-for-the-two-references}}
+references}\label{a.4.-upper-bounds-for-the-two-references}
 
 Take the binary example. The frozen RR readout is
 \(2g_{F,1}-g_{F,2}=1+\sum_{j\ge0}k_{\alpha,j}\xi_{-1-j}\) with
@@ -1513,9 +1504,8 @@ frozen learner at the step \(2\alpha/3\), whose kernel is
 A.2, the real plain learner has \(g_R\ge g_F\), so its error probability
 is at most the frozen one, and \(\limsup\alpha\log p_P^\alpha\le-L_P\).
 
-\hypertarget{a.5.-a-lower-bound-from-a-finite-control}{%
 \subsection{A.5. A lower bound from a finite
-control}\label{a.5.-a-lower-bound-from-a-finite-control}}
+control}\label{a.5.-a-lower-bound-from-a-finite-control}
 
 \textbf{Lemma A.1.} Let \(Z_k\) be IID on a finite set with
 probabilities \(p_z>0\), and \(X_{k+1}=X_k+\alpha\Phi(X_k,Z_k)\), where
@@ -1601,9 +1591,8 @@ certifies \(\sup_{x\in K}h(\phi_x(80))<-0.0000327418\) and
 \(\liminf\alpha\log(p_R^\alpha/p_P^\alpha)\ge L_P-U\). Both are above
 \(0.07315\).
 
-\hypertarget{a.6.-the-arithmetic-certificate}{%
 \subsection{A.6. The arithmetic
-certificate}\label{a.6.-the-arithmetic-certificate}}
+certificate}\label{a.6.-the-arithmetic-certificate}
 
 The binary means of the saved control are rationals with denominator
 \(10^{12}\). For a constant forcing, the clipped scalar ODE crosses zero
@@ -1649,9 +1638,8 @@ The saved control and the fraction output are enough to reproduce these
 inequalities. An independent replay with logarithmic crossing times
 checks the enclosure with a different formula.
 
-\hypertarget{a.7.-the-three-state-cycle-proposition-2}{%
 \subsection{A.7. The three-state cycle (Proposition
-2)}\label{a.7.-the-three-state-cycle-proposition-2}}
+2)}\label{a.7.-the-three-state-cycle-proposition-2}
 
 The model is the cycle of Section 2.3 with \(n=3\), \(a=1/20\), \(c=2\)
 and fair signs, so \(\xi=Z\in\{-1,1\}^3\). The steps of the proof are
@@ -1752,13 +1740,27 @@ Lemma A.1 gives \(\liminf\alpha\log p_R^\alpha\ge-U\), and
 L-U=\frac{93227495922992865493171}{1730510000000000000000000}>0.0538 .
 \]
 
-The full statement of the recursion for the radius and the exact outputs
-are in the repository (\texttt{THREE\_STATE.md},
-\texttt{certify\_cycle.cpp}).
+Here is the radius update used in the certificate. Let \(G=10^{15}\),
+\(K=10^4\) and let \(Y_b\) be the rounded reference nodes in grid units.
+On one step of length \(1/K\), let \(d_b\) be the largest absolute
+coordinate increment of \(Y_b\). Rounding the Euler increment
+contributes at most \(1/G\). The integrated drift residual contributes
+at most \(b(1+\gamma)d_b/(2KG)\). Since \(e^{-b/(20K)}\le20K/(20K+b)\),
+a valid radius update in grid units is
 
-\hypertarget{appendix-b.-proof-of-theorem-2}{%
+\[
+R_b^+=\left\lceil\frac{20K}{20K+b}R_b\right\rceil+1+
+\left\lceil\frac{39b\,d_b}{40K}\right\rceil.
+\]
+
+Initially \(Y_b=G\mathbf1\) and \(R_b=G\), so the enclosure covers the
+unit box. At the final node, the upper bound for state \(i\) is
+\((2Y_{1,i}-Y_{2,i}+2R_1+R_2)/G\). The supplementary C++ source
+implements these outward-rounded integer operations. The saved output
+gives their exact values.
+
 \section{Appendix B. Proof of Theorem
-2}\label{appendix-b.-proof-of-theorem-2}}
+2}\label{appendix-b.-proof-of-theorem-2}
 
 The setting is the class of Section 2.1. \(\|\cdot\|\) is the sup norm
 on \(\mathbb R^d\) or on \(\mathbb R^{2d}\), and \(L_h\) is the
@@ -1776,8 +1778,7 @@ Let \(\delta_0>0\) be the smallest optimal gap of \(Q^*\). If
 \(M\) is invertible, since the spectral radius of \(\gamma P_{\pi^*}\)
 is at most \(\gamma\).
 
-\hypertarget{b.1.-a-fixed-window}{%
-\subsection{B.1. A fixed window}\label{b.1.-a-fixed-window}}
+\subsection{B.1. A fixed window}\label{b.1.-a-fixed-window}
 
 \textbf{Lemma B.1.} For every \(x\) and every continuous \(\zeta\) with
 \(\zeta(0)=0\), the integral equation has a unique solution, and
@@ -1855,8 +1856,7 @@ we get, for \(\delta>0\),
 \liminf_{\alpha\downarrow0}\alpha\log\mathbb P_{q^*}(h(X_N)<-\delta)\ge-V_T^o(-3\delta/2).
 \]
 
-\hypertarget{b.2.-the-sandwich}{%
-\subsection{B.2. The sandwich}\label{b.2.-the-sandwich}}
+\subsection{B.2. The sandwich}\label{b.2.-the-sandwich}
 
 \textbf{Lemma B.4.} Two chains started at \(x\) and \(y\) and driven by
 the same noise satisfy
@@ -1901,9 +1901,8 @@ This holds for every \(\alpha\). The contraction does exactly the job
 that return times do in the general theory of (Freidlin and Wentzell
 2012).
 
-\hypertarget{b.3.-from-windows-to-the-quasipotential}{%
 \subsection{B.3. From windows to the
-quasipotential}\label{b.3.-from-windows-to-the-quasipotential}}
+quasipotential}\label{b.3.-from-windows-to-the-quasipotential}
 
 \textbf{Lemma B.7 (a priori bounds).} Let \(\varphi=\Psi_x(\zeta)\) with
 \(v=\dot\zeta\) and \(A_T(\zeta)\le M_1\). Put
@@ -2064,9 +2063,8 @@ before. The end point moves by at most \(e^{-an}\) times a fixed bound
 and the cost does not increase, so Proposition B.10 (a) gives the other
 inequality. \(\square\)
 
-\hypertarget{appendix-c.-proofs-of-theorems-3-and-4}{%
 \section{Appendix C. Proofs of Theorems 3 and
-4}\label{appendix-c.-proofs-of-theorems-3-and-4}}
+4}\label{appendix-c.-proofs-of-theorems-3-and-4}
 
 Here the model is the one-state example with Gaussian noise, in the
 normalized time of Section 5. By Lemma B.11, \(V_m=ar^2K_m\), where
@@ -2305,8 +2303,8 @@ equations of the cycle, because \(a-g+\gamma g_+=F_R(g)\), and it tends
 to the equilibrium at \(-\infty\). By the uniqueness in Lemma B.11 it is
 the path of this control. At time \(0\) every RR state gap is
 \((cg_1(0)-g_c(0))/(c-1)\le0\) by the proof of Theorem 4. The cost is
-\(\frac{r^2}2\sum_i\int v_i^2\), that is \(n\) times the one-state cost
-\(ar^2m^2/4\). This is (c).
+\(\frac{ar^2}2\sum_i\int_{-\infty}^0 v_i(\tau)^2\,d\tau\), that is \(n\)
+times the one-state cost \(ar^2m^2/4\). This is (c).
 
 The two displayed inequalities follow from (b) and (c), and the limits
 from the bounds on \(S_n\) and \(T_n\). \(\square\)
@@ -2322,9 +2320,8 @@ second derivative of the cost is bounded. For binary noise, uniformity
 has to stay at a positive distance inside the feasibility region. We do
 not claim uniformity up to its boundary.
 
-\hypertarget{appendix-d.-an-extension-with-exactly-matched-covariances}{%
 \section{Appendix D. An extension with exactly matched
-covariances}\label{appendix-d.-an-extension-with-exactly-matched-covariances}}
+covariances}\label{appendix-d.-an-extension-with-exactly-matched-covariances}
 
 Two nonterminal states alternate under A, with independent rewards
 \(.06375\pm.01\), discount \(7/8\), and reward \(.5\) for the terminal

@@ -2,3 +2,7 @@ __pycache__/
 *.pyc
 *.log
 .ipynb_checkpoints/
+
+# Generated release files and local checks
+release/dist/
+tmp/

@@ -1,5 +1,13 @@
 # Notes (where I am, what is running, what is next)
 
+## 13 Nov: Zenodo v1 preparation completed (release/zenodo-v1-20261113)
+
+- All 41 cited references have primary-source links and a claim-scope audit in paper/REFERENCE_AUDIT.md. The earlier pending memory-only bibliography check is complete.
+- The preprint uses shorter English sentences. The original 78 displayed formulas are preserved; the existing three-state radius recurrence is now written in Appendix A.7.
+- The versioned PDF is coupled_q_learning_v1.pdf (30 pages). The public supplement contains only 24 necessary files. Form values and the two-file upload list are in release/PUBLISH.md.
+- Reproduction was run from the clean supplement: the certified lower bounds 0.0731552591, 0.0538728444 and 0.0040337691 agree with the archived outputs; cycle variances agree with Lyapunov solutions. See release/VALIDATION.json.
+- Code/data/license and publication files are prepared for review. No Zenodo record has been published. The pending external probability review and the stated theoretical limitations remain as described in the paper.
+
 ## 13 Nov, morning: three-state result in the manuscript, variance-matched comparison, cycles (branch paper/humanized-20261112)
 
 Main line of the paper is now four steps: (1) one learner, frozen is exact (Corollary 1, whole class); (2) signed combination of two real learners, exactness lost (Prop. 1, Theorem 1, Prop. 2); (3) the loss separates two real algorithms with matched leading variance; (4) law for gamma -> 1.

@@ -1,0 +1,14 @@
+{
+  "one_state_ratio_exponent_lower": 0.07315525905281439,
+  "three_state_ratio_exponent_lower": 0.053872844377087024,
+  "appendix_D_ratio_exponent_lower": 0.0040337691194708555,
+  "three_state_matching_step": "346102/510489",
+  "cycle_variance_max_relative_residual": 3.0750957336067586e-12,
+  "scope": "Exact numerical certificates and formula checks; not a formal verification of the probability proofs.",
+  "reference_count": 41,
+  "pdf_pages": 30,
+  "original_displayed_formulas_preserved": 78,
+  "existing_certificate_recurrences_added": 1,
+  "public_supplement_files": 24,
+  "zenodo_published": false
+}

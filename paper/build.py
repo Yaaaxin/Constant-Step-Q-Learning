@@ -1,5 +1,6 @@
 """Build the manuscript and vector figures without new research computations."""
 from pathlib import Path
+import argparse
 import os
 import shutil
 import subprocess
@@ -46,6 +47,10 @@ def tex_environment():
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--release', action='store_true', help='build the versioned preprint PDF')
+    args = parser.parse_args()
+    jobname = 'coupled_q_learning_v1' if args.release else 'coupled_q_learning_draft'
     for program in ('pandoc', 'xelatex', 'kpsewhich'):
         if not shutil.which(program):
             raise RuntimeError(f'Missing build dependency: {program}')
@@ -66,12 +71,12 @@ def main():
     env = tex_environment()
     for _ in range(2):
         run(['xelatex', '-interaction=nonstopmode', '-halt-on-error',
-             '-jobname=coupled_q_learning_draft', f'-output-directory={OUT}',
+             f'-jobname={jobname}', f'-output-directory={OUT}',
              'manuscript.tex'], cwd=PAPER, env=env)
-    log = (OUT / 'coupled_q_learning_draft.log').read_text()
+    log = (OUT / f'{jobname}.log').read_text()
     if 'Overfull' in log:
         raise RuntimeError('Layout overflow: inspect the TeX log before releasing the PDF')
-    pdf = OUT / 'coupled_q_learning_draft.pdf'
+    pdf = OUT / f'{jobname}.pdf'
     if not pdf.exists() or pdf.stat().st_size < 10000:
         raise RuntimeError('PDF build failed')
     print(pdf)
@@ -79,3 +84,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+
