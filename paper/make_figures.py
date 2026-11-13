@@ -71,5 +71,30 @@ def main():
     for ax in axes:ax.axhline(0,color='#555555',lw=.7);ax.grid(alpha=.15)
     fig.tight_layout();save(fig,out/'paper_control')
 
+    # Three-state cycle: replay of the saved control from the equilibrium (display only).
+    from scipy.integrate import solve_ivp
+    raw=json.loads((ROOT/'controls/three_state_control.json').read_text())
+    gam=float(F(raw['gamma']));a3=1-gam;T3=raw['T'];cell=float(F(raw['cell_dt']))
+    means=np.array(raw['mean_numerators'],dtype=float)/raw['mean_denominator']
+    def rhs(t,g):
+        m=means[min(max(int((t+T3)/cell),0),len(means)-1)]
+        x=g.reshape(2,3)
+        return ((a3+m-x+gam*np.maximum(np.roll(x,-1,axis=1),0))*np.array([1.,2.])[:,None]).ravel()
+    sol=solve_ivp(rhs,(-T3,0),np.ones(6),method='DOP853',rtol=1e-9,atol=1e-11,max_step=cell/3,dense_output=True)
+    t=np.linspace(-12,0,601);g=sol.sol(t).reshape(2,3,-1);h=2*g[0]-g[1]
+    colors=['#b84641','#27668d','#76a71c']
+    fig,axes=plt.subplots(1,3,figsize=(6.6,2.5))
+    tc=-T3+(np.arange(len(means))+.5)*cell;mc=tc>=-12
+    for i in range(3):
+        axes[0].plot(tc[mc],means[mc,i],color=colors[i],lw=1.3,label=f'state {i}')
+        axes[1].plot(t,g[0,i],color=colors[i],lw=1.3)
+        axes[1].plot(t,g[1,i],color=colors[i],lw=1.1,ls='--')
+        axes[2].plot(t,h[i],color=colors[i],lw=1.3)
+    axes[0].set(xlabel='Time before output',ylabel='Control mean');axes[0].legend(frameon=False,loc='upper left',fontsize=8)
+    axes[1].set(xlabel='Time before output',ylabel='Constituent gaps')
+    axes[2].set(xlabel='Time before output',ylabel=r'RR gaps $2g_{1,i}-g_{2,i}$')
+    for ax in axes:ax.axhline(0,color='#555555',lw=.7);ax.grid(alpha=.15)
+    fig.tight_layout();save(fig,out/'paper_three_state')
+
 
 if __name__=='__main__':main()

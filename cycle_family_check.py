@@ -1,4 +1,4 @@
-# Checks for the cycle family (Theorem 5 of the manuscript) and a replay of the three-state certificate.
+# Checks for the cycle family (Theorem 5 of the manuscript) and a replay of the three-state certificate (Proposition 2).
 #
 # Cycle of n states, action A goes to the next state with reward noise, action B stops. Normalised gaps,
 # equilibrium 1. Real pair:  g_b' = b [a 1 + v - g_b + gamma P (g_b)_+],  b = 1, c,  one control channel per state.
@@ -29,6 +29,20 @@ def shift(n):
 
 def S_n(n, gam):
     return sum(1 / (1 - gam * np.cos(2 * np.pi * k / n)) for k in range(1, n))
+
+
+def T_n(n, gam, c):
+    out = 0.0
+    for k in range(1, n):
+        x, y = 1 - gam * np.cos(2 * np.pi * k / n), gam * np.sin(2 * np.pi * k / n)
+        out += c * (c + 1) * (x * x + y * y) / (x * ((c + 1) ** 2 * x * x + (c - 1) ** 2 * y * y))
+    return out
+
+
+def rho_n(n, gam, c):
+    """step ratio of the plain learner whose state gaps have exactly the leading variance of the RR state gaps"""
+    a = 1 - gam
+    return (c / (c + 1) + a * T_n(n, gam, c)) / (1 + a * S_n(n, gam))
 
 
 def variances(n, gam, c):
@@ -104,7 +118,10 @@ if __name__ == "__main__":
                 plain, rr = variances(n, gam, c)
                 formula = (1 + a * S_n(n, gam)) / (2 * a * n)
                 beta_ratio = rr / plain                       # the step ratio beta / alpha that matches the variance exactly
-                out["variance"].append({"c": c, "n": n, "gamma": gam, "plain": plain, "formula": formula, "RR": rr, "exact_matching_ratio": beta_ratio})
+                formula_rr = (c / (c + 1) + a * T_n(n, gam, c)) / (2 * a * n)
+                assert abs(formula / plain - 1) < 1e-8 and abs(formula_rr / rr - 1) < 1e-8 and abs(rho_n(n, gam, c) / beta_ratio - 1) < 1e-8
+                out["variance"].append({"c": c, "n": n, "gamma": gam, "plain": plain, "formula": formula, "RR": rr, "formula_RR": formula_rr,
+                                        "exact_matching_ratio": beta_ratio})
                 if c == 2.0:
                     print(f"n = {n}, gamma = {gam}: plain {plain:.6f} = formula {formula:.6f}; RR / plain = {beta_ratio:.6f} (c/(c+1) = {c / (c + 1):.6f}); "
                           f"1 + a S_n = {1 + a * S_n(n, gam):.5f}")
@@ -122,5 +139,11 @@ if __name__ == "__main__":
     out["three_state_replay"] = r
     print(f"\nthree-state certificate, replay from {r['starts']} starts in [0,2]^6: cost {r['cost']:.10f} (certified <= {r['certified_cost_upper']:.10f}); "
           f"largest h_0 = {r['largest_h0']:+.6f} (certified < {r['certified_h0_upper']:+.6f}); smallest h_1 = {r['smallest_h1']:+.5f}, h_2 = {r['smallest_h2']:+.5f}")
+    # Proposition 2: the plain step that matches the leading variance of the RR state gaps, in exact fractions
+    rho3 = F(3461020, 1434231) / F(210, 59)
+    assert rho3 == F(346102, 510489) and abs(float(rho3) - rho_n(3, 0.95, 2.0)) < 1e-9
+    out["three_state_matching_step"] = {"exact": str(rho3), "value": float(rho3)}
+    print(f"three-state example: matching plain step = {rho3} alpha = {float(rho3):.6f} alpha; "
+          f"synchronized Gaussian cost {3 * 0.05 * np.exp(2 * np.log(4) * 0.05):.4f} against the certified {r['certified_cost_upper']:.4f}")
     with open(os.path.join(HERE, "results", "cycle_family_check.json"), "w") as fh:
         json.dump(out, fh, indent=1)

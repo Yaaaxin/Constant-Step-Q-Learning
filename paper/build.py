@@ -52,7 +52,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     run([sys.executable, PAPER / 'make_figures.py'])
     md = (PAPER / 'MANUSCRIPT.md').read_text()
-    for name in ('paper_phase', 'paper_control'):
+    for name in ('paper_phase', 'paper_control', 'paper_three_state'):
         md = md.replace(f'figures/{name}.svg', f'figures/{name}.pdf')
     result = run(['pandoc', '--from=markdown', '--to=latex', '--standalone',
                   '--citeproc', f'--bibliography={PAPER / "references.bib"}',
