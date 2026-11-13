@@ -1,4 +1,4 @@
-# Tests for the formulas of Theorem 5 and Proposition 2.  python -m pytest test_cycle_family.py
+# Tests for the formulas of Theorem 5 and Proposition 2.  python test_cycle_family.py  (about 3 minutes)
 from fractions import Fraction as F
 
 import numpy as np
@@ -44,3 +44,10 @@ def test_three_state_matching_step_and_replay():
     assert F(1434231, 6922040) - F(1533248892390145879, 10**19) == F(93227495922992865493171, 1730510000000000000000000)
     r = cf.replay_three_state()
     assert r["cost"] <= r["certified_cost_upper"] + 1e-12 and r["largest_h0"] < -0.0138 and min(r["smallest_h1"], r["smallest_h2"]) > 0.049
+
+
+if __name__ == "__main__":
+    for name, fun in sorted(globals().items()):
+        if name.startswith("test_"):
+            fun()
+            print("ok", name)
