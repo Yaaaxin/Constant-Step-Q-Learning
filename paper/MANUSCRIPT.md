@@ -1,6 +1,9 @@
 ---
 title: "Local Moment Agreement Does Not Preserve Decision Exponents in Coupled Q-Learning"
-author: "Yaxin Zheng"
+author: |
+  Yaxin Zheng  
+  Université Paris-Saclay, France
+author-meta: "Yaxin Zheng"
 date: "Version 1.0 - 13 November 2026"
 lang: en
 ---

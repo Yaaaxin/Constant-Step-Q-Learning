@@ -14,6 +14,7 @@ The archive contains 24 necessary source, control, data and instruction files. D
 - Title: Local Moment Agreement Does Not Preserve Decision Exponents in Coupled Q-Learning
 - Resource type: Publication / Preprint
 - Creator: Zheng, Yaxin
+- Affiliation: Université Paris-Saclay, France
 - Version: 1.0
 - Language: English
 - Publication date for this version: 13 November 2026
@@ -23,7 +24,7 @@ The archive contains 24 necessary source, control, data and instruction files. D
 - Keywords: Q-learning; constant step size; stochastic approximation; large deviations; Richardson-Romberg extrapolation; stationary distribution; decision error
 - DOI: Let Zenodo assign a new DOI. No DOI has been reserved for this paper.
 
-No affiliation, ORCID, grant or acceptance information has been added without a supplied value.
+No ORCID, grant or acceptance information has been added without a supplied value.
 
 ## Description
 
