@@ -409,7 +409,7 @@
    "largest_RR_gap": -0.058008209468692146,
    "cost": 1.319507910772894,
    "in_range": true,
-   "ratio_bound": 0.8796719405152628
+   "fixed_step_ratio_bound": 0.8796719405152628
   },
   {
    "c": 2.0,
@@ -418,7 +418,7 @@
    "largest_RR_gap": -0.02696502850428703,
    "cost": 1.1486983549970349,
    "in_range": true,
-   "ratio_bound": 0.7657989033313567
+   "fixed_step_ratio_bound": 0.7657989033313567
   },
   {
    "c": 2.0,
@@ -427,7 +427,7 @@
    "largest_RR_gap": -0.0050775228747654,
    "cost": 1.0281138266560663,
    "in_range": true,
-   "ratio_bound": 0.685409217770711
+   "fixed_step_ratio_bound": 0.685409217770711
   },
   {
    "c": 2.0,
@@ -436,7 +436,7 @@
    "largest_RR_gap": -0.0005007728517617803,
    "cost": 1.0027764359010778,
    "in_range": true,
-   "ratio_bound": 0.6685176239340517
+   "fixed_step_ratio_bound": 0.6685176239340517
   },
   {
    "c": 2.0,
@@ -445,7 +445,7 @@
    "largest_RR_gap": -0.05800820946869076,
    "cost": 2.639015821545788,
    "in_range": true,
-   "ratio_bound": 0.9259704637002766
+   "fixed_step_ratio_bound": 0.9259704637002766
   },
   {
    "c": 2.0,
@@ -454,7 +454,7 @@
    "largest_RR_gap": -0.026965028504313614,
    "cost": 2.2973967099940698,
    "in_range": true,
-   "ratio_bound": 0.7854347726475455
+   "fixed_step_ratio_bound": 0.7854347726475455
   },
   {
    "c": 2.0,
@@ -463,7 +463,7 @@
    "largest_RR_gap": -0.005077522876499221,
    "cost": 2.0562276533121326,
    "in_range": true,
-   "ratio_bound": 0.6888534851966943
+   "fixed_step_ratio_bound": 0.6888534851966943
   },
   {
    "c": 2.0,
@@ -472,7 +472,7 @@
    "largest_RR_gap": -0.0005007728517538489,
    "cost": 2.0055528718021556,
    "in_range": true,
-   "ratio_bound": 0.6688520499590312
+   "fixed_step_ratio_bound": 0.6688520499590312
   },
   {
    "c": 2.0,
@@ -481,7 +481,7 @@
    "largest_RR_gap": -0.05800820946869914,
    "cost": 3.9585237323186817,
    "in_range": true,
-   "ratio_bound": 1.0010060012759887
+   "fixed_step_ratio_bound": 1.0010060012759887
   },
   {
    "c": 2.0,
@@ -490,7 +490,7 @@
    "largest_RR_gap": -0.026965028504297918,
    "cost": 3.4460950649911046,
    "in_range": true,
-   "ratio_bound": 0.8177174730487369
+   "fixed_step_ratio_bound": 0.8177174730487369
   },
   {
    "c": 2.0,
@@ -499,7 +499,7 @@
    "largest_RR_gap": -0.005077522876502637,
    "cost": 3.0843414799681996,
    "in_range": true,
-   "ratio_bound": 0.6945785718546
+   "fixed_step_ratio_bound": 0.6945785718546
   },
   {
    "c": 2.0,
@@ -508,7 +508,7 @@
    "largest_RR_gap": -0.0005007728517555348,
    "cost": 3.0083293077032334,
    "in_range": true,
-   "ratio_bound": 0.6694092779839803
+   "fixed_step_ratio_bound": 0.6694092779839803
   },
   {
    "c": 2.0,
@@ -517,7 +517,7 @@
    "largest_RR_gap": -0.058008209468702526,
    "cost": 6.59753955386447,
    "in_range": true,
-   "ratio_bound": 1.225194386088392
+   "fixed_step_ratio_bound": 1.225194386088392
   },
   {
    "c": 2.0,
@@ -526,7 +526,7 @@
    "largest_RR_gap": -0.026965028504292728,
    "cost": 5.743491774985174,
    "in_range": true,
-   "ratio_bound": 0.917502938208404
+   "fixed_step_ratio_bound": 0.917502938208404
   },
   {
    "c": 2.0,
@@ -535,7 +535,7 @@
    "largest_RR_gap": -0.005077522876274682,
    "cost": 5.140569133280332,
    "in_range": true,
-   "ratio_bound": 0.7127713009857821
+   "fixed_step_ratio_bound": 0.7127713009857821
   },
   {
    "c": 2.0,
@@ -544,7 +544,7 @@
    "largest_RR_gap": -0.0005007728517604701,
    "cost": 5.013882179505388,
    "in_range": true,
-   "ratio_bound": 0.671191160150396
+   "fixed_step_ratio_bound": 0.671191160150396
   },
   {
    "c": 2.0,
@@ -553,7 +553,7 @@
    "largest_RR_gap": -0.058008209468691174,
    "cost": 10.556063286183152,
    "in_range": true,
-   "ratio_bound": 1.693280946267371
+   "fixed_step_ratio_bound": 1.693280946267371
   },
   {
    "c": 2.0,
@@ -562,7 +562,7 @@
    "largest_RR_gap": -0.026965028504303268,
    "cost": 9.189586839976279,
    "in_range": true,
-   "ratio_bound": 1.1411213247870982
+   "fixed_step_ratio_bound": 1.1411213247870982
   },
   {
    "c": 2.0,
@@ -571,7 +571,7 @@
    "largest_RR_gap": -0.005077522876487713,
    "cost": 8.22491061324853,
    "in_range": true,
-   "ratio_bound": 0.7563245261279072
+   "fixed_step_ratio_bound": 0.7563245261279072
   },
   {
    "c": 2.0,
@@ -580,7 +580,7 @@
    "largest_RR_gap": -0.0005007728517226124,
    "cost": 8.022211487208622,
    "in_range": true,
-   "ratio_bound": 0.6755265565930708
+   "fixed_step_ratio_bound": 0.6755265565930708
   },
   {
    "c": 3.0,
@@ -589,7 +589,7 @@
    "largest_RR_gap": -0.11095244221781973,
    "cost": 1.2457309396155172,
    "in_range": true,
-   "ratio_bound": 0.9342982047116379
+   "fixed_step_ratio_bound": 0.9342982047116379
   },
   {
    "c": 3.0,
@@ -598,7 +598,7 @@
    "largest_RR_gap": -0.05269488997025471,
    "cost": 1.1161231740339046,
    "in_range": true,
-   "ratio_bound": 0.8370923805254284
+   "fixed_step_ratio_bound": 0.8370923805254284
   },
   {
    "c": 3.0,
@@ -607,7 +607,7 @@
    "largest_RR_gap": -0.010106444864461496,
    "cost": 1.0222154132784769,
    "in_range": true,
-   "ratio_bound": 0.7666615599588578
+   "fixed_step_ratio_bound": 0.7666615599588578
   },
   {
    "c": 3.0,
@@ -616,7 +616,7 @@
    "largest_RR_gap": -0.0010010614482903854,
    "cost": 1.002199640244188,
    "in_range": true,
-   "ratio_bound": 0.751649730183141
+   "fixed_step_ratio_bound": 0.751649730183141
   },
   {
    "c": 3.0,
@@ -625,7 +625,7 @@
    "largest_RR_gap": -0.1109524422177948,
    "cost": 2.4914618792310343,
    "in_range": true,
-   "ratio_bound": 0.983471794433303
+   "fixed_step_ratio_bound": 0.983471794433303
   },
   {
    "c": 3.0,
@@ -634,7 +634,7 @@
    "largest_RR_gap": -0.05269488997023087,
    "cost": 2.232246348067809,
    "in_range": true,
-   "ratio_bound": 0.8585562877183882
+   "fixed_step_ratio_bound": 0.8585562877183882
   },
   {
    "c": 3.0,
@@ -643,7 +643,7 @@
    "largest_RR_gap": -0.010106444864495351,
    "cost": 2.0444308265569537,
    "in_range": true,
-   "ratio_bound": 0.7705141306119173
+   "fixed_step_ratio_bound": 0.7705141306119173
   },
   {
    "c": 3.0,
@@ -652,7 +652,7 @@
    "largest_RR_gap": -0.0010010614483752572,
    "cost": 2.004399280488376,
    "in_range": true,
-   "ratio_bound": 0.7520257430546684
+   "fixed_step_ratio_bound": 0.7520257430546684
   },
   {
    "c": 3.0,
@@ -661,7 +661,7 @@
    "largest_RR_gap": -0.11095244221759176,
    "cost": 3.7371928188465513,
    "in_range": true,
-   "ratio_bound": 1.0631669226028984
+   "fixed_step_ratio_bound": 1.0631669226028984
   },
   {
    "c": 3.0,
@@ -670,7 +670,7 @@
    "largest_RR_gap": -0.052694889970358705,
    "cost": 3.348369522101714,
    "in_range": true,
-   "ratio_bound": 0.8938444063237626
+   "fixed_step_ratio_bound": 0.8938444063237626
   },
   {
    "c": 3.0,
@@ -679,7 +679,7 @@
    "largest_RR_gap": -0.010106444864495686,
    "cost": 3.066646239835431,
    "in_range": true,
-   "ratio_bound": 0.7769179018981067
+   "fixed_step_ratio_bound": 0.7769179018981067
   },
   {
    "c": 3.0,
@@ -688,7 +688,7 @@
    "largest_RR_gap": -0.0010010614483257783,
    "cost": 3.0065989207325643,
    "in_range": true,
-   "ratio_bound": 0.7526522640013245
+   "fixed_step_ratio_bound": 0.7526522640013245
   },
   {
    "c": 3.0,
@@ -697,7 +697,7 @@
    "largest_RR_gap": -0.11095244221780871,
    "cost": 6.2286546980775865,
    "in_range": true,
-   "ratio_bound": 1.3012770586665097
+   "fixed_step_ratio_bound": 1.3012770586665097
   },
   {
    "c": 3.0,
@@ -706,7 +706,7 @@
    "largest_RR_gap": -0.05269488997023879,
    "cost": 5.580615870169523,
    "in_range": true,
-   "ratio_bound": 1.0029195854719366
+   "fixed_step_ratio_bound": 1.0029195854719366
   },
   {
    "c": 3.0,
@@ -715,7 +715,7 @@
    "largest_RR_gap": -0.010106444864476379,
    "cost": 5.111077066392385,
    "in_range": true,
-   "ratio_bound": 0.7972673015472472
+   "fixed_step_ratio_bound": 0.7972673015472472
   },
   {
    "c": 3.0,
@@ -724,7 +724,7 @@
    "largest_RR_gap": -0.0010010614482814236,
    "cost": 5.01099820122094,
    "in_range": true,
-   "ratio_bound": 0.754655728385289
+   "fixed_step_ratio_bound": 0.754655728385289
   },
   {
    "c": 3.0,
@@ -733,7 +733,7 @@
    "largest_RR_gap": -0.11095244221769637,
    "cost": 9.965847516924137,
    "in_range": true,
-   "ratio_bound": 1.798431068795219
+   "fixed_step_ratio_bound": 1.798431068795219
   },
   {
    "c": 3.0,
@@ -742,7 +742,7 @@
    "largest_RR_gap": -0.052694889970268326,
    "cost": 8.928985392271237,
    "in_range": true,
-   "ratio_bound": 1.2473561428189235
+   "fixed_step_ratio_bound": 1.2473561428189235
   },
   {
    "c": 3.0,
@@ -751,7 +751,7 @@
    "largest_RR_gap": -0.01010644486449724,
    "cost": 8.177723306227815,
    "in_range": true,
-   "ratio_bound": 0.8459835759465084
+   "fixed_step_ratio_bound": 0.8459835759465084
   },
   {
    "c": 3.0,
@@ -760,7 +760,7 @@
    "largest_RR_gap": -0.0010010614483231962,
    "cost": 8.017597121953504,
    "in_range": true,
-   "ratio_bound": 0.7595302439548216
+   "fixed_step_ratio_bound": 0.7595302439548216
   }
  ],
  "three_state_replay": {

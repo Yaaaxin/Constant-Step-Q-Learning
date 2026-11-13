@@ -131,10 +131,10 @@ if __name__ == "__main__":
             for gam in (0.9, 0.95, 0.99, 0.999):
                 worst, cost, e1, in_range = synchronized(n, gam, c)
                 a = 1 - gam
-                ratio_bound = c / (c + 1) * e1 * (1 + a * S_n(n, gam))
-                out["control"].append({"c": c, "n": n, "gamma": gam, "largest_RR_gap": worst, "cost": cost, "in_range": bool(in_range), "ratio_bound": ratio_bound})
+                fixed_step_ratio_bound = c / (c + 1) * e1 * (1 + a * S_n(n, gam))
+                out["control"].append({"c": c, "n": n, "gamma": gam, "largest_RR_gap": worst, "cost": cost, "in_range": bool(in_range), "fixed_step_ratio_bound": fixed_step_ratio_bound})
                 print(f"c = {c}, n = {n}, gamma = {gam}: largest c g_1 - g_c = {worst:+.5f}, normalised cost {cost:.4f} = n x {cost / n:.4f}, "
-                      f"bound on I_RR / I_matched = {ratio_bound:.4f} (limit {c / (c + 1):.4f})" + ("" if in_range else "  [gamma below the range of Theorem 4]"))
+                      f"bound on I_RR / I_plain(c/(c+1)) = {fixed_step_ratio_bound:.4f} (limit {c / (c + 1):.4f})" + ("" if in_range else "  [gamma below the range of Theorem 4]"))
     r = replay_three_state()
     out["three_state_replay"] = r
     print(f"\nthree-state certificate, replay from {r['starts']} starts in [0,2]^6: cost {r['cost']:.10f} (certified <= {r['certified_cost_upper']:.10f}); "
