@@ -1,0 +1,5 @@
+tmp/
+dist/
+output/
+figures/*.pdf
+__pycache__/
