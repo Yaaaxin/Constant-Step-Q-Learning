@@ -1,0 +1,10 @@
+output of: python separation_criterion_check.py   (14 Nov; rng seed 7, 40 random stopping graphs with 3-8 states, c = 2)
+sanity: one-state, 3-cycle (RR, equal gaps)
+  f=[0] gamma=0.2: real read-out -0.0219 | 0.5: -0.0440 | 0.8: -0.0228 | 0.95: +0.0090
+  f=[1,2,0] gamma=0.2: -0.0006 | 0.5: -0.0082 | 0.8: -0.0351 | 0.95: -0.0662
+  (frozen read-out is 0 up to 3e-9 in all cases)
+criterion fires (real read-out under the frozen-optimal control < -1e-6), out of 40:
+  gamma   0.2  0.4  0.6  0.8  0.9  0.95  0.99
+  equal    37   18   30   30   14   19     9
+  random   20   16   20   17   19   15     4
+single learner (weight 0): smallest real read-out over all cases -5.6e-09, i.e. never inside the error set (numerical zero)
