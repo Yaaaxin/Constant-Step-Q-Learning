@@ -47,8 +47,8 @@ The default command is deterministic. Numerical Lyapunov comparisons and figure 
 
 ## Submission preparation
 
-The official TMLR style, bibliography style and bundled header file are unchanged and checked against their upstream Git blob hashes. The anonymous source contains no author name or institution. Its short AI disclosure is a first-page footnote: “AI tools assisted with the derivation of core formulas.”
+The official TMLR style, bibliography style and bundled header file are unchanged and checked against their upstream Git blob hashes. The anonymous source contains no author name or institution. Its AI disclosure is a first-page footnote. The wording was subsequently made more specific; see `AI_FORMAL_REVIEW.md` for the current text and the scoped Lean supplement.
 
-The anonymous supplement is an explicit 24-file allowlist. It excludes research notes, Git data, publication metadata, logs, binaries, temporary outputs and the unused one-state control proposal generator. Removing proposal metadata does not change any rational control value. The control checksum in its reference output is updated to the actual anonymous file bytes.
+The original numerical supplement is an explicit 24-file allowlist; the later Lean addition has a separate explicit source-file allowlist. It excludes research notes, Git data, publication metadata, logs, binaries, temporary outputs and the unused one-state control proposal generator. Removing proposal metadata does not change any rational control value. The control checksum in its reference output is updated to the actual anonymous file bytes.
 
 The named preprint and its affiliation are unchanged. This task prepares an anonymous submission; it does not submit the paper or claim that peer review has occurred.

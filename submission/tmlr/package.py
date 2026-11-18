@@ -21,6 +21,8 @@ FILES = [
     'results/maxpath_tabular_results.json', 'results/illustration_models.json', 'paper/make_figures.py',
 ]
 
+FORMAL_FILES = ['Audit.lean', 'COVERAGE.md', 'DecisionExponent.lean', 'DecisionExponent/Arithmetic.lean', 'DecisionExponent/ChangeOfMeasure.lean', 'DecisionExponent/ExactMemory.lean', 'DecisionExponent/LogCosh.lean', 'DecisionExponent/ODEEstimates.lean', 'DecisionExponent/Perturbation.lean', 'DecisionExponent/RREntry.lean', 'README.md', 'lake-manifest.json', 'lakefile.lean', 'lean-toolchain', 'verify.py']
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     if BUNDLE.exists():
@@ -62,6 +64,10 @@ def main():
             text = text.replace('`prepare` uses numerical shooting only to propose a control. `cert` is independent of\nthat search: it reads', '`cert` runs no path search. It reads')
             text = text.replace('using SEPARATION.md Section 4', 'using Appendix A.5 of the paper')
         dst.write_text(text)
+    for rel in FORMAL_FILES:
+        dst = BUNDLE / 'formal' / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(HERE / 'formal' / rel, dst)
     shutil.copyfile(HERE / 'SUPPLEMENT_README.md', BUNDLE / 'README.md')
     shutil.copyfile(HERE / 'reproduce.py', BUNDLE / 'reproduce.py')
     shutil.copyfile(ROOT / 'release/requirements.txt', BUNDLE / 'requirements.txt')
@@ -74,16 +80,29 @@ def main():
     data['control_sha256'] = hashlib.sha256((BUNDLE / 'controls/one_state_binary_rr.json').read_bytes()).hexdigest()
     ref.write_text(json.dumps(data, indent=1) + '\n')
     names = sorted(p.relative_to(BUNDLE).as_posix() for p in BUNDLE.rglob('*') if p.is_file())
-    if len(names) != 24:
+    if len(names) != 24 + len(FORMAL_FILES):
         raise ValueError(f'Unexpected supplement file count: {len(names)}')
-    forbidden = re.compile(r'Yaxin|Zheng|Saclay|Yaaaxin|github\.com/Yaaaxin|(?<![a-f0-9])[a-f0-9]{40}(?![a-f0-9])', re.I)
+    forbidden = re.compile(r'Yaxin|Zheng|Saclay|Yaaaxin|github\.com/Yaaaxin', re.I)
+    commit_hash = re.compile(r'(?<![a-f0-9])[a-f0-9]{40}(?![a-f0-9])', re.I)
     for name in names:
-        if forbidden.search((BUNDLE / name).read_text()):
+        text = (BUNDLE / name).read_text()
+        if forbidden.search(text):
             raise ValueError(f'Identifying text remains: {name}')
+        # Public dependency revisions are required for reproducibility. Only
+        # the exact revisions in the pinned Lake manifest are exempted.
+        if name == 'formal/lake-manifest.json':
+            manifest = json.loads(text)
+            for package in manifest['packages']:
+                revision = package['rev']
+                if not re.fullmatch(r'[a-f0-9]{40}', revision):
+                    raise ValueError('Invalid dependency revision')
+                text = text.replace(revision, '')
+        if commit_hash.search(text):
+            raise ValueError(f'Identifying commit hash remains: {name}')
     target = OUT / 'coupled_q_learning_tmlr_supplement.zip'
     with zipfile.ZipFile(target, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         for name in names:
-            info = zipfile.ZipInfo('supplement/' + name, date_time=(2026, 11, 13, 0, 0, 0))
+            info = zipfile.ZipInfo('supplement/' + name, date_time=(2026, 11, 18, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o100644 << 16
             archive.writestr(info, (BUNDLE / name).read_bytes(), compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)

@@ -1,6 +1,6 @@
 # Anonymous supplement
 
-This supplement accompanies *Local Moment Agreement Does Not Preserve Decision Exponents in Coupled Q-Learning*. It contains the complete fixed controls, certificate programs, reference outputs and figure data. No repository access or external data download is needed after installing the dependencies.
+This supplement accompanies *Local Moment Agreement Does Not Preserve Decision Exponents in Coupled Q-Learning*. It contains the complete fixed controls, certificate programs, reference outputs and figure data. The numerical certificates require no repository access or external data download after installing the Python dependencies and compiler. The optional Lean check separately downloads its pinned toolchain and dependencies.
 
 ## Reproduce every certified separation bound
 
@@ -55,7 +55,21 @@ The phase-diagram and sampled-transition estimates in `results/` are archived nu
 
 The main RR/plain comparisons match leading marginal variances. They do not match computing time, memory or the full state covariance. Appendix D separately gives a finite-step match of the full frozen covariance. RR stores and updates two value tables on each sample; plain Q-learning uses one. The examples concern signed-output decision risk and do not establish a general ranking of the algorithms or assess the benefit of correcting a large mean bias.
 
-AI tools assisted with the derivation of core formulas.
+AI tools assisted with English editing, selected mathematical calculations, and Lean formalization of selected proof components.
+
+## Optional Lean proof checking
+
+The `formal/` directory contains a separate, scoped Lean project. It does not replace `python reproduce.py`. See `formal/README.md` for a module-to-paper map and `formal/COVERAGE.md` for the unformalized connections.
+
+After installing elan, Python and Git, run from this directory:
+
+```sh
+cd formal
+lake exe cache get
+python verify.py
+```
+
+The first command fetches the Mathlib cache for the pinned dependencies. `verify.py` builds every imported proof with warnings treated as errors, then audits transitive theorem axioms. It allows only `propext`, `Classical.choice` and `Quot.sound`. A successful run writes fresh `verification.json` and `verification.log`; no archived report is substituted for execution. Initial dependency installation needs network access. Toolchain binaries, dependency source trees and build caches are not bundled.
 
 ## Licenses
 

@@ -1,0 +1,36 @@
+name: TMLR supplementary Lean checks
+on:
+  push:
+    branches: ['submission/**']
+    paths: ['submission/tmlr/**', '.github/workflows/tmlr-lean.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  formalize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: submission/tmlr/formal
+          auto-config: 'false'
+          build: 'true'
+          build-args: '--wfail'
+          test: 'false'
+          lint: 'false'
+          use-mathlib-cache: 'true'
+      - name: Verify scoped proof sources and axiom dependencies
+        working-directory: submission/tmlr/formal
+        run: python3 verify.py
+      - name: Package anonymous supplement
+        run: python3 submission/tmlr/package.py
+      - name: Verify the extracted supplementary proof sources
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/tmlr-supplement"
+          python3 -m zipfile -e submission/tmlr/dist/coupled_q_learning_tmlr_supplement.zip "$RUNNER_TEMP/tmlr-supplement"
+          cp -a submission/tmlr/formal/.lake "$RUNNER_TEMP/tmlr-supplement/supplement/formal/.lake"
+          cd "$RUNNER_TEMP/tmlr-supplement/supplement/formal"
+          python3 verify.py
