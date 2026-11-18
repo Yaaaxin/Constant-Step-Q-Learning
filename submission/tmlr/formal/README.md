@@ -22,7 +22,7 @@ Keep `lake-manifest.json` unchanged to reproduce the pinned dependency revisions
 | `DecisionExponent/Arithmetic.lean` | Appendix A.6; RR algebra in Appendix C | Specified rational Chernoff expressions and the entropy-margin implication; RR factorization, including real powers. The impulse moments and entropy estimate are explicit inputs, not probability theorems derived here. |
 | `DecisionExponent/LogCosh.lean` | Appendix A.6 | The global sixth-degree upper bound for log(cosh(x)), for all real x. |
 | `DecisionExponent/ExactMemory.lean` | Appendix C, the c=2 memory calculation | Piecewise positive parts, both actual integrals, and J(2)=37/324. |
-| `DecisionExponent/RREntry.lean` | Proposition 1 and its proof in Appendix C | Shared-innovation cancellation, max-drift slope bounds, and the scalar entry inequality for the stated update and step assumptions. |
+| `DecisionExponent/RREntry.lean` | Proposition 1 and its proof in Section 4.1 | Shared-innovation cancellation, max-drift slope bounds, and the scalar entry inequality for the stated update and step assumptions. |
 | `DecisionExponent/Perturbation.lean` | Theorem 3 proof in Appendix C | Hilbert-space energy identities, completion-of-the-square bound, and candidate-control scaling feasibility under the explicitly stated assumptions. |
 | `DecisionExponent/ODEEstimates.lean` | Theorem 3 proof in Appendix C | Positive-part Lipschitz bounds, generic kernel estimates, and a quadratic remainder for a solution of the stated fixed-point equation. |
 | `DecisionExponent/ChangeOfMeasure.lean` | Finite-control argument in Appendix A.5 | Finite-product normalization and likelihood identities, event transfer and a lower bound conditional on explicit failure-probability inputs. |

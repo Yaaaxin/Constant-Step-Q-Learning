@@ -40,9 +40,13 @@ def environment():
 def convert(md):
     for name in ('paper_phase', 'paper_control', 'paper_three_state'):
         md = md.replace(f'](figures/{name}.svg)', f'](figures/{name}.pdf){{width=100%}}')
-    md = re.sub(r'^(#{1,3}) (?:\d+(?:\.\d+)*\.?|[A-D]\.\d+\.) ', r'\1 ', md, flags=re.M)
-    md = re.sub(r'^# Appendix [A-D]\. ', '# ', md, flags=re.M)
+    md = re.sub(r'^(#{1,3}) (?:\d+(?:\.\d+)*\.?|[A-Z]\.\d+\.) ', r'\1 ', md, flags=re.M)
+    md = re.sub(r'^# Appendix [A-Z]\. ', '# ', md, flags=re.M)
     tex = run(['pandoc', '--from=markdown', '--to=latex', '--natbib', '--wrap=none'], source=md)
+    # The paper's tables are short: never let longtable split one across pages.
+    tex = re.sub(r'\\begin\{longtable\}.*?\\end\{longtable\}',
+                 lambda m: m.group(0).replace('}\\tabularnewline\n', '}\\\\*\n').replace('\\\\\n', '\\\\*\n'),
+                 tex, flags=re.S)
     return tex.replace('width=1\\textwidth,height=\\textheight', 'width=\\linewidth,keepaspectratio')
 
 def main():
